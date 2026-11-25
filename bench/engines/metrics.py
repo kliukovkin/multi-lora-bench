@@ -55,34 +55,87 @@ def canon(sample: dict) -> dict:
     return res
 
 
-class Scraper(threading.Thread):
+WANTED = tuple(c for cands in CANON.values() for c in cands)
+
+
+def parse_fast(text: str) -> dict:
+    """Only the lines we use. vLLM's lora_requests_info has unbounded label cardinality (one series per
+    running/waiting adapter set ever seen; ~10k series after 30 min): keep only the newest series (its
+    value is the last-update timestamp)."""
+    out, lora_best, lora_val = {}, None, -1.0
+    for ln in text.splitlines():
+        if ln.startswith("vllm:lora_requests_info{"):
+            try:
+                v = float(ln.rsplit(" ", 1)[1])
+            except ValueError:
+                continue
+            if v > lora_val:
+                lora_val, lora_best = v, ln.rsplit(" ", 1)[0]
+            continue
+        if not ln.startswith(WANTED):
+            continue
+        m = LINE.match(ln)
+        if m:
+            try:
+                out[m.group(1) + (m.group(2) or "")] = float(m.group(3))
+            except ValueError:
+                pass
+    if lora_best is not None:
+        out[lora_best] = lora_val
+    return out
+
+
+def _scrape_loop(url, period_s, conn, halt):
+    import urllib.request as _u
+    samples, errors, sizes = [], 0, []
+    while not halt.is_set():
+        t = time.time()
+        try:
+            with _u.urlopen(url, timeout=2) as r:
+                text = r.read().decode()
+            sizes.append(len(text))
+            raw = parse_fast(text)
+            samples.append({"t": t, "canon": canon(raw), "raw": raw})
+        except Exception:
+            errors += 1
+        halt.wait(period_s)
+    conn.send((samples, errors, sizes))
+    conn.close()
+
+
+class Scraper:
+    """Scrapes /metrics in a separate process, so parsing never holds the load generator's GIL
+    (DECISIONS.md C26: in-process parsing of vLLM's 2.8 MB /metrics took 27 ms/s and caused send-lag
+    spikes)."""
+
     def __init__(self, base_url: str, period_s: float = 1.0):
-        super().__init__(daemon=True)
+        import multiprocessing as mp
         self.url, self.period_s = f"{base_url}/metrics", period_s
+        self._ctx = mp.get_context("spawn")
+        self._halt = self._ctx.Event()
+        self._recv, send = self._ctx.Pipe(duplex=False)
+        self._proc = self._ctx.Process(target=_scrape_loop, args=(self.url, period_s, send, self._halt), daemon=True)
         self.samples: list[dict] = []
         self.errors = 0
-        self._halt = threading.Event()
+        self.metrics_bytes: list[int] = []
 
-    def run(self):
-        while not self._halt.is_set():
-            t = time.time()
-            try:
-                with urllib.request.urlopen(self.url, timeout=2) as r:
-                    raw = parse(r.read().decode())
-                self.samples.append({"t": t, "canon": canon(raw), "raw": raw})
-            except Exception:
-                self.errors += 1
-            self._halt.wait(self.period_s)
+    def start(self):
+        self._proc.start()
 
     def stop(self):
         self._halt.set()
-        self.join(timeout=5)
+        if self._recv.poll(30):
+            self.samples, self.errors, self.metrics_bytes = self._recv.recv()
+        self._proc.join(timeout=10)
+        if self._proc.is_alive():
+            self._proc.kill()
 
     def summary(self, t0_wall: float) -> dict:
         c = [s["canon"] for s in self.samples]
         def series(k):
             return [(round(s["t"] - t0_wall, 2), s["canon"][k]) for s in self.samples if k in s["canon"]]
         out = {"n_samples": len(self.samples), "scrape_errors": self.errors,
+               "metrics_bytes_max": max(self.metrics_bytes) if self.metrics_bytes else None,
                "metric_names": sorted({k.split("{")[0] for s in self.samples for k in s["raw"]})}
         for k in ("waiting", "running", "kv_usage"):
             v = [x[k] for x in c if k in x]

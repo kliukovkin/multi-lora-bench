@@ -81,3 +81,14 @@ def test_first_chunk_tolerance():
     assert a["valid"] and a["n_first_chunk_not_one_token"] == 2
     b = summarize(recs(100, 2), spec, SLO(), meta)
     assert not b["valid"]
+
+
+# parse_fast keeps only wanted series and, for vLLM's high-cardinality lora_requests_info, only the newest
+# series (largest timestamp value): here the second one, running a3.
+def test_parse_fast_lora_newest():
+    from bench.engines.metrics import canon, parse_fast
+    text = PROM + 'vllm:lora_requests_info{max_lora="16",running_lora_adapters="a3",waiting_lora_adapters=""} 1.8e9\n'
+    raw = parse_fast(text)
+    assert canon(raw)["running_lora_adapters"] == ["a3"]
+    assert sum(1 for k in raw if k.startswith("vllm:lora_requests_info")) == 1
+    assert canon(raw)["waiting"] == 3.0 and not any(k.startswith("vllm:prompt_tokens_total") for k in raw)

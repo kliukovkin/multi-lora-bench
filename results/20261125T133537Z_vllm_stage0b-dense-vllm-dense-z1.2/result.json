@@ -1,0 +1,79 @@
+{
+  "cell": "vllm-dense-z1.2",
+  "kv": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "gpu_memory_utilization": 0.6281,
+      "kv_cache_memory_bytes": 3523215360
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 7.952,
+    "loaded_peak_footprint_gib": 8.324,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 8.324,
+    "error_gib": -1.676,
+    "startup_s": 39.0,
+    "kv": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 480,
+      "block_size": 64,
+      "kv_tokens": 30720,
+      "kv_gib": 3.281
+    }
+  },
+  "prep": {},
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0064",
+      "a0127"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0064": {
+        "got": "a0064",
+        "want": "a0064"
+      },
+      "a0127": {
+        "got": "a0127",
+        "want": "a0127"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.49122941381142055,
+      "a0064": 0.7848181783107443,
+      "a0127": 0.8304588344257835
+    },
+    "min_pairwise": 0.7654703140861733,
+    "failures": [],
+    "ok": true
+  },
+  "kv_final": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 0,
+    "mem_limit_mib": 256
+  }
+}

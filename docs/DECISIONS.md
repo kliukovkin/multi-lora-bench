@@ -207,3 +207,14 @@ stalls. **Unverified: whether this removes the spikes is measured by the resumed
   stalls are not visible to Linux. The remaining candidate is host or hypervisor scheduling of the WSL
   VM, which shows no steal time. That is an inference by elimination, not evidence of foreign load, so
   the run continues and invalid probes are excluded. C25 stays: it is harmless and maybe partly helpful.
+
+**C26. The /metrics scraper runs in a separate process and parses only the series it uses.** 2026-11-25 06:05 PST.
+**This was the real cause of the long-probe send-lag failures (C24, C25).** vLLM 0.34's `/metrics` had
+grown to 2.8 MB / 10,517 lines, 9,862 of them `vllm:lora_requests_info`: one series per distinct
+running/waiting adapter set ever seen, an unbounded label-cardinality bug. The in-process scraper
+regex-parsed all of it every second, holding the GIL for ~27 ms, which stalled the asyncio dispatcher.
+The size grows during a run, so stalls grew through and across probes. Early and short probes were
+clean. Fix: a `spawn`ed scraper process, line filtering by name prefix, and only the newest
+`lora_requests_info` series (its value is the last-update timestamp).
+Rejected: longer scrape periods (the stalls would remain); dropping the scrape (KV usage is required).
+All dense probes invalidated by send lag before 06:05 are kept and listed in STAGE0B.
