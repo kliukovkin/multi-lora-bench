@@ -6,6 +6,10 @@ defaults:
   output_len: 128
   seed: 0
   sampler: zipf:1.2
+  # 2026-11-25 (Task 5): this matrix started before C22 became the default (no touch-all, no cold probe).
+  # Pinned to that protocol so the resumed SGLang cell is consistent with its 4 finished dense probes.
+  prep: {touch_all_adapters: false}
+  cold_probe: false
   engine_config:
     memory_arm: equal_kv
     kv_tokens: 30720

@@ -12,3 +12,6 @@ export SGLANG_CACHE_DIR="$REPO/.cache/sglang"
 export SGLANG_JIT_CACHE_DIR="$REPO/.cache/sglang/jit"
 # The model is cached; never hit the Hub during runs (unset to download a new model).
 export HF_HUB_OFFLINE=1
+# CUDA's PTX JIT cache (vLLM 0.9.0.1 JIT-compiles its sm_90 PTX on sm_120); default would be ~/.nv
+export CUDA_CACHE_PATH="$REPO/.cache/nv"
+export CUDA_CACHE_MAXSIZE=4294967296
