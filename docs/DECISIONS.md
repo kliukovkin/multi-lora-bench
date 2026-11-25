@@ -161,3 +161,10 @@ about 2 s (TTFT windows 1.92 → 3.24 … 3.11 s; first third vs last third only
 uniformly, to every stage-0b probe (`scripts/analysis/stage0b_report.py`); the binding matrix ran
 with the old rule.
 Rejected: an absolute queue threshold (it depends on max batch size and rate).
+
+**C22. Touch every catalog adapter before the first scored probe (proposed; not yet the default).** 2026-11-25.
+Item 8: SGLang's first-probe TTFT tail (p99 0.32 s vs 0.09–0.14 s later) follows probe *position*, and
+almost disappears when every adapter gets one request first. vLLM shows nothing similar.
+Rejected: excluding the first probe from goodput searches (it wastes a probe and hides the effect).
+Rationale: first-use costs are real, but they belong in a cold-start measurement, not mixed into
+steady-state probes. Not applied tonight, so tonight's runs stay comparable with each other.

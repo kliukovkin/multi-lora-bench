@@ -170,7 +170,33 @@ prompts), shuffled. That gives 10 repeats per target, so the maximum noise can b
 - vLLM's nondeterminism cause is published (arXiv:2611.10334, per the reviewers). It was not
   investigated further; `VLLM_BATCH_INVARIANT=1` is kept as a control arm (DESIGN.md).
 
-<!-- ITEM8 -->
+## Item 8. SGLang's slow TTFT tail in the first probe
+
+Each row is a fresh launch: equal_kv, the cell workload (Zipf 1.2 over 128), two 90 s probes after
+the standard warmup (`matrices/stage0b-firstprobe.yaml`, `scripts/analysis/firstprobe_table.py`).
+
+| cell | first probe: TTFT p99 | second probe: TTFT p99 |
+|---|---|---|
+| SGLang baseline, 2 then 4 req/s | **0.322 s** (2 req/s) | 0.141 s (4 req/s) |
+| SGLang **order swapped**, 4 then 2 req/s | **0.233 s** (4 req/s) | 0.091 s (2 req/s) |
+| SGLang, **one request to each of the 128 adapters** first | 0.115 s | 0.091 s |
+| SGLang, **batch-size warmup** (1, 2, 4, 8, 16, 28, 54 concurrent) | 0.146 s | 0.091 s |
+| vLLM baseline (contrast) | 0.090 s | 0.094 s |
+
+- **Position, not rate.** Swapping the order moves the slow tail to whichever probe comes first.
+  The slow requests sit in the probe's first seconds (the first-10 s maximum is close to the whole
+  probe's maximum).
+- **Touching every adapter once removes most of it** (0.322 → 0.115 s, near the second-probe level).
+  The batch-size warmup removes much of it too (0.146 s), but it is **confounded**: its Zipf-sampled
+  requests also touched 49 distinct adapters, which carry most of the popular traffic. Its batch sizes
+  also fell short of the plan (28 and 54 instead of 32 and 64), a harness slip.
+- **Reading:** most likely the cost of the first GPU load of each adapter in SGLang. A plausible cause
+  is the first host→GPU copy with fp32→bf16 conversion, but that is a hypothesis, untested. vLLM shows
+  no such effect. This is a server-side effect, unrelated to STAGE0's client send-lag spikes. That
+  ruling-out of adapter first use still stands for the spikes.
+- **Harness consequence:** touch every catalog adapter before the first scored probe (logged as C22
+  below). One run per cell, so treat these as first impressions.
+
 
 <!-- ITEM6 -->
 

@@ -32,3 +32,14 @@ def test_invalid_probe_is_not_a_fail(tmp_path):
     assert r["status"].startswith("undetermined")
     assert [p["rate"] for p in r["probes"]].count(4) == 2
     assert all("pass" not in p for p in r["probes"] if not p["valid"])
+
+
+# Matrix mode: the probe creates its own directory and gets d=None (regression: d.name crashed).
+def test_search_without_dirs(tmp_path):
+    def probe(rate, d):
+        assert d is None
+        return {"valid": True, "invalid_reasons": [], "slo_attainment": 1.0 if rate <= 5 else 0.5,
+                "ttft_s": None, "tpot_s": None, "send_lag_s": None, "stationary": True}
+    r = search(probe, tmp_path, lo=1, hi=2, mkdir=False, max_probes=20)
+    assert r["status"] == "ok" and r["goodput_rps"] <= 5 < r["upper_bound_rps"]
+    assert not (tmp_path / "probes").exists()

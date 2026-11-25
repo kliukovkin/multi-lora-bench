@@ -28,7 +28,7 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
                 raise _Budget()
             d = probes_dir / f"{len(history):02d}_rate{rate:.3f}" if mkdir else None
             s = probe(rate, d)
-            h = {"rate": rate, "dir": d.name, "valid": s["valid"], "invalid_reasons": s["invalid_reasons"],
+            h = {"rate": rate, "dir": d.name if d is not None else s.get("reused_from"), "valid": s["valid"], "invalid_reasons": s["invalid_reasons"],
                  "attainment": s["slo_attainment"],
                  "ttft_p99": (s["ttft_s"] or {}).get("p99"), "tpot_p99": (s["tpot_s"] or {}).get("p99"),
                  "send_lag_p99": (s["send_lag_s"] or {}).get("p99"), "attempt": attempt}
