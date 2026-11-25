@@ -1,0 +1,411 @@
+{
+  "engine": "sglang",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "extra_args": [],
+    "extra_env": {}
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "mem_fraction_static": 0.718
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 11.991,
+      "loaded_peak_footprint_gib": 13.898,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 13.898,
+      "error_gib": 3.898,
+      "startup_s": 33.9,
+      "kv": {
+        "source": "/get_server_info max_total_num_tokens",
+        "kv_tokens": 62124,
+        "kv_gib": 6.636
+      },
+      "shutdown": "exited 1 after SIGINT"
+    },
+    {
+      "attempt": 1,
+      "log": "server.calib1.log",
+      "knobs": {
+        "mem_fraction_static": 0.438
+      },
+      "budget_adjust_gib": -3.898,
+      "ready_footprint_gib": 7.905,
+      "loaded_peak_footprint_gib": 8.73,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 8.73,
+      "error_gib": -1.27,
+      "startup_s": 39.7,
+      "kv": {
+        "source": "/get_server_info max_total_num_tokens",
+        "kv_tokens": 24379,
+        "kv_gib": 2.604
+      },
+      "shutdown": "exited 1 after SIGINT"
+    },
+    {
+      "attempt": 2,
+      "log": "server.calib2.log",
+      "knobs": {
+        "mem_fraction_static": 0.5067
+      },
+      "budget_adjust_gib": -2.94,
+      "ready_footprint_gib": 8.909,
+      "loaded_peak_footprint_gib": 10.375,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 10.375,
+      "error_gib": 0.375,
+      "startup_s": 34.7,
+      "kv": {
+        "source": "/get_server_info max_total_num_tokens",
+        "kv_tokens": 33547,
+        "kv_gib": 3.583
+      },
+      "shutdown": "exited 1 after SIGINT"
+    },
+    {
+      "attempt": 3,
+      "log": "server.calib3.log",
+      "knobs": {
+        "mem_fraction_static": 0.491
+      },
+      "budget_adjust_gib": -3.158,
+      "ready_footprint_gib": 8.69,
+      "loaded_peak_footprint_gib": 9.922,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 9.922,
+      "error_gib": -0.078,
+      "startup_s": 31.6,
+      "kv": {
+        "source": "/get_server_info max_total_num_tokens",
+        "kv_tokens": 31410,
+        "kv_gib": 3.355
+      }
+    }
+  ],
+  "guard_calibration": {
+    "used_min_mib": 2042,
+    "used_max_mib": 2042,
+    "swing_mib": 0,
+    "baseline_mib": 2042,
+    "util_pct_max": 1,
+    "mem_limit_mib": 256,
+    "n_samples": 232
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1711,
+    "free": 14267
+  },
+  "mapped_knobs": {
+    "mem_fraction_static": 0.491
+  },
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-sglang/bin/python",
+    "-m",
+    "sglang.launch_server",
+    "--model-path",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--random-seed",
+    "0",
+    "--max-running-requests",
+    "64",
+    "--context-length",
+    "2048",
+    "--chunked-prefill-size",
+    "2048",
+    "--max-prefill-tokens",
+    "2048",
+    "--cuda-graph-max-bs-decode",
+    "64",
+    "--mem-fraction-static",
+    "0.4910",
+    "--disable-radix-cache",
+    "--enable-lora",
+    "--max-loras-per-batch",
+    "16",
+    "--max-loaded-loras",
+    "128",
+    "--max-lora-rank",
+    "16",
+    "--lora-target-modules",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    "--enable-metrics"
+  ],
+  "env_overrides": {
+    "CUDA_HOME": "/home/rogger/multi-lora-bench/.cache/cuda-home-.venv-sglang"
+  },
+  "startup_s": 31.6,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 10610,
+    "free": 5368
+  },
+  "kv_before_register": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 31410,
+    "kv_gib": 3.355
+  },
+  "adapter_register_ms": {
+    "a0000": 82.46,
+    "a0001": 68.27,
+    "a0002": 69.57,
+    "a0003": 67.63,
+    "a0004": 74.34,
+    "a0005": 137.94,
+    "a0006": 59.72,
+    "a0007": 77.74,
+    "a0008": 207.92,
+    "a0009": 84.51,
+    "a0010": 74.29,
+    "a0011": 75.23,
+    "a0012": 104.06,
+    "a0013": 81.64,
+    "a0014": 82.31,
+    "a0015": 56.48,
+    "a0016": 45.32,
+    "a0017": 46.77,
+    "a0018": 87.75,
+    "a0019": 79.08,
+    "a0020": 95.51,
+    "a0021": 60.44,
+    "a0022": 68.08,
+    "a0023": 75.35,
+    "a0024": 117.71,
+    "a0025": 94.63,
+    "a0026": 60.63,
+    "a0027": 65.77,
+    "a0028": 72.89,
+    "a0029": 173.53,
+    "a0030": 81.41,
+    "a0031": 52.01,
+    "a0032": 57.3,
+    "a0033": 123.77,
+    "a0034": 84.93,
+    "a0035": 107.1,
+    "a0036": 58.83,
+    "a0037": 135.05,
+    "a0038": 92.08,
+    "a0039": 69.08,
+    "a0040": 130.46,
+    "a0041": 73.77,
+    "a0042": 91.29,
+    "a0043": 94.84,
+    "a0044": 88.62,
+    "a0045": 125.77,
+    "a0046": 149.47,
+    "a0047": 69.29,
+    "a0048": 84.27,
+    "a0049": 88.25,
+    "a0050": 44.99,
+    "a0051": 88.75,
+    "a0052": 89.26,
+    "a0053": 79.72,
+    "a0054": 85.18,
+    "a0055": 149.77,
+    "a0056": 85.6,
+    "a0057": 68.18,
+    "a0058": 53.28,
+    "a0059": 47.05,
+    "a0060": 50.42,
+    "a0061": 52.88,
+    "a0062": 101.05,
+    "a0063": 269.37,
+    "a0064": 180.11,
+    "a0065": 204.33,
+    "a0066": 97.13,
+    "a0067": 193.38,
+    "a0068": 101.43,
+    "a0069": 122.55,
+    "a0070": 97.97,
+    "a0071": 109.08,
+    "a0072": 87.48,
+    "a0073": 131.73,
+    "a0074": 103.51,
+    "a0075": 118.94,
+    "a0076": 110.52,
+    "a0077": 120.98,
+    "a0078": 125.27,
+    "a0079": 97.71,
+    "a0080": 153.47,
+    "a0081": 118.34,
+    "a0082": 62.05,
+    "a0083": 94.66,
+    "a0084": 78.5,
+    "a0085": 136.41,
+    "a0086": 196.98,
+    "a0087": 55.74,
+    "a0088": 43.57,
+    "a0089": 99.8,
+    "a0090": 62.01,
+    "a0091": 57.85,
+    "a0092": 102.51,
+    "a0093": 75.81,
+    "a0094": 111.36,
+    "a0095": 77.47,
+    "a0096": 133.58,
+    "a0097": 76.09,
+    "a0098": 90.07,
+    "a0099": 81.31,
+    "a0100": 82.27,
+    "a0101": 86.6,
+    "a0102": 102.94,
+    "a0103": 98.46,
+    "a0104": 82.67,
+    "a0105": 105.16,
+    "a0106": 81.25,
+    "a0107": 87.06,
+    "a0108": 125.42,
+    "a0109": 89.94,
+    "a0110": 87.97,
+    "a0111": 89.85,
+    "a0112": 82.59,
+    "a0113": 51.45,
+    "a0114": 82.75,
+    "a0115": 140.55,
+    "a0116": 214.64,
+    "a0117": 226.76,
+    "a0118": 169.93,
+    "a0119": 132.82,
+    "a0120": 217.41,
+    "a0121": 282.19,
+    "a0122": 282.63,
+    "a0123": 301.74,
+    "a0124": 273.1,
+    "a0125": 263.49,
+    "a0126": 343.77,
+    "a0127": 326.43
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 10610,
+    "free": 5368
+  },
+  "footprint_gib": 8.69,
+  "budget_error_gib": -1.31,
+  "kv_after_register": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 31410,
+    "kv_gib": 3.355
+  },
+  "shutdown": "exited 1 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1711,
+    "free": 14267
+  },
+  "budget_calibrated": true,
+  "guard_ref_used_mib": 11871,
+  "guard_ref_samples": [
+    {
+      "t": 1795598789.387241,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598789.6380439,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598789.888814,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598790.1395369,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598790.3902876,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598790.6411257,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598790.8918753,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598791.142414,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598791.393193,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598791.6440365,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598791.89481,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    },
+    {
+      "t": 1795598792.1455986,
+      "used_mib": 11871,
+      "total_mib": 16303,
+      "util_pct": 0
+    }
+  ],
+  "kv_final": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 31410,
+    "kv_gib": 3.355
+  }
+}
