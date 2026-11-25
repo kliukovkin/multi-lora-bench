@@ -1,0 +1,830 @@
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py:71: UserWarning: 'python -m sglang.launch_server' is still supported, but 'sglang serve' is the recommended entrypoint.
+  Example: sglang serve --model-path <model> [options]
+  warnings.warn(
+[2026-11-24 21:29:49] Attention backend not specified. Use flashinfer backend by default.
+[2026-11-24 21:29:50] server_args={'model_path': 'Qwen/Qwen3-1.7B', 'tokenizer_path': 'Qwen/Qwen3-1.7B', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer_init': False, 'load_format': 'auto', 'model_loader_extra_config': '{}', 'trust_remote_code': False, 'context_length': 2048, 'is_embedding': False, 'enable_multimodal': None, 'revision': None, 'model_impl': 'auto', 'model_config_parser': 'auto', 'json_model_override_args': '{}', 'dtype': 'bfloat16', 'quantization': None, 'quantization_param_path': None, 'kv_cache_dtype': 'auto', 'enable_fp32_lm_head': False, 'modelopt_quant': None, 'modelopt_checkpoint_restore_path': None, 'modelopt_checkpoint_save_path': None, 'modelopt_export_path': None, 'quantize_and_serve': False, 'rl_quant_profile': None, 'enable_tf32_matmul': False, 'mem_fraction_static': 0.5738, 'max_running_requests': 64, 'max_queued_requests': None, 'max_total_tokens': None, 'chunked_prefill_size': 2048, 'prefill_decode_interval': 0, 'enable_dynamic_chunking': False, 'max_prefill_tokens': 2048, 'prefill_max_requests': None, 'schedule_policy': 'fcfs', 'enable_priority_scheduling': False, 'disable_priority_preemption': False, 'default_priority_value': None, 'abort_on_priority_when_disabled': False, 'schedule_low_priority_values_first': False, 'priority_scheduling_preemption_threshold': 10, 'retraction_policy': 'length', 'schedule_conservativeness': 1.0, 'page_size': 1, 'c128_page_size': 16, 'swa_full_tokens_ratio': 0.8, 'disable_hybrid_swa_memory': False, 'radix_eviction_policy': 'lru', 'radix_eviction_policy_config': None, 'prefill_only_disable_kv_cache': False, 'disable_radix_cache': True, 'enable_page_major_kv_layout': False, 'enable_unified_memory': False, 'disable_chunked_prefix_cache': False, 'disable_overlap_schedule': False, 'num_continuous_decode_steps': 1, 'scheduler_recv_interval': 1, 'enable_mixed_chunk': False, 'nccl_port': None, 'dist_timeout': None, 'dist_init_addr': None, 'gated_launch_port': None, 'nnodes': 1, 'node_rank': 0, 'tp_size': 1, 'dcp_size': 1, 'pp_size': 1, 'pp_max_micro_batch_size': None, 'pp_async_batch_depth': 0, 'dp_size': 1, 'attn_dp_size': 1, 'load_balance_method': 'round_robin', 'attn_cp_size': 1, 'moe_dp_size': 1, 'dwdp_size': 1, 'dcp_comm_backend': 'ag_rs', 'dcp_replicate_q_proj': None, 'enable_prefill_cp': False, 'cp_strategy': None, 'enable_dsa_cache_layer_split': False, 'enable_cp_decode_attn_tp': False, 'enable_kv_cache_sharding': False, 'enable_dp_attention': False, 'enable_dp_attention_local_control_broadcast': False, 'enable_dp_lm_head': False, 'enable_tp_lm_head_all_to_all': False, 'enable_attn_tp_input_scattered': False, 'enable_shared_experts_attn_tp': False, 'shared_experts_tp_size': None, 'enable_dense_mlp_attn_tp': False, 'enable_layernorm_sp': False, 'disable_attn_tp_gather': False, 'enable_p2p_check': False, 'device': 'cuda', 'base_gpu_id': 0, 'gpu_id_step': 1, 'random_seed': 0, 'mlx_enable_sampling': False, 'watchdog_timeout': 300, 'soft_watchdog_timeout': None, 'sleep_on_idle': False, 'use_ray': False, 'custom_sigquit_handler': None, 'numa_node': None, 'gc_threshold': None, 'host': '127.0.0.1', 'port': 8000, 'fastapi_root_path': '', 'smg_grpc_mode': False, 'grpc_mode': False, 'grpc_port': None, 'grpc_worker_threads': 4, 'sidecar': None, 'sidecar_args': None, 'skip_server_warmup': False, 'warmups': None, 'enable_http2': False, 'http2_max_concurrent_streams': 200, 'http2_initial_connection_window_size': 1048576, 'ssl_keyfile': None, 'ssl_certfile': None, 'ssl_ca_certs': None, 'ssl_keyfile_password': None, 'enable_ssl_refresh': False, 'api_key': None, 'admin_api_key': None, 'served_model_name': 'Qwen/Qwen3-1.7B', 'weight_version': 'default', 'chat_template': None, 'trust_request_chat_template': False, 'hf_chat_template_name': None, 'completion_template': None, 'file_storage_path': None, 'enable_cache_report': False, 'return_input_ids': False, 'return_output_ids': False, 'reasoning_parser': None, 'default_chat_template_kwargs': None, 'strip_thinking_cache': False, 'enable_strict_thinking': False, 'tool_call_parser': None, 'tool_server': None, 'sampling_defaults': 'model', 'asr_max_buffer_seconds': 60, 'asr_max_concurrent_sessions': 32, 'preferred_sampling_params': None, 'allow_auto_truncate': False, 'stream_interval': 1, 'batch_notify_size': 16, 'stream_response_default_include_usage': False, 'incremental_streaming_output': False, 'enable_streaming_session': False, 'enable_session_radix_cache': False, 'log_level': 'info', 'log_level_http': None, 'log_requests': False, 'log_requests_level': 2, 'log_requests_format': 'text', 'log_requests_target': None, 'uvicorn_access_log_exclude_prefixes': [], 'crash_dump_folder': None, 'show_time_cost': False, 'enable_metrics': True, 'smg_http_sidecar_port': None, 'enable_mfu_metrics': False, 'enable_metrics_for_all_schedulers': False, 'load_snapshot_publish_interval': 15, 'tokenizer_metrics_custom_labels_header': 'x-custom-labels', 'tokenizer_metrics_allowed_custom_labels': None, 'extra_metric_labels': None, 'bucket_time_to_first_token': None, 'bucket_inter_token_latency': None, 'bucket_e2e_request_latency': None, 'prompt_tokens_buckets': None, 'generation_tokens_buckets': None, 'gc_warning_threshold_secs': 0.0, 'decode_log_interval': 40, 'enable_request_time_stats_logging': False, 'kv_events_config': None, 'load_publish_endpoint': None, 'enable_forward_pass_metrics': False, 'forward_pass_metrics_worker_id': '', 'forward_pass_metrics_ipc_name': None, 'enable_trace': False, 'trace_modules': 'request', 'otlp_traces_endpoint': 'localhost:4317', 'export_metrics_to_file': False, 'export_metrics_to_file_dir': None, 'stat_loggers': None, 'constrained_json_whitespace_pattern': None, 'constrained_json_disable_any_whitespace': False, 'constrained_json_max_whitespace_cnt': None, 'attention_backend': 'flashinfer', 'decode_attention_backend': None, 'enable_lean_attention': None, 'prefill_attention_backend': None, 'sampling_backend': 'flashinfer', 'grammar_backend': 'xgrammar', 'radix_cache_backend': None, 'mm_attention_backend': None, 'fp8_gemm_runner_backend': 'auto', 'fp4_gemm_runner_backend': 'auto', 'bf16_gemm_backend': 'auto', 'dsa_prefill_backend': None, 'dsv4_prefill_backend': 'auto', 'dsa_decode_backend': None, 'dsa_paged_mqa_logits_backend': 'auto', 'dsa_topk_backend': 'sgl-kernel', 'disable_flashinfer_autotune': False, 'flashinfer_autotune_skip_ops': None, 'mamba_backend': 'triton', 'cuda_graph_config': {'decode': {'backend': 'full', 'max_bs': 64, 'bs': [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}, 'prefill': {'backend': 'breakable', 'max_bs': 2048, 'bs': [4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}}, 'cuda_graph_backend_decode': None, 'cuda_graph_backend_prefill': None, 'cuda_graph_max_bs_decode': 64, 'cuda_graph_max_bs_prefill': None, 'cuda_graph_bs_decode': None, 'cuda_graph_bs_prefill': None, 'cuda_graph_prefill_max_context': None, 'disable_prefill_cuda_graph': False, 'disable_decode_cuda_graph': False, 'disable_cuda_graph': False, 'disable_cuda_graph_padding': False, 'enable_profile_cuda_graph': False, 'enable_cudagraph_gc': False, 'debug_cuda_graph': False, 'enable_layerwise_nvtx_marker': False, 'enable_nccl_nvls': False, 'enable_symm_mem': False, 'triton_attention_reduce_in_fp32': False, 'triton_attention_num_kv_splits': 8, 'triton_attention_split_tile_size': None, 'flashinfer_mla_disable_ragged': False, 'enable_fused_qk_norm_rope': None, 'enable_precise_embedding_interpolation': False, 'enable_fused_moe_sum_all_reduce': False, 'enable_deepseek_v4_fp4_indexer': False, 'disable_custom_all_reduce': False, 'enable_mscclpp': False, 'enable_torch_symm_mem': False, 'enable_scattered_sconv': False, 'pre_warm_nccl': False, 'boundary_reduction': 'ar', 'enable_quant_communications': False, 'enable_flashinfer_allreduce_fusion': False, 'enforce_disable_flashinfer_allreduce_fusion': False, 'flashinfer_allreduce_fusion_backend': None, 'enable_aiter_allreduce_fusion': False, 'enable_torch_compile': False, 'enable_torch_compile_debug_mode': False, 'torch_compile_max_bs': 32, 'speculative_algorithm': None, 'uno_lora_path': None, 'speculative_draft_model_path': None, 'speculative_draft_model_revision': None, 'speculative_draft_load_format': None, 'speculative_num_steps': None, 'speculative_eagle_topk': None, 'speculative_num_draft_tokens': None, 'speculative_dflash_block_size': None, 'speculative_dspark_block_size': None, 'speculative_dspark_sps_table_path': None, 'speculative_dspark_confidence_sts_path': None, 'speculative_dspark_align_verify_tokens_to_graph_tier': False, 'speculative_accept_threshold_single': 1.0, 'speculative_accept_threshold_acc': 1.0, 'speculative_use_rejection_sampling': False, 'speculative_token_map': None, 'speculative_attention_mode': 'prefill', 'speculative_draft_attention_backend': None, 'speculative_dsa_topk_backend': 'sgl-kernel', 'speculative_draft_kv_cache_dtype': None, 'speculative_draft_window_size': None, 'speculative_moe_runner_backend': 'auto', 'speculative_moe_a2a_backend': None, 'speculative_enable_w4a4_mxfp4_megamoe': None, 'speculative_draft_model_quantization': None, '_speculative_draft_quantization_explicitly_set': False, 'enable_multi_layer_eagle': False, 'speculative_adaptive': False, 'speculative_adaptive_config': None, 'decoupled_spec_bind_endpoint': None, 'decoupled_spec_connect_endpoints': None, 'decoupled_spec_rank': None, 'decoupled_spec_role': 'null', 'spec_trace_dir': None, 'speculative_ngram_min_bfs_breadth': 1, 'speculative_ngram_max_bfs_breadth': 10, 'speculative_ngram_match_type': 'BFS', 'speculative_ngram_max_trie_depth': 18, 'speculative_ngram_capacity': 10000000, 'speculative_ngram_external_corpus_path': None, 'speculative_ngram_external_sam_budget': 0, 'speculative_ngram_external_corpus_max_tokens': 10000000, 'ep_size': 1, 'moe_a2a_backend': 'none', 'enable_w4a4_mxfp4_megamoe': False, 'deepep_v2_mode': 'direct', 'moe_runner_backend': 'auto', 'flashinfer_mxfp4_moe_precision': 'default', 'deepep_mode': 'auto', 'fuseep_mode': 2, 'deepep_dispatcher_output_dtype': 'auto', 'ep_num_redundant_experts': 0, 'ep_dispatch_algorithm': None, 'init_expert_location': 'trivial', 'enable_eplb': False, 'eplb_algorithm': 'auto', 'eplb_rebalance_num_iterations': 1000, 'eplb_rebalance_layers_per_chunk': None, 'eplb_min_rebalancing_utilization_threshold': 1.0, 'expert_distribution_recorder_mode': None, 'expert_distribution_recorder_buffer_size': 1000, 'expert_balancedness_report_mode': 'off', 'deepep_config': None, 'moe_dense_tp_size': None, 'elastic_ep_backend': None, 'enable_elastic_expert_backup': False, 'mooncake_ib_device': None, 'enable_waterfill': False, 'ep_join_mode': None, 'ep_join_rank_offset': 0, 'elastic_ep_initial_size': None, 'max_ep_size': None, 'elastic_ep_scale_timeout': 600, 'disable_flashinfer_cutlass_moe_fp4_allgather': False, 'disable_shared_experts_fusion': False, 'enforce_shared_experts_fusion': False, 'max_mamba_cache_size': None, 'mamba_ssm_dtype': None, 'mamba_max_states_per_path': -1, 'enable_mamba_cache_stochastic_rounding': False, 'mamba_cache_philox_rounds': 0, 'mamba_full_memory_ratio': 0.9, 'mamba_radix_cache_strategy': 'auto', 'uses_mamba_radix_cache': False, 'mamba_track_interval': 256, 'enable_int8_mamba_checkpoint': False, 'int8_mamba_ckpt_size': None, 'linear_attn_backend': 'triton', 'linear_attn_decode_backend': None, 'linear_attn_prefill_backend': None, 'linear_attn_verify_backend': None, 'enable_linear_replayssm': False, 'linear_replayssm_cache_len': 16, 'enable_linear_replayssm_spec': False, 'enable_hierarchical_cache': False, 'hicache_host_memory_mode': 'cache', 'hicache_ratio': 2.0, 'hicache_size': 0, 'hicache_write_policy': 'write_through', 'hicache_io_backend': 'kernel', 'hicache_mem_layout': 'page_first', 'hicache_storage_backend': None, 'hicache_storage_prefetch_policy': 'timeout', 'hicache_storage_backend_extra_config': None, 'hicache_storage_prefetch_retry_poll_interval': 8, 'hicache_storage_prefetch_retry_max_attempts': 8, 'enable_unified_cache_external_linker': False, 'unified_cache_external_linker_backend': 'mooncake', 'enable_hisparse': False, 'hisparse_config': None, 'enable_broadcast_mm_inputs_process': False, 'enable_prefix_mm_cache': False, 'mm_enable_dp_encoder': False, 'mm_process_config': {}, 'mm_processor_worker_num': 0, 'mm_io_worker_num': 0, 'allowed_media_domains': [], 'media_url_max_file_size_mb': 64, 'mm_preprocess_cache_size_mb': None, 'trust_mm_content_hashes': False, 'limit_mm_data_per_request': None, 'enable_mm_global_cache': False, 'image_processor_backend': 'auto', 'mm_global_cache_backend': 'mooncake', 'disable_fast_image_processor': False, 'mm_feature_transport': 'cpu', 'enable_lora': True, 'enable_lora_overlap_loading': False, 'max_lora_rank': 16, 'lora_target_modules': {'v_proj', 'o_proj', 'down_proj', 'up_proj', 'gate_proj', 'q_proj', 'k_proj'}, 'lora_paths': [], 'max_loaded_loras': 128, 'max_loras_per_batch': 16, 'lora_eviction_policy': 'lru', 'lora_backend': 'csgmv', 'max_lora_chunk_size': 16, 'experts_shared_outer_loras': None, 'lora_use_virtual_experts': False, 'lora_strict_loading': False, 'lora_drain_wait_threshold': 0.0, 'enable_two_batch_overlap': False, 'enable_single_batch_overlap': False, 'tbo_token_distribution_threshold': 0.48, 'cpu_offload_gb': 0, 'offload_group_size': -1, 'offload_num_in_group': 1, 'offload_prefetch_step': 1, 'offload_mode': 'cpu', 'enable_lmcache': False, 'lmcache_config_file': None, 'enable_flexkv': False, 'flexkv_config_file': None, 'kt_weight_path': None, 'kt_method': 'AMXINT4', 'kt_cpuinfer': None, 'kt_threadpool_count': 2, 'kt_num_gpu_experts': None, 'kt_max_deferred_experts_per_token': None, 'dllm_algorithm': None, 'dllm_algorithm_config': None, 'dllm_fdfo': True, 'disaggregation_mode': 'null', 'disaggregation_transfer_backend': 'mooncake', 'disaggregation_bootstrap_port': 8998, 'disaggregation_ib_device': None, 'disaggregation_decode_enable_radix_cache': False, 'disaggregation_decode_enable_offload_kvcache': False, 'disaggregation_decode_retraction_backup': None, 'num_reserved_decode_tokens': 512, 'disaggregation_decode_extra_slots': None, 'disaggregation_decode_polling_interval': 1, 'optimistic_prefill_attempts': 0, 'encoder_only': False, 'language_only': False, 'language_model_only': False, 'encoder_transfer_backend': 'zmq_to_scheduler', 'encoder_urls': [], 'encoder_bootstrap_port': 8997, 'encoder_register_urls': [], 'enable_adaptive_dispatch_to_encoder': False, 'enable_pdmux': False, 'pdmux_config_path': None, 'sm_group_num': 8, 'startup_weight_load_mode': 'serial', 'custom_weight_loader': [], 'weight_loader_disable_mmap': False, 'weight_loader_prefetch_checkpoints': False, 'weight_loader_prefetch_num_threads': 4, 'weight_loader_drop_cache_after_load': False, 'remote_instance_weight_loader_seed_instance_ip': None, 'remote_instance_weight_loader_seed_instance_service_port': None, 'remote_instance_weight_loader_send_weights_group_ports': None, 'remote_instance_weight_loader_backend': 'nccl', 'remote_instance_weight_loader_start_seed_via_transfer_engine': False, 'engine_info_bootstrap_port': 6789, 'modelexpress_config': None, 'download_dir': None, 'model_checksum': None, 'delete_ckpt_after_loading': False, 'decrypted_config_file': None, 'decrypted_draft_config_file': None, 'checkpoint_engine_wait_weights_before_ready': False, 'enable_prefill_delayer': False, 'prefill_delayer_max_delay_passes': 30, 'prefill_delayer_token_usage_low_watermark': None, 'prefill_delayer_forward_passes_buckets': None, 'prefill_delayer_wait_seconds_buckets': None, 'prefill_delayer_queue_min_ratio': None, 'prefill_delayer_max_delay_ms': None, 'min_free_slots_delay': None, 'enable_deterministic_inference': False, 'rl_on_policy_target': None, 'kv_canary': 'none', 'kv_canary_real_data': 'none', 'kv_canary_sweep_interval': 0, 'enable_dynamic_batch_tokenizer': False, 'dynamic_batch_tokenizer_batch_size': 32, 'dynamic_batch_tokenizer_batch_timeout': 0.002, 'enable_tokenizer_batch_encode': False, 'disable_tokenizer_batch_decode': False, 'debug_tensor_dump_output_folder': None, 'debug_tensor_dump_layers': None, 'debug_tensor_dump_input_file': None, 'enable_memory_saver': False, 'enable_weights_cpu_backup': False, 'enable_draft_weights_cpu_backup': False, 'enable_custom_logit_processor': False, 'enable_return_hidden_states': False, 'return_hidden_states_mode': None, 'enable_return_routed_experts': False, 'enable_return_indexer_topk': False, 'sampling_mask_max_tokens': 4096, 'disable_outlines_disk_cache': False, 'enable_mis': False, 'weight_cache_mode': 'off', 'weight_cache_socket': None, 'weight_cache_timeout': 1800, 'forward_hooks': None, 'msprobe_dump_config': None, 'ple_offload_embedding': None, 'ple_offload_backend': 'pinned', 'ple_offload_dir': None, 'disaggregation_enable_kv_checksum': False, 'enable_pd_role_switch': False, 'speculative_domino_candidate_pool_size': 2048, 'flashinfer_a2a_dispatch_type': None, 'cuda_graph_max_seq_len_prefill': None, 'prefill_kv_cache_dequant_dtype': 'auto', 'dsv4_attn_backend': 'auto', 'otlp_service_name': None, '_radix_eviction_policy_explicitly_set': False, 'hicache_host_memory_fraction': 0.8, 'enable_linker_mla_dedup': False, '_swa_full_tokens_ratio_explicitly_set': False, 'swa_prefix_tails': None, 'enable_encoder_swa_bounded_replay': False, 'enable_decoder_swa_bounded_replay': None, 'enable_response_store': False, 'disaggregation_decode_host_receive_threshold': 1.0, 'qsa_indexer_dtype': 'auto', 'disaggregation_decode_allocation_policy': 'early', 'speculative_boundary_reduction': 'ar', 'speculative_use_block_verification': False, 'speculative_draft_sink_size': None, 'disable_aiter_allreduce_fusion_in_prefill': False, 'disable_aiter_allreduce_fusion_in_decode': False, 'enable_amd_monokernel': False, 'dsa_triton_union': 0, 'enable_dsa_fused_indexer': None, 'enable_cp_tp_group_sharing': False, 'enable_watermark': False, 'watermark_config': '<redacted>', 'watermark_key': '<redacted>', 'watermark_key_b': '<redacted>', 'watermark_context_window': 4, 'watermark_mixing_probability': 0.5, 'watermark_max_probability': 1.0, 'watermark_default_enabled': False, 'watermark_enforce_all': False, 'grpc_response_timeout_secs': 300, 'enable_paged_experts': False, 'paged_experts_num_resident': None, 'enable_nvidia_megakernel': False, 'enable_megamoe_for_layernorm_sp': False, 'enable_http_worker_reuseport': False, 'prefill_decode_interval_min_bs': 0, 'unified_cache_external_linker_config': None, 'enable_return_aux_hidden_states': False, 'aux_hidden_state_capture': None, 'return_aux_hidden_state_layer_ids': None}
+[2026-11-24 21:29:51] Using default HuggingFace chat template with detected content format: string
+[2026-11-24 21:29:51] Auto-detected template features: reasoning_config=ReasoningToggleConfig(toggle_param='enable_thinking', default_enabled=True, special_case=None, effort_kwarg=None), reasoning_parser=qwen3, tool_call_parser=qwen
+[2026-11-24 21:29:55] Init parallel begin.
+[2026-11-24 21:29:56] Init parallel ends. elapsed=0.14 s
+[2026-11-24 21:29:56] Memory baseline taken. mem usage=0.00 GB
+[2026-11-24 21:29:57] Load weight begin. avail mem=14.53 GB
+[2026-11-24 21:29:57] Found local HF snapshot for Qwen/Qwen3-1.7B at /home/rogger/multi-lora-bench/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e; skipping download.
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  2.14it/s][2026-11-24 21:29:58] Parameter lm_head.weight not found in params_dict
+Multi-thread loading shards: 100% Completed | 2/2 [00:00<00:00,  3.82it/s]
+[2026-11-24 21:29:58] Error querying CC state: Not Supported
+[2026-11-24 21:29:58] Load weight end. elapsed=0.68 s, type=Qwen3ForCausalLM, avail mem=11.25 GB, mem usage=3.28 GB.
+[2026-11-24 21:29:58] Using csgmv as backend of LoRA kernels.
+[2026-11-24 21:29:59] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 42497, K size: 2.27 GB, V size: 2.27 GB
+[2026-11-24 21:29:59] Memory pool end. avail mem=6.14 GB
+[2026-11-24 21:29:59] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], avail mem=5.50 GB
+  0%|          | 0/42 [00:00<?, ?it/s]Capturing prefill shape (num_tokens=2048 avail_mem=5.50 GB):   0%|          | 0/42 [00:00<?, ?it/s][2026-11-24 21:30:00] LoRA shrink (K=2048, R=16): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-24 21:30:00] LoRA expand (K=4096, R=16): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-24 21:30:00] LoRA shrink (K=2048, R=16): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-24 21:30:00] LoRA expand (K=2048, R=16): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-24 21:30:00] LoRA shrink (K=2048, R=16): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-24 21:30:00] LoRA expand (K=12288, R=16): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-24 21:30:00] LoRA shrink (K=6144, R=16): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+Capturing prefill shape (num_tokens=2048 avail_mem=5.50 GB):   2%|▏         | 1/42 [00:00<00:40,  1.00it/s]Capturing prefill shape (num_tokens=1792 avail_mem=5.16 GB):   2%|▏         | 1/42 [00:00<00:40,  1.00it/s]Capturing prefill shape (num_tokens=1792 avail_mem=5.16 GB):   5%|▍         | 2/42 [00:01<00:19,  2.00it/s]Capturing prefill shape (num_tokens=1536 avail_mem=5.16 GB):   5%|▍         | 2/42 [00:01<00:19,  2.00it/s]Capturing prefill shape (num_tokens=1280 avail_mem=5.16 GB):   5%|▍         | 2/42 [00:01<00:19,  2.00it/s]Capturing prefill shape (num_tokens=1280 avail_mem=5.16 GB):  10%|▉         | 4/42 [00:01<00:09,  4.13it/s]Capturing prefill shape (num_tokens=1024 avail_mem=5.15 GB):  10%|▉         | 4/42 [00:01<00:09,  4.13it/s]Capturing prefill shape (num_tokens=960 avail_mem=5.15 GB):  10%|▉         | 4/42 [00:01<00:09,  4.13it/s] Capturing prefill shape (num_tokens=960 avail_mem=5.15 GB):  14%|█▍        | 6/42 [00:01<00:06,  5.98it/s]Capturing prefill shape (num_tokens=896 avail_mem=5.15 GB):  14%|█▍        | 6/42 [00:01<00:06,  5.98it/s]Capturing prefill shape (num_tokens=832 avail_mem=5.14 GB):  14%|█▍        | 6/42 [00:01<00:06,  5.98it/s]Capturing prefill shape (num_tokens=832 avail_mem=5.14 GB):  19%|█▉        | 8/42 [00:01<00:04,  7.78it/s]Capturing prefill shape (num_tokens=768 avail_mem=5.14 GB):  19%|█▉        | 8/42 [00:01<00:04,  7.78it/s]Capturing prefill shape (num_tokens=704 avail_mem=5.13 GB):  19%|█▉        | 8/42 [00:01<00:04,  7.78it/s]Capturing prefill shape (num_tokens=704 avail_mem=5.13 GB):  24%|██▍       | 10/42 [00:01<00:03,  9.48it/s]Capturing prefill shape (num_tokens=640 avail_mem=5.13 GB):  24%|██▍       | 10/42 [00:01<00:03,  9.48it/s]Capturing prefill shape (num_tokens=576 avail_mem=5.12 GB):  24%|██▍       | 10/42 [00:01<00:03,  9.48it/s]Capturing prefill shape (num_tokens=576 avail_mem=5.12 GB):  29%|██▊       | 12/42 [00:01<00:02, 11.07it/s]Capturing prefill shape (num_tokens=512 avail_mem=5.12 GB):  29%|██▊       | 12/42 [00:01<00:02, 11.07it/s]Capturing prefill shape (num_tokens=480 avail_mem=5.12 GB):  29%|██▊       | 12/42 [00:01<00:02, 11.07it/s]Capturing prefill shape (num_tokens=480 avail_mem=5.12 GB):  33%|███▎      | 14/42 [00:02<00:02, 12.15it/s]Capturing prefill shape (num_tokens=448 avail_mem=5.11 GB):  33%|███▎      | 14/42 [00:02<00:02, 12.15it/s]Capturing prefill shape (num_tokens=416 avail_mem=5.11 GB):  33%|███▎      | 14/42 [00:02<00:02, 12.15it/s]Capturing prefill shape (num_tokens=416 avail_mem=5.11 GB):  38%|███▊      | 16/42 [00:02<00:01, 13.56it/s]Capturing prefill shape (num_tokens=384 avail_mem=5.10 GB):  38%|███▊      | 16/42 [00:02<00:01, 13.56it/s]Capturing prefill shape (num_tokens=352 avail_mem=5.10 GB):  38%|███▊      | 16/42 [00:02<00:01, 13.56it/s]Capturing prefill shape (num_tokens=352 avail_mem=5.10 GB):  43%|████▎     | 18/42 [00:02<00:01, 14.75it/s]Capturing prefill shape (num_tokens=320 avail_mem=5.10 GB):  43%|████▎     | 18/42 [00:02<00:01, 14.75it/s]Capturing prefill shape (num_tokens=288 avail_mem=5.09 GB):  43%|████▎     | 18/42 [00:02<00:01, 14.75it/s]Capturing prefill shape (num_tokens=288 avail_mem=5.09 GB):  48%|████▊     | 20/42 [00:02<00:01, 15.75it/s]Capturing prefill shape (num_tokens=256 avail_mem=5.09 GB):  48%|████▊     | 20/42 [00:02<00:01, 15.75it/s]Capturing prefill shape (num_tokens=240 avail_mem=5.08 GB):  48%|████▊     | 20/42 [00:02<00:01, 15.75it/s]Capturing prefill shape (num_tokens=240 avail_mem=5.08 GB):  52%|█████▏    | 22/42 [00:02<00:01, 16.41it/s]Capturing prefill shape (num_tokens=224 avail_mem=5.07 GB):  52%|█████▏    | 22/42 [00:02<00:01, 16.41it/s]Capturing prefill shape (num_tokens=208 avail_mem=5.07 GB):  52%|█████▏    | 22/42 [00:02<00:01, 16.41it/s]Capturing prefill shape (num_tokens=208 avail_mem=5.07 GB):  57%|█████▋    | 24/42 [00:02<00:01, 17.11it/s]Capturing prefill shape (num_tokens=192 avail_mem=5.07 GB):  57%|█████▋    | 24/42 [00:02<00:01, 17.11it/s]Capturing prefill shape (num_tokens=176 avail_mem=5.06 GB):  57%|█████▋    | 24/42 [00:02<00:01, 17.11it/s]Capturing prefill shape (num_tokens=176 avail_mem=5.06 GB):  62%|██████▏   | 26/42 [00:02<00:00, 17.53it/s]Capturing prefill shape (num_tokens=160 avail_mem=5.06 GB):  62%|██████▏   | 26/42 [00:02<00:00, 17.53it/s]Capturing prefill shape (num_tokens=144 avail_mem=5.05 GB):  62%|██████▏   | 26/42 [00:02<00:00, 17.53it/s]Capturing prefill shape (num_tokens=144 avail_mem=5.05 GB):  67%|██████▋   | 28/42 [00:02<00:00, 17.77it/s]Capturing prefill shape (num_tokens=128 avail_mem=5.05 GB):  67%|██████▋   | 28/42 [00:02<00:00, 17.77it/s]Capturing prefill shape (num_tokens=112 avail_mem=5.04 GB):  67%|██████▋   | 28/42 [00:02<00:00, 17.77it/s]Capturing prefill shape (num_tokens=112 avail_mem=5.04 GB):  71%|███████▏  | 30/42 [00:02<00:00, 18.27it/s]Capturing prefill shape (num_tokens=96 avail_mem=5.04 GB):  71%|███████▏  | 30/42 [00:02<00:00, 18.27it/s] Capturing prefill shape (num_tokens=80 avail_mem=5.04 GB):  71%|███████▏  | 30/42 [00:02<00:00, 18.27it/s]Capturing prefill shape (num_tokens=80 avail_mem=5.04 GB):  76%|███████▌  | 32/42 [00:02<00:00, 18.34it/s]Capturing prefill shape (num_tokens=64 avail_mem=5.03 GB):  76%|███████▌  | 32/42 [00:02<00:00, 18.34it/s]Capturing prefill shape (num_tokens=48 avail_mem=5.03 GB):  76%|███████▌  | 32/42 [00:03<00:00, 18.34it/s]Capturing prefill shape (num_tokens=48 avail_mem=5.03 GB):  81%|████████  | 34/42 [00:03<00:00, 16.88it/s]Capturing prefill shape (num_tokens=32 avail_mem=5.02 GB):  81%|████████  | 34/42 [00:03<00:00, 16.88it/s]Capturing prefill shape (num_tokens=28 avail_mem=5.02 GB):  81%|████████  | 34/42 [00:03<00:00, 16.88it/s]Capturing prefill shape (num_tokens=28 avail_mem=5.02 GB):  86%|████████▌ | 36/42 [00:03<00:00, 17.49it/s]Capturing prefill shape (num_tokens=24 avail_mem=5.02 GB):  86%|████████▌ | 36/42 [00:03<00:00, 17.49it/s]Capturing prefill shape (num_tokens=20 avail_mem=5.01 GB):  86%|████████▌ | 36/42 [00:03<00:00, 17.49it/s]Capturing prefill shape (num_tokens=20 avail_mem=5.01 GB):  90%|█████████ | 38/42 [00:03<00:00, 17.74it/s]Capturing prefill shape (num_tokens=16 avail_mem=5.01 GB):  90%|█████████ | 38/42 [00:03<00:00, 17.74it/s]Capturing prefill shape (num_tokens=12 avail_mem=5.01 GB):  90%|█████████ | 38/42 [00:03<00:00, 17.74it/s]Capturing prefill shape (num_tokens=12 avail_mem=5.01 GB):  95%|█████████▌| 40/42 [00:03<00:00, 13.83it/s]Capturing prefill shape (num_tokens=8 avail_mem=5.00 GB):  95%|█████████▌| 40/42 [00:03<00:00, 13.83it/s] Capturing prefill shape (num_tokens=4 avail_mem=5.00 GB):  95%|█████████▌| 40/42 [00:03<00:00, 13.83it/s]Capturing prefill shape (num_tokens=4 avail_mem=5.00 GB): 100%|██████████| 42/42 [00:03<00:00, 15.03it/s]Capturing prefill shape (num_tokens=4 avail_mem=5.00 GB): 100%|██████████| 42/42 [00:03<00:00, 11.44it/s]
+[2026-11-24 21:30:03] Capture target prefill CUDA graph end. elapsed=4.31 s, mem usage=0.38 GB, avail mem=5.12 GB.
+[2026-11-24 21:30:03] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=5.12 GB
+  0%|          | 0/12 [00:00<?, ?it/s]Capturing batches (bs=64 avail_mem=5.12 GB):   0%|          | 0/12 [00:00<?, ?it/s]Capturing batches (bs=64 avail_mem=5.12 GB):   8%|▊         | 1/12 [00:00<00:01,  9.23it/s]Capturing batches (bs=56 avail_mem=5.12 GB):   8%|▊         | 1/12 [00:00<00:01,  9.23it/s]Capturing batches (bs=48 avail_mem=5.10 GB):   8%|▊         | 1/12 [00:00<00:01,  9.23it/s]Capturing batches (bs=48 avail_mem=5.10 GB):  25%|██▌       | 3/12 [00:00<00:00, 14.32it/s]Capturing batches (bs=40 avail_mem=5.09 GB):  25%|██▌       | 3/12 [00:00<00:00, 14.32it/s]Capturing batches (bs=32 avail_mem=5.07 GB):  25%|██▌       | 3/12 [00:00<00:00, 14.32it/s]Capturing batches (bs=32 avail_mem=5.07 GB):  42%|████▏     | 5/12 [00:00<00:00, 15.88it/s]Capturing batches (bs=24 avail_mem=5.07 GB):  42%|████▏     | 5/12 [00:00<00:00, 15.88it/s]Capturing batches (bs=16 avail_mem=5.05 GB):  42%|████▏     | 5/12 [00:00<00:00, 15.88it/s]Capturing batches (bs=16 avail_mem=5.05 GB):  58%|█████▊    | 7/12 [00:00<00:00, 17.09it/s]Capturing batches (bs=12 avail_mem=5.05 GB):  58%|█████▊    | 7/12 [00:00<00:00, 17.09it/s]Capturing batches (bs=8 avail_mem=5.02 GB):  58%|█████▊    | 7/12 [00:00<00:00, 17.09it/s] Capturing batches (bs=4 avail_mem=5.02 GB):  58%|█████▊    | 7/12 [00:00<00:00, 17.09it/s]Capturing batches (bs=4 avail_mem=5.02 GB):  83%|████████▎ | 10/12 [00:00<00:00, 18.34it/s]Capturing batches (bs=2 avail_mem=5.00 GB):  83%|████████▎ | 10/12 [00:00<00:00, 18.34it/s]Capturing batches (bs=1 avail_mem=5.00 GB):  83%|████████▎ | 10/12 [00:00<00:00, 18.34it/s]Capturing batches (bs=1 avail_mem=5.00 GB): 100%|██████████| 12/12 [00:00<00:00, 16.53it/s]Capturing batches (bs=1 avail_mem=5.00 GB): 100%|██████████| 12/12 [00:00<00:00, 16.29it/s]
+[2026-11-24 21:30:05] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64], elapsed=1.42 s, mem usage=0.15 GB, avail mem=4.98 GB.
+[2026-11-24 21:30:05] max_total_num_tokens=42497, chunked_prefill_size=2048, max_prefill_tokens=2048, max_running_requests=64, context_len=2048, available_gpu_mem=4.98 GB
+[2026-11-24 21:30:05] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>,). Tree Core: RustUnifiedTreeCore
+[2026-11-24 21:30:05] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=False hicache_attached=False
+[2026-11-24 21:30:05] Engine startup timings (s): load_weight=0.68, kv_cache_allocation=0.35, scheduler_e2e=9.64, cuda_graph={prefill=4.31, decode=1.42, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=14.90
+[2026-11-24 21:30:05] INFO:     Started server process [23127]
+[2026-11-24 21:30:05] INFO:     Waiting for application startup.
+[2026-11-24 21:30:05] Using default chat sampling params from model generation config: {'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}
+[2026-11-24 21:30:05] INFO:     Application startup complete.
+[2026-11-24 21:30:05] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[2026-11-24 21:30:06] INFO:     127.0.0.1:33008 - "GET /health HTTP/1.1" 503 Service Unavailable
+[2026-11-24 21:30:06] INFO:     127.0.0.1:33020 - "GET /model_info HTTP/1.1" 200 OK
+[2026-11-24 21:30:06] Prefill batch, #new-seq: 1, #new-token: 6, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4.34
+[2026-11-24 21:30:06] INFO:     127.0.0.1:33026 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-24 21:30:06] INFO:     127.0.0.1:33036 - "POST /freeze_gc HTTP/1.1" 200 OK
+[2026-11-24 21:30:06] The server is fired up and ready to roll!
+[2026-11-24 21:30:07] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 1.34
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33038 - "GET /health HTTP/1.1" 200 OK
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py:489: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  return await original_handler(ORJSONRequest(request.scope, request.receive))
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33050 - "GET /v1/models HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33066 - "GET /get_server_info HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0000, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0000
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=9a3491332f0b4fd0a664e817190518f8, lora_name=a0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0000, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 157.74it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=9a3491332f0b4fd0a664e817190518f8, lora_name=a0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0000, pinned=False). avail mem=4.94 GB
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/fastapi/routing.py:381: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  return await dependant.call(**values)
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33072 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0001, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0001
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=2722075584524bc283655a86e73946e6, lora_name=a0001, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0001, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 190.38it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=2722075584524bc283655a86e73946e6, lora_name=a0001, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0001, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33082 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0002, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0002
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=b0f584487ad14da1af389e2f0cf6f8a5, lora_name=a0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0002, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 108.43it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=b0f584487ad14da1af389e2f0cf6f8a5, lora_name=a0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0002, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33088 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0003, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0003
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=6d16cee8a59d4a43b47cdd2b3363aa2d, lora_name=a0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0003, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 125.04it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=6d16cee8a59d4a43b47cdd2b3363aa2d, lora_name=a0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0003, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33102 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0004, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0004
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=3680882131eb48599c6f16c4632d4d75, lora_name=a0004, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0004, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 125.59it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=3680882131eb48599c6f16c4632d4d75, lora_name=a0004, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0004, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33112 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0005, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0005
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=694b3b5f74ea49d39d0bb8150b56bb04, lora_name=a0005, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0005, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 110.68it/s]
+[2026-11-24 21:30:08] LoRA adapter loading completes: LoRARef(lora_id=694b3b5f74ea49d39d0bb8150b56bb04, lora_name=a0005, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0005, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:08] INFO:     127.0.0.1:33128 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:08] Start load Lora adapter. Lora name=a0006, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0006
+[2026-11-24 21:30:08] LoRA adapter loading starts: LoRARef(lora_id=19b91a19dbf4427b8dc2c5f78577e7c5, lora_name=a0006, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0006, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 101.81it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=19b91a19dbf4427b8dc2c5f78577e7c5, lora_name=a0006, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0006, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33144 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0007, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0007
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=c0613bb030ff453495fea044d29d926e, lora_name=a0007, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0007, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 104.55it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=c0613bb030ff453495fea044d29d926e, lora_name=a0007, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0007, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33160 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0008, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0008
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=9512355c36ee4d139ee90abda6ee92ac, lora_name=a0008, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0008, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 122.66it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=9512355c36ee4d139ee90abda6ee92ac, lora_name=a0008, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0008, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33166 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0009, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0009
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=45ae71b83adb4d969678c0213a09840a, lora_name=a0009, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0009, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 104.65it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=45ae71b83adb4d969678c0213a09840a, lora_name=a0009, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0009, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33178 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0010, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0010
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=6cea8cc883bd45daaed87c69c555e24e, lora_name=a0010, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0010, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 105.02it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=6cea8cc883bd45daaed87c69c555e24e, lora_name=a0010, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0010, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33186 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0011, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0011
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=57d0489a438d41b29aaac308c6904b4f, lora_name=a0011, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0011, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 131.29it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=57d0489a438d41b29aaac308c6904b4f, lora_name=a0011, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0011, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33192 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0012, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0012
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=e94a33e268354717a31762f7691ca437, lora_name=a0012, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0012, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 85.14it/s]
+[2026-11-24 21:30:09] LoRA adapter loading completes: LoRARef(lora_id=e94a33e268354717a31762f7691ca437, lora_name=a0012, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0012, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:09] INFO:     127.0.0.1:33204 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:09] Start load Lora adapter. Lora name=a0013, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0013
+[2026-11-24 21:30:09] LoRA adapter loading starts: LoRARef(lora_id=ec81b0f05a924795909a8df7314830d8, lora_name=a0013, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0013, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 76.35it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=ec81b0f05a924795909a8df7314830d8, lora_name=a0013, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0013, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33210 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0014, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0014
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=56e7381ea90b4c9d941b0d5c40679a4a, lora_name=a0014, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0014, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 94.58it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=56e7381ea90b4c9d941b0d5c40679a4a, lora_name=a0014, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0014, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33216 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0015, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0015
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=b3a18566c75545dbb5b5336a67a0fb6d, lora_name=a0015, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0015, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 97.64it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=b3a18566c75545dbb5b5336a67a0fb6d, lora_name=a0015, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0015, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33228 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0016, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0016
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=dc0266cf2d5c4642888364590f5c922a, lora_name=a0016, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0016, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 109.21it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=dc0266cf2d5c4642888364590f5c922a, lora_name=a0016, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0016, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33230 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0017, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0017
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=3780595d04ce4657a348b61867eeb4cf, lora_name=a0017, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0017, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 104.50it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=3780595d04ce4657a348b61867eeb4cf, lora_name=a0017, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0017, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33244 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0018, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0018
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=0cc6e981ec144bda86ad5cd21cb37af1, lora_name=a0018, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0018, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 117.09it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=0cc6e981ec144bda86ad5cd21cb37af1, lora_name=a0018, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0018, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33256 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0019, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0019
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=dddde9d5213249df8c3abb41a80dfbc2, lora_name=a0019, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0019, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 119.25it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=dddde9d5213249df8c3abb41a80dfbc2, lora_name=a0019, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0019, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33268 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0020, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0020
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=aaa7db3fbd6148f78664ea3221a68f8d, lora_name=a0020, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0020, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 128.47it/s]
+[2026-11-24 21:30:10] LoRA adapter loading completes: LoRARef(lora_id=aaa7db3fbd6148f78664ea3221a68f8d, lora_name=a0020, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0020, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:10] INFO:     127.0.0.1:33276 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:10] Start load Lora adapter. Lora name=a0021, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0021
+[2026-11-24 21:30:10] LoRA adapter loading starts: LoRARef(lora_id=cbb1d99c5f844219a802f727458c6e9a, lora_name=a0021, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0021, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 98.58it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=cbb1d99c5f844219a802f727458c6e9a, lora_name=a0021, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0021, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33288 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0022, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0022
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=df8df874ea934b7daa38fe8c46a1f0af, lora_name=a0022, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0022, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 115.21it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=df8df874ea934b7daa38fe8c46a1f0af, lora_name=a0022, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0022, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33304 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0023, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0023
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=fc2a46e508d44f51901410133245c9ab, lora_name=a0023, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0023, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 94.46it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=fc2a46e508d44f51901410133245c9ab, lora_name=a0023, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0023, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33320 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0024, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0024
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=3e379e6f1cd24847b9ea9538cdfee225, lora_name=a0024, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0024, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 109.32it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=3e379e6f1cd24847b9ea9538cdfee225, lora_name=a0024, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0024, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33332 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0025, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0025
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=30d8877a8eb44d7bb34fc71033a93200, lora_name=a0025, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0025, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 117.41it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=30d8877a8eb44d7bb34fc71033a93200, lora_name=a0025, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0025, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33344 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0026, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0026
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=7305c64bc82044b590e12756d8c460a4, lora_name=a0026, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0026, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 96.25it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=7305c64bc82044b590e12756d8c460a4, lora_name=a0026, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0026, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33348 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0027, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0027
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=d5673a1646cf42ef83ab48b02847b0dc, lora_name=a0027, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0027, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 77.55it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=d5673a1646cf42ef83ab48b02847b0dc, lora_name=a0027, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0027, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33358 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0028, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0028
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=b9fefa8b0da44ea2ae5986651539b31d, lora_name=a0028, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0028, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 61.38it/s]
+[2026-11-24 21:30:11] LoRA adapter loading completes: LoRARef(lora_id=b9fefa8b0da44ea2ae5986651539b31d, lora_name=a0028, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0028, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:11] INFO:     127.0.0.1:33370 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:11] Start load Lora adapter. Lora name=a0029, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0029
+[2026-11-24 21:30:11] LoRA adapter loading starts: LoRARef(lora_id=d70518ecc636468ca07295b984aa70e5, lora_name=a0029, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0029, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 75.64it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=d70518ecc636468ca07295b984aa70e5, lora_name=a0029, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0029, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33124 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0030, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0030
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=685cd90fde4044948417fe671b7bdbc9, lora_name=a0030, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0030, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 94.74it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=685cd90fde4044948417fe671b7bdbc9, lora_name=a0030, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0030, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33138 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0031, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0031
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=75916e4ef8b34f758e716988652a1cef, lora_name=a0031, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0031, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 92.49it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=75916e4ef8b34f758e716988652a1cef, lora_name=a0031, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0031, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33152 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0032, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0032
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=a4aa0aff46af4d3592dccd0e5245c8db, lora_name=a0032, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0032, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 85.35it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=a4aa0aff46af4d3592dccd0e5245c8db, lora_name=a0032, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0032, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33154 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0033, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0033
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=6d59db45e1f54c5fa145ab0ec984f2d3, lora_name=a0033, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0033, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 73.99it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=6d59db45e1f54c5fa145ab0ec984f2d3, lora_name=a0033, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0033, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33156 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0034, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0034
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=0e509fed29764034a091fcff588f0e27, lora_name=a0034, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0034, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 88.01it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=0e509fed29764034a091fcff588f0e27, lora_name=a0034, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0034, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33168 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0035, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0035
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=c3835367bbb34acc9f61aecae32341f6, lora_name=a0035, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0035, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 81.69it/s]
+[2026-11-24 21:30:12] LoRA adapter loading completes: LoRARef(lora_id=c3835367bbb34acc9f61aecae32341f6, lora_name=a0035, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0035, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:12] INFO:     127.0.0.1:33180 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:12] Start load Lora adapter. Lora name=a0036, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0036
+[2026-11-24 21:30:12] LoRA adapter loading starts: LoRARef(lora_id=c6a9d8f1618f494b830e7d0b1db6bf27, lora_name=a0036, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0036, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 76.85it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=c6a9d8f1618f494b830e7d0b1db6bf27, lora_name=a0036, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0036, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33186 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0037, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0037
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=f82217fb7966479bbe649a2e401c9538, lora_name=a0037, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0037, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 95.28it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=f82217fb7966479bbe649a2e401c9538, lora_name=a0037, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0037, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33196 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0038, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0038
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=b26c7152570945d297bc220bfa5f95a6, lora_name=a0038, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0038, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 96.20it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=b26c7152570945d297bc220bfa5f95a6, lora_name=a0038, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0038, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33212 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0039, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0039
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=1d3c50c666194e6b95cff37e2a158be5, lora_name=a0039, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0039, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 107.93it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=1d3c50c666194e6b95cff37e2a158be5, lora_name=a0039, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0039, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33224 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0040, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0040
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=e04a84efb92d4fbeab0748e81d20359c, lora_name=a0040, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0040, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 103.04it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=e04a84efb92d4fbeab0748e81d20359c, lora_name=a0040, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0040, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33232 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0041, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0041
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=d5f970ef8fbd4d428788cac6a5142852, lora_name=a0041, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0041, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 107.31it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=d5f970ef8fbd4d428788cac6a5142852, lora_name=a0041, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0041, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33246 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0042, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0042
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=239816d97f4c4443891372d0f2f2844e, lora_name=a0042, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0042, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 94.36it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=239816d97f4c4443891372d0f2f2844e, lora_name=a0042, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0042, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33258 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0043, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0043
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=6741dad24d63490895921a1ea3d6f43c, lora_name=a0043, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0043, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 106.85it/s]
+[2026-11-24 21:30:13] LoRA adapter loading completes: LoRARef(lora_id=6741dad24d63490895921a1ea3d6f43c, lora_name=a0043, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0043, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:13] INFO:     127.0.0.1:33264 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:13] Start load Lora adapter. Lora name=a0044, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0044
+[2026-11-24 21:30:13] LoRA adapter loading starts: LoRARef(lora_id=0886373e5eec4befaa06c9c88e7a9be4, lora_name=a0044, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0044, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 93.32it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=0886373e5eec4befaa06c9c88e7a9be4, lora_name=a0044, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0044, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33270 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0045, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0045
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=130b0ad17ee949f8867199cfda163ecd, lora_name=a0045, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0045, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 99.81it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=130b0ad17ee949f8867199cfda163ecd, lora_name=a0045, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0045, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33272 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0046, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0046
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=dc63b48139b942758b4c3bd6e023d6b1, lora_name=a0046, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0046, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 86.18it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=dc63b48139b942758b4c3bd6e023d6b1, lora_name=a0046, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0046, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33280 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0047, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0047
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=d1b787bda2e549ad8dbfa5ff843a9e2c, lora_name=a0047, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0047, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 82.71it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=d1b787bda2e549ad8dbfa5ff843a9e2c, lora_name=a0047, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0047, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33292 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0048, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0048
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=295bc942624e4915be47d345c9252d25, lora_name=a0048, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0048, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 75.25it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=295bc942624e4915be47d345c9252d25, lora_name=a0048, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0048, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33294 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0049, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0049
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=c6b9a26a385049958295f6298d515cf0, lora_name=a0049, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0049, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 108.11it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=c6b9a26a385049958295f6298d515cf0, lora_name=a0049, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0049, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33304 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0050, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0050
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=4a67b61d39234e3ebf38a15c43cd6d0c, lora_name=a0050, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0050, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 104.26it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=4a67b61d39234e3ebf38a15c43cd6d0c, lora_name=a0050, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0050, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33318 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0051, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0051
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=c5160c59742747ac830dc8bd3cdb3ad7, lora_name=a0051, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0051, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 142.27it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=c5160c59742747ac830dc8bd3cdb3ad7, lora_name=a0051, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0051, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33320 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0052, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0052
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=a213448b4199414aa7dc572f88367ab9, lora_name=a0052, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0052, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 98.09it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=a213448b4199414aa7dc572f88367ab9, lora_name=a0052, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0052, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33330 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0053, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0053
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=86d1930bf6754574898eab4321e8d81f, lora_name=a0053, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0053, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 135.66it/s]
+[2026-11-24 21:30:14] LoRA adapter loading completes: LoRARef(lora_id=86d1930bf6754574898eab4321e8d81f, lora_name=a0053, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0053, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:14] INFO:     127.0.0.1:33336 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:14] Start load Lora adapter. Lora name=a0054, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0054
+[2026-11-24 21:30:14] LoRA adapter loading starts: LoRARef(lora_id=d55777e1edc5424d9e4960aa6c27a1f5, lora_name=a0054, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0054, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 151.05it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=d55777e1edc5424d9e4960aa6c27a1f5, lora_name=a0054, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0054, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33344 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0055, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0055
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=832bb15da7b146b0860c8f0f4a986b7a, lora_name=a0055, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0055, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 115.91it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=832bb15da7b146b0860c8f0f4a986b7a, lora_name=a0055, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0055, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33358 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0056, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0056
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=ce2e8b8e0f9c484298c6242188745477, lora_name=a0056, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0056, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 102.48it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=ce2e8b8e0f9c484298c6242188745477, lora_name=a0056, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0056, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33374 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0057, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0057
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=4fb2d05cea104ea585128b1bd19d7a86, lora_name=a0057, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0057, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 109.68it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=4fb2d05cea104ea585128b1bd19d7a86, lora_name=a0057, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0057, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33386 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0058, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0058
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=79e9fa608bda4ae8bf0fdca8d0f3a56a, lora_name=a0058, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0058, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 72.57it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=79e9fa608bda4ae8bf0fdca8d0f3a56a, lora_name=a0058, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0058, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33390 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0059, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0059
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=df62ba0620c74252ae622e952ebcbf31, lora_name=a0059, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0059, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 92.31it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=df62ba0620c74252ae622e952ebcbf31, lora_name=a0059, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0059, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33406 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0060, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0060
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=550cc2a80f2542c39bdd37ee44f90e18, lora_name=a0060, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0060, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 65.78it/s]
+[2026-11-24 21:30:15] LoRA adapter loading completes: LoRARef(lora_id=550cc2a80f2542c39bdd37ee44f90e18, lora_name=a0060, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0060, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:15] INFO:     127.0.0.1:33408 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:15] Start load Lora adapter. Lora name=a0061, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0061
+[2026-11-24 21:30:15] LoRA adapter loading starts: LoRARef(lora_id=ab4d56475e8c4320b6106c41cd71aa60, lora_name=a0061, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0061, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 56.72it/s]
+[2026-11-24 21:30:16] LoRA adapter loading completes: LoRARef(lora_id=ab4d56475e8c4320b6106c41cd71aa60, lora_name=a0061, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0061, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:16] INFO:     127.0.0.1:33424 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:16] Start load Lora adapter. Lora name=a0062, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0062
+[2026-11-24 21:30:16] LoRA adapter loading starts: LoRARef(lora_id=9e22b6564a4c4921a75949508caf7bba, lora_name=a0062, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0062, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 71.08it/s]
+[2026-11-24 21:30:16] LoRA adapter loading completes: LoRARef(lora_id=9e22b6564a4c4921a75949508caf7bba, lora_name=a0062, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0062, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:16] INFO:     127.0.0.1:33430 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:16] Start load Lora adapter. Lora name=a0063, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0063
+[2026-11-24 21:30:16] LoRA adapter loading starts: LoRARef(lora_id=fc58f34d84be4d798ff173369620ac82, lora_name=a0063, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0063, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 50.15it/s]
+[2026-11-24 21:30:17] LoRA adapter loading completes: LoRARef(lora_id=fc58f34d84be4d798ff173369620ac82, lora_name=a0063, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0063, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:17] INFO:     127.0.0.1:33442 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:17] Start load Lora adapter. Lora name=a0064, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0064
+[2026-11-24 21:30:17] LoRA adapter loading starts: LoRARef(lora_id=6a1351082e5140559fb190001ac1e85d, lora_name=a0064, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0064, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 56.98it/s]
+[2026-11-24 21:30:17] LoRA adapter loading completes: LoRARef(lora_id=6a1351082e5140559fb190001ac1e85d, lora_name=a0064, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0064, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:17] INFO:     127.0.0.1:33448 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:17] Start load Lora adapter. Lora name=a0065, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0065
+[2026-11-24 21:30:17] LoRA adapter loading starts: LoRARef(lora_id=de767fbd675b4d1188501d2f559bd57b, lora_name=a0065, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0065, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 59.33it/s]
+[2026-11-24 21:30:17] LoRA adapter loading completes: LoRARef(lora_id=de767fbd675b4d1188501d2f559bd57b, lora_name=a0065, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0065, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:17] INFO:     127.0.0.1:33458 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:17] Start load Lora adapter. Lora name=a0066, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0066
+[2026-11-24 21:30:17] LoRA adapter loading starts: LoRARef(lora_id=6d1f829d1b5c4953a740e4d17e5c2225, lora_name=a0066, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0066, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 57.36it/s]
+[2026-11-24 21:30:18] LoRA adapter loading completes: LoRARef(lora_id=6d1f829d1b5c4953a740e4d17e5c2225, lora_name=a0066, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0066, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:18] INFO:     127.0.0.1:33466 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:18] Start load Lora adapter. Lora name=a0067, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0067
+[2026-11-24 21:30:18] LoRA adapter loading starts: LoRARef(lora_id=01fc836d44f44b9a8674a2513f614d31, lora_name=a0067, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0067, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 59.49it/s]
+[2026-11-24 21:30:18] LoRA adapter loading completes: LoRARef(lora_id=01fc836d44f44b9a8674a2513f614d31, lora_name=a0067, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0067, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:18] INFO:     127.0.0.1:33470 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:18] Start load Lora adapter. Lora name=a0068, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0068
+[2026-11-24 21:30:18] LoRA adapter loading starts: LoRARef(lora_id=5206d2ab5ea44a09a5c5c4a8ff7748f8, lora_name=a0068, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0068, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 40.54it/s]
+[2026-11-24 21:30:18] LoRA adapter loading completes: LoRARef(lora_id=5206d2ab5ea44a09a5c5c4a8ff7748f8, lora_name=a0068, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0068, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:18] INFO:     127.0.0.1:33482 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:18] Start load Lora adapter. Lora name=a0069, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0069
+[2026-11-24 21:30:18] LoRA adapter loading starts: LoRARef(lora_id=e51b4d8ff1c54362a82f3ce4f2ff460f, lora_name=a0069, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0069, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 54.83it/s]
+[2026-11-24 21:30:18] LoRA adapter loading completes: LoRARef(lora_id=e51b4d8ff1c54362a82f3ce4f2ff460f, lora_name=a0069, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0069, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:18] INFO:     127.0.0.1:33490 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:18] Start load Lora adapter. Lora name=a0070, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0070
+[2026-11-24 21:30:18] LoRA adapter loading starts: LoRARef(lora_id=bbfd54cca8b44155aeab08ec051ac356, lora_name=a0070, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0070, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 50.19it/s]
+[2026-11-24 21:30:19] LoRA adapter loading completes: LoRARef(lora_id=bbfd54cca8b44155aeab08ec051ac356, lora_name=a0070, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0070, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:19] INFO:     127.0.0.1:33496 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:19] Start load Lora adapter. Lora name=a0071, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0071
+[2026-11-24 21:30:19] LoRA adapter loading starts: LoRARef(lora_id=09d20c99e06b4179ac385144c77e9b5d, lora_name=a0071, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0071, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 36.05it/s]
+[2026-11-24 21:30:19] LoRA adapter loading completes: LoRARef(lora_id=09d20c99e06b4179ac385144c77e9b5d, lora_name=a0071, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0071, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:19] INFO:     127.0.0.1:33506 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:19] Start load Lora adapter. Lora name=a0072, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0072
+[2026-11-24 21:30:19] LoRA adapter loading starts: LoRARef(lora_id=32561e5e26f2406b9e6801818883207a, lora_name=a0072, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0072, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 33.06it/s]
+[2026-11-24 21:30:19] LoRA adapter loading completes: LoRARef(lora_id=32561e5e26f2406b9e6801818883207a, lora_name=a0072, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0072, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:19] INFO:     127.0.0.1:33520 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:19] Start load Lora adapter. Lora name=a0073, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0073
+[2026-11-24 21:30:19] LoRA adapter loading starts: LoRARef(lora_id=b92c9cb18aa649e78d887fdeae875662, lora_name=a0073, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0073, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 45.08it/s]
+[2026-11-24 21:30:19] LoRA adapter loading completes: LoRARef(lora_id=b92c9cb18aa649e78d887fdeae875662, lora_name=a0073, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0073, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:19] INFO:     127.0.0.1:33524 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:19] Start load Lora adapter. Lora name=a0074, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0074
+[2026-11-24 21:30:19] LoRA adapter loading starts: LoRARef(lora_id=182171f93f044a0e9b13e10491a66ec8, lora_name=a0074, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0074, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 40.61it/s]
+[2026-11-24 21:30:20] LoRA adapter loading completes: LoRARef(lora_id=182171f93f044a0e9b13e10491a66ec8, lora_name=a0074, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0074, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:20] INFO:     127.0.0.1:33538 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:20] Start load Lora adapter. Lora name=a0075, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0075
+[2026-11-24 21:30:20] LoRA adapter loading starts: LoRARef(lora_id=594f51b87e6c482ebdb49286cc9d1e9c, lora_name=a0075, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0075, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 32.90it/s]
+[2026-11-24 21:30:20] LoRA adapter loading completes: LoRARef(lora_id=594f51b87e6c482ebdb49286cc9d1e9c, lora_name=a0075, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0075, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:20] INFO:     127.0.0.1:33550 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:20] Start load Lora adapter. Lora name=a0076, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0076
+[2026-11-24 21:30:20] LoRA adapter loading starts: LoRARef(lora_id=3c46eaa4df884c08a51581218ad3073f, lora_name=a0076, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0076, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 32.25it/s]
+[2026-11-24 21:30:20] LoRA adapter loading completes: LoRARef(lora_id=3c46eaa4df884c08a51581218ad3073f, lora_name=a0076, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0076, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:20] INFO:     127.0.0.1:33556 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:20] Start load Lora adapter. Lora name=a0077, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0077
+[2026-11-24 21:30:20] LoRA adapter loading starts: LoRARef(lora_id=24db35800ce944039272933ea426bf1f, lora_name=a0077, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0077, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 23.03it/s]
+[2026-11-24 21:30:21] LoRA adapter loading completes: LoRARef(lora_id=24db35800ce944039272933ea426bf1f, lora_name=a0077, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0077, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:21] INFO:     127.0.0.1:33558 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:21] Start load Lora adapter. Lora name=a0078, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0078
+[2026-11-24 21:30:21] LoRA adapter loading starts: LoRARef(lora_id=db5645e66ae648d2881a3e41d86c7577, lora_name=a0078, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0078, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.21it/s]
+[2026-11-24 21:30:21] LoRA adapter loading completes: LoRARef(lora_id=db5645e66ae648d2881a3e41d86c7577, lora_name=a0078, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0078, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:21] INFO:     127.0.0.1:33570 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:21] Start load Lora adapter. Lora name=a0079, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0079
+[2026-11-24 21:30:21] LoRA adapter loading starts: LoRARef(lora_id=dd0993bd4f9c4843a123e950e8048234, lora_name=a0079, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0079, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 28.23it/s]
+[2026-11-24 21:30:22] LoRA adapter loading completes: LoRARef(lora_id=dd0993bd4f9c4843a123e950e8048234, lora_name=a0079, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0079, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:22] INFO:     127.0.0.1:33580 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:22] Start load Lora adapter. Lora name=a0080, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0080
+[2026-11-24 21:30:22] LoRA adapter loading starts: LoRARef(lora_id=f6ae86ae74134efd95e0b614c63ac392, lora_name=a0080, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0080, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.10it/s]
+[2026-11-24 21:30:22] LoRA adapter loading completes: LoRARef(lora_id=f6ae86ae74134efd95e0b614c63ac392, lora_name=a0080, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0080, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:22] INFO:     127.0.0.1:33588 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:22] Start load Lora adapter. Lora name=a0081, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0081
+[2026-11-24 21:30:22] LoRA adapter loading starts: LoRARef(lora_id=645a73ad7c0642b9aff42a414551e68d, lora_name=a0081, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0081, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.75it/s]
+[2026-11-24 21:30:22] LoRA adapter loading completes: LoRARef(lora_id=645a73ad7c0642b9aff42a414551e68d, lora_name=a0081, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0081, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:22] INFO:     127.0.0.1:33600 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:22] Start load Lora adapter. Lora name=a0082, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0082
+[2026-11-24 21:30:22] LoRA adapter loading starts: LoRARef(lora_id=45a297b2ed174f8495bfc425409adc02, lora_name=a0082, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0082, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.46it/s]
+[2026-11-24 21:30:23] LoRA adapter loading completes: LoRARef(lora_id=45a297b2ed174f8495bfc425409adc02, lora_name=a0082, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0082, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:23] INFO:     127.0.0.1:53692 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:23] Start load Lora adapter. Lora name=a0083, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0083
+[2026-11-24 21:30:23] LoRA adapter loading starts: LoRARef(lora_id=f7dcf4c1277f438198362b63389e949f, lora_name=a0083, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0083, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.06it/s]
+[2026-11-24 21:30:23] LoRA adapter loading completes: LoRARef(lora_id=f7dcf4c1277f438198362b63389e949f, lora_name=a0083, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0083, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:23] INFO:     127.0.0.1:53696 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:23] Start load Lora adapter. Lora name=a0084, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0084
+[2026-11-24 21:30:23] LoRA adapter loading starts: LoRARef(lora_id=61362e8d42f5491697d69c934a4e7af4, lora_name=a0084, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0084, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 30.16it/s]
+[2026-11-24 21:30:23] LoRA adapter loading completes: LoRARef(lora_id=61362e8d42f5491697d69c934a4e7af4, lora_name=a0084, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0084, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:23] INFO:     127.0.0.1:53698 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:23] Start load Lora adapter. Lora name=a0085, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0085
+[2026-11-24 21:30:23] LoRA adapter loading starts: LoRARef(lora_id=0b9702e6ffda40209d577f8db40e0cd2, lora_name=a0085, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0085, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.82it/s]
+[2026-11-24 21:30:24] LoRA adapter loading completes: LoRARef(lora_id=0b9702e6ffda40209d577f8db40e0cd2, lora_name=a0085, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0085, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:24] INFO:     127.0.0.1:53706 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:24] Start load Lora adapter. Lora name=a0086, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0086
+[2026-11-24 21:30:24] LoRA adapter loading starts: LoRARef(lora_id=58066e5e09044195b9d3c6b46f12f970, lora_name=a0086, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0086, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.80it/s]
+[2026-11-24 21:30:24] LoRA adapter loading completes: LoRARef(lora_id=58066e5e09044195b9d3c6b46f12f970, lora_name=a0086, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0086, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:24] INFO:     127.0.0.1:53718 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:24] Start load Lora adapter. Lora name=a0087, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0087
+[2026-11-24 21:30:24] LoRA adapter loading starts: LoRARef(lora_id=417a3eb1e0554b6b8f4e4507cbee80d2, lora_name=a0087, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0087, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.35it/s]
+[2026-11-24 21:30:24] LoRA adapter loading completes: LoRARef(lora_id=417a3eb1e0554b6b8f4e4507cbee80d2, lora_name=a0087, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0087, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:24] INFO:     127.0.0.1:53722 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:24] Start load Lora adapter. Lora name=a0088, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0088
+[2026-11-24 21:30:24] LoRA adapter loading starts: LoRARef(lora_id=8bd93b8cac8345ed91e0575f12495f0b, lora_name=a0088, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0088, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.94it/s]
+[2026-11-24 21:30:25] LoRA adapter loading completes: LoRARef(lora_id=8bd93b8cac8345ed91e0575f12495f0b, lora_name=a0088, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0088, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:25] INFO:     127.0.0.1:53728 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:25] Start load Lora adapter. Lora name=a0089, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0089
+[2026-11-24 21:30:25] LoRA adapter loading starts: LoRARef(lora_id=34c26e81f7954c65891f8a6467bb71a4, lora_name=a0089, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0089, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.65it/s]
+[2026-11-24 21:30:25] LoRA adapter loading completes: LoRARef(lora_id=34c26e81f7954c65891f8a6467bb71a4, lora_name=a0089, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0089, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:25] INFO:     127.0.0.1:53738 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:25] Start load Lora adapter. Lora name=a0090, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0090
+[2026-11-24 21:30:25] LoRA adapter loading starts: LoRARef(lora_id=463e6c11cd4d4dcb8b560a63f7ebc08f, lora_name=a0090, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0090, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.25it/s]
+[2026-11-24 21:30:25] LoRA adapter loading completes: LoRARef(lora_id=463e6c11cd4d4dcb8b560a63f7ebc08f, lora_name=a0090, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0090, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:25] INFO:     127.0.0.1:53752 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:25] Start load Lora adapter. Lora name=a0091, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0091
+[2026-11-24 21:30:25] LoRA adapter loading starts: LoRARef(lora_id=41c16a314812449e8fffa4ee8d0f1f05, lora_name=a0091, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0091, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.17it/s]
+[2026-11-24 21:30:26] LoRA adapter loading completes: LoRARef(lora_id=41c16a314812449e8fffa4ee8d0f1f05, lora_name=a0091, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0091, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:26] INFO:     127.0.0.1:53754 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:26] Start load Lora adapter. Lora name=a0092, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0092
+[2026-11-24 21:30:26] LoRA adapter loading starts: LoRARef(lora_id=16774d8638ba4c3abc9278cdabe3fad7, lora_name=a0092, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0092, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.15it/s]
+[2026-11-24 21:30:26] LoRA adapter loading completes: LoRARef(lora_id=16774d8638ba4c3abc9278cdabe3fad7, lora_name=a0092, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0092, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:26] INFO:     127.0.0.1:53766 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:26] Start load Lora adapter. Lora name=a0093, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0093
+[2026-11-24 21:30:26] LoRA adapter loading starts: LoRARef(lora_id=3b7c28155ac541d681a6a28b9cc4ce74, lora_name=a0093, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0093, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.20it/s]
+[2026-11-24 21:30:26] LoRA adapter loading completes: LoRARef(lora_id=3b7c28155ac541d681a6a28b9cc4ce74, lora_name=a0093, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0093, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:26] INFO:     127.0.0.1:53778 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:26] Start load Lora adapter. Lora name=a0094, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0094
+[2026-11-24 21:30:26] LoRA adapter loading starts: LoRARef(lora_id=ed7e16fc21404d3e994913d686c66006, lora_name=a0094, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0094, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.83it/s]
+[2026-11-24 21:30:27] LoRA adapter loading completes: LoRARef(lora_id=ed7e16fc21404d3e994913d686c66006, lora_name=a0094, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0094, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:27] INFO:     127.0.0.1:53792 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:27] Start load Lora adapter. Lora name=a0095, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0095
+[2026-11-24 21:30:27] LoRA adapter loading starts: LoRARef(lora_id=4f75a68e40654fe0ad5e79a6e67a2952, lora_name=a0095, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0095, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 23.99it/s]
+[2026-11-24 21:30:27] LoRA adapter loading completes: LoRARef(lora_id=4f75a68e40654fe0ad5e79a6e67a2952, lora_name=a0095, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0095, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:27] INFO:     127.0.0.1:53806 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:27] Start load Lora adapter. Lora name=a0096, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0096
+[2026-11-24 21:30:27] LoRA adapter loading starts: LoRARef(lora_id=f191237f96434580b29224cfe7289246, lora_name=a0096, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0096, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.62it/s]
+[2026-11-24 21:30:27] LoRA adapter loading completes: LoRARef(lora_id=f191237f96434580b29224cfe7289246, lora_name=a0096, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0096, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:27] INFO:     127.0.0.1:53818 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:27] Start load Lora adapter. Lora name=a0097, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0097
+[2026-11-24 21:30:27] LoRA adapter loading starts: LoRARef(lora_id=a6245765571f4ad28bb2c66dd5db4cb1, lora_name=a0097, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0097, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.81it/s]
+[2026-11-24 21:30:28] LoRA adapter loading completes: LoRARef(lora_id=a6245765571f4ad28bb2c66dd5db4cb1, lora_name=a0097, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0097, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:28] INFO:     127.0.0.1:53832 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:28] Start load Lora adapter. Lora name=a0098, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0098
+[2026-11-24 21:30:28] LoRA adapter loading starts: LoRARef(lora_id=00ba69f9a494425199d54996c7edb94e, lora_name=a0098, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0098, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 44.72it/s]
+[2026-11-24 21:30:28] LoRA adapter loading completes: LoRARef(lora_id=00ba69f9a494425199d54996c7edb94e, lora_name=a0098, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0098, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:28] INFO:     127.0.0.1:53840 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:28] Start load Lora adapter. Lora name=a0099, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0099
+[2026-11-24 21:30:28] LoRA adapter loading starts: LoRARef(lora_id=624e6f53801c4e4b8ee61ff3b969b064, lora_name=a0099, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0099, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 32.83it/s]
+[2026-11-24 21:30:28] LoRA adapter loading completes: LoRARef(lora_id=624e6f53801c4e4b8ee61ff3b969b064, lora_name=a0099, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0099, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:28] INFO:     127.0.0.1:53844 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:28] Start load Lora adapter. Lora name=a0100, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0100
+[2026-11-24 21:30:28] LoRA adapter loading starts: LoRARef(lora_id=47ad3f03b53540fc8eb26fea13395adf, lora_name=a0100, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0100, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 30.49it/s]
+[2026-11-24 21:30:28] LoRA adapter loading completes: LoRARef(lora_id=47ad3f03b53540fc8eb26fea13395adf, lora_name=a0100, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0100, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:28] INFO:     127.0.0.1:53852 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:28] Start load Lora adapter. Lora name=a0101, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0101
+[2026-11-24 21:30:28] LoRA adapter loading starts: LoRARef(lora_id=67534de5fd784eee9d449d4892ade95d, lora_name=a0101, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0101, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 32.56it/s]
+[2026-11-24 21:30:28] LoRA adapter loading completes: LoRARef(lora_id=67534de5fd784eee9d449d4892ade95d, lora_name=a0101, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0101, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:28] INFO:     127.0.0.1:53860 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:28] Start load Lora adapter. Lora name=a0102, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0102
+[2026-11-24 21:30:28] LoRA adapter loading starts: LoRARef(lora_id=2df26c5cfb67430c95e9b039d570073d, lora_name=a0102, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0102, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.74it/s]
+[2026-11-24 21:30:29] LoRA adapter loading completes: LoRARef(lora_id=2df26c5cfb67430c95e9b039d570073d, lora_name=a0102, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0102, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:29] INFO:     127.0.0.1:53864 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:29] Start load Lora adapter. Lora name=a0103, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0103
+[2026-11-24 21:30:29] LoRA adapter loading starts: LoRARef(lora_id=dae49713ba3a4d6b86b256817ed3d17c, lora_name=a0103, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0103, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.63it/s]
+[2026-11-24 21:30:29] LoRA adapter loading completes: LoRARef(lora_id=dae49713ba3a4d6b86b256817ed3d17c, lora_name=a0103, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0103, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:29] INFO:     127.0.0.1:53872 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:29] Start load Lora adapter. Lora name=a0104, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0104
+[2026-11-24 21:30:29] LoRA adapter loading starts: LoRARef(lora_id=823235b58721499091559bc08169ae3e, lora_name=a0104, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0104, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.80it/s]
+[2026-11-24 21:30:29] LoRA adapter loading completes: LoRARef(lora_id=823235b58721499091559bc08169ae3e, lora_name=a0104, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0104, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:29] INFO:     127.0.0.1:53884 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:29] Start load Lora adapter. Lora name=a0105, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0105
+[2026-11-24 21:30:29] LoRA adapter loading starts: LoRARef(lora_id=9d553f0c16614fef8e69febf0bc40269, lora_name=a0105, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0105, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.85it/s]
+[2026-11-24 21:30:30] LoRA adapter loading completes: LoRARef(lora_id=9d553f0c16614fef8e69febf0bc40269, lora_name=a0105, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0105, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:30] INFO:     127.0.0.1:53890 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:30] Start load Lora adapter. Lora name=a0106, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0106
+[2026-11-24 21:30:30] LoRA adapter loading starts: LoRARef(lora_id=76df718400d548f6914f0bd5f8d3cb9a, lora_name=a0106, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0106, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.94it/s]
+[2026-11-24 21:30:30] LoRA adapter loading completes: LoRARef(lora_id=76df718400d548f6914f0bd5f8d3cb9a, lora_name=a0106, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0106, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:30] INFO:     127.0.0.1:53896 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:30] Start load Lora adapter. Lora name=a0107, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0107
+[2026-11-24 21:30:30] LoRA adapter loading starts: LoRARef(lora_id=65daf62ee0004919a41e915bb83af05d, lora_name=a0107, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0107, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 30.78it/s]
+[2026-11-24 21:30:30] LoRA adapter loading completes: LoRARef(lora_id=65daf62ee0004919a41e915bb83af05d, lora_name=a0107, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0107, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:30] INFO:     127.0.0.1:53898 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:30] Start load Lora adapter. Lora name=a0108, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0108
+[2026-11-24 21:30:30] LoRA adapter loading starts: LoRARef(lora_id=10fab268ccec49649fbad35dd150f6b2, lora_name=a0108, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0108, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.38it/s]
+[2026-11-24 21:30:30] LoRA adapter loading completes: LoRARef(lora_id=10fab268ccec49649fbad35dd150f6b2, lora_name=a0108, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0108, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:30] INFO:     127.0.0.1:53908 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:30] Start load Lora adapter. Lora name=a0109, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0109
+[2026-11-24 21:30:30] LoRA adapter loading starts: LoRARef(lora_id=866d380b6b504ce09c48b6a849c9d154, lora_name=a0109, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0109, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 29.27it/s]
+[2026-11-24 21:30:31] LoRA adapter loading completes: LoRARef(lora_id=866d380b6b504ce09c48b6a849c9d154, lora_name=a0109, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0109, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:31] INFO:     127.0.0.1:53922 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:31] Start load Lora adapter. Lora name=a0110, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0110
+[2026-11-24 21:30:31] LoRA adapter loading starts: LoRARef(lora_id=a57ee17df2e74998a6494cbedc458126, lora_name=a0110, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0110, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 28.97it/s]
+[2026-11-24 21:30:31] LoRA adapter loading completes: LoRARef(lora_id=a57ee17df2e74998a6494cbedc458126, lora_name=a0110, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0110, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:31] INFO:     127.0.0.1:53932 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:31] Start load Lora adapter. Lora name=a0111, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0111
+[2026-11-24 21:30:31] LoRA adapter loading starts: LoRARef(lora_id=6cc09892c53446fdae7bc68649279256, lora_name=a0111, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0111, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 31.76it/s]
+[2026-11-24 21:30:31] LoRA adapter loading completes: LoRARef(lora_id=6cc09892c53446fdae7bc68649279256, lora_name=a0111, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0111, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:31] INFO:     127.0.0.1:53940 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:31] Start load Lora adapter. Lora name=a0112, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0112
+[2026-11-24 21:30:31] LoRA adapter loading starts: LoRARef(lora_id=3d233d7fb7644fbcadbf7287952584fa, lora_name=a0112, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0112, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 28.50it/s]
+[2026-11-24 21:30:31] LoRA adapter loading completes: LoRARef(lora_id=3d233d7fb7644fbcadbf7287952584fa, lora_name=a0112, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0112, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:31] INFO:     127.0.0.1:53946 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:31] Start load Lora adapter. Lora name=a0113, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0113
+[2026-11-24 21:30:31] LoRA adapter loading starts: LoRARef(lora_id=ca787484aabd4ffc99de1eacc61703af, lora_name=a0113, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0113, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.83it/s]
+[2026-11-24 21:30:32] LoRA adapter loading completes: LoRARef(lora_id=ca787484aabd4ffc99de1eacc61703af, lora_name=a0113, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0113, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:32] INFO:     127.0.0.1:53958 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:32] Start load Lora adapter. Lora name=a0114, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0114
+[2026-11-24 21:30:32] LoRA adapter loading starts: LoRARef(lora_id=c0128cd3ccfa4ed9bc080bcbe251aed2, lora_name=a0114, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0114, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 30.25it/s]
+[2026-11-24 21:30:32] LoRA adapter loading completes: LoRARef(lora_id=c0128cd3ccfa4ed9bc080bcbe251aed2, lora_name=a0114, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0114, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:32] INFO:     127.0.0.1:53974 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:32] Start load Lora adapter. Lora name=a0115, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0115
+[2026-11-24 21:30:32] LoRA adapter loading starts: LoRARef(lora_id=c01d1701e5c44c23bba393f7e410d372, lora_name=a0115, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0115, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 31.42it/s]
+[2026-11-24 21:30:32] LoRA adapter loading completes: LoRARef(lora_id=c01d1701e5c44c23bba393f7e410d372, lora_name=a0115, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0115, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:32] INFO:     127.0.0.1:53980 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:32] Start load Lora adapter. Lora name=a0116, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0116
+[2026-11-24 21:30:32] LoRA adapter loading starts: LoRARef(lora_id=33f0767c43de4006b59b25c94cd3c198, lora_name=a0116, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0116, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 26.48it/s]
+[2026-11-24 21:30:32] LoRA adapter loading completes: LoRARef(lora_id=33f0767c43de4006b59b25c94cd3c198, lora_name=a0116, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0116, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:32] INFO:     127.0.0.1:53992 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:32] Start load Lora adapter. Lora name=a0117, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0117
+[2026-11-24 21:30:32] LoRA adapter loading starts: LoRARef(lora_id=af1341daa67f4ddfae3c15493e6480dd, lora_name=a0117, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0117, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 27.86it/s]
+[2026-11-24 21:30:33] LoRA adapter loading completes: LoRARef(lora_id=af1341daa67f4ddfae3c15493e6480dd, lora_name=a0117, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0117, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:33] INFO:     127.0.0.1:49502 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:33] Start load Lora adapter. Lora name=a0118, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0118
+[2026-11-24 21:30:33] LoRA adapter loading starts: LoRARef(lora_id=d744c576a4874bb3ae99ff5430798f80, lora_name=a0118, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0118, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 31.81it/s]
+[2026-11-24 21:30:33] LoRA adapter loading completes: LoRARef(lora_id=d744c576a4874bb3ae99ff5430798f80, lora_name=a0118, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0118, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:33] INFO:     127.0.0.1:49504 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:33] Start load Lora adapter. Lora name=a0119, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0119
+[2026-11-24 21:30:33] LoRA adapter loading starts: LoRARef(lora_id=bba8ab79706949a29919d02de1fdec89, lora_name=a0119, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0119, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 36.90it/s]
+[2026-11-24 21:30:34] LoRA adapter loading completes: LoRARef(lora_id=bba8ab79706949a29919d02de1fdec89, lora_name=a0119, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0119, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:34] INFO:     127.0.0.1:49516 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:34] Start load Lora adapter. Lora name=a0120, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0120
+[2026-11-24 21:30:34] LoRA adapter loading starts: LoRARef(lora_id=1e333906559f44599b8ed6b14d94417a, lora_name=a0120, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0120, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 30.98it/s]
+[2026-11-24 21:30:34] LoRA adapter loading completes: LoRARef(lora_id=1e333906559f44599b8ed6b14d94417a, lora_name=a0120, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0120, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:34] INFO:     127.0.0.1:49530 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:34] Start load Lora adapter. Lora name=a0121, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0121
+[2026-11-24 21:30:34] LoRA adapter loading starts: LoRARef(lora_id=528344c9c8a24ba499e206fdfb9c4503, lora_name=a0121, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0121, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 31.39it/s]
+[2026-11-24 21:30:35] LoRA adapter loading completes: LoRARef(lora_id=528344c9c8a24ba499e206fdfb9c4503, lora_name=a0121, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0121, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:35] INFO:     127.0.0.1:49536 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:35] Start load Lora adapter. Lora name=a0122, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0122
+[2026-11-24 21:30:35] LoRA adapter loading starts: LoRARef(lora_id=924f137dbd5e454191cb24d848d9e1ad, lora_name=a0122, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0122, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 31.14it/s]
+[2026-11-24 21:30:35] LoRA adapter loading completes: LoRARef(lora_id=924f137dbd5e454191cb24d848d9e1ad, lora_name=a0122, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0122, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:35] INFO:     127.0.0.1:49550 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:35] Start load Lora adapter. Lora name=a0123, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0123
+[2026-11-24 21:30:35] LoRA adapter loading starts: LoRARef(lora_id=cac161e5d0e2496ba54f4a3f3aece8ec, lora_name=a0123, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0123, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 28.74it/s]
+[2026-11-24 21:30:36] LoRA adapter loading completes: LoRARef(lora_id=cac161e5d0e2496ba54f4a3f3aece8ec, lora_name=a0123, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0123, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:36] INFO:     127.0.0.1:49554 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:36] Start load Lora adapter. Lora name=a0124, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0124
+[2026-11-24 21:30:36] LoRA adapter loading starts: LoRARef(lora_id=5ef0d8536d054a3b9b390601e9ac3df6, lora_name=a0124, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0124, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.24it/s]
+[2026-11-24 21:30:37] LoRA adapter loading completes: LoRARef(lora_id=5ef0d8536d054a3b9b390601e9ac3df6, lora_name=a0124, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0124, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:37] INFO:     127.0.0.1:49568 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:37] Start load Lora adapter. Lora name=a0125, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0125
+[2026-11-24 21:30:37] LoRA adapter loading starts: LoRARef(lora_id=fb50da14c20445dc9682be8fd31dea70, lora_name=a0125, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0125, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 28.63it/s]
+[2026-11-24 21:30:37] LoRA adapter loading completes: LoRARef(lora_id=fb50da14c20445dc9682be8fd31dea70, lora_name=a0125, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0125, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:37] INFO:     127.0.0.1:49578 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:37] Start load Lora adapter. Lora name=a0126, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0126
+[2026-11-24 21:30:37] LoRA adapter loading starts: LoRARef(lora_id=4ad8d223cdfc436d97d5bf59a38caaa9, lora_name=a0126, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0126, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 23.79it/s]
+[2026-11-24 21:30:38] LoRA adapter loading completes: LoRARef(lora_id=4ad8d223cdfc436d97d5bf59a38caaa9, lora_name=a0126, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0126, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:38] INFO:     127.0.0.1:49594 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:38] Start load Lora adapter. Lora name=a0127, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0127
+[2026-11-24 21:30:38] LoRA adapter loading starts: LoRARef(lora_id=d289c503b2614df7a93af8a39280933d, lora_name=a0127, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0127, pinned=False). avail mem=4.94 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 25.51it/s]
+[2026-11-24 21:30:38] LoRA adapter loading completes: LoRARef(lora_id=d289c503b2614df7a93af8a39280933d, lora_name=a0127, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/a0127, pinned=False). avail mem=4.94 GB
+[2026-11-24 21:30:38] INFO:     127.0.0.1:49600 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-24 21:30:39] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-24 21:30:39] INFO:     127.0.0.1:49606 - "GET /get_server_info HTTP/1.1" 200 OK
+[2026-11-24 21:30:44] LoRA adapter '45ae71b83adb4d969678c0213a09840a': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:45] LoRA adapter '19b91a19dbf4427b8dc2c5f78577e7c5': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:45] LoRA adapter '2722075584524bc283655a86e73946e6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:45] LoRA adapter '3680882131eb48599c6f16c4632d4d75': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:45] LoRA adapter '56e7381ea90b4c9d941b0d5c40679a4a': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:46] LoRA adapter '57d0489a438d41b29aaac308c6904b4f': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:46] LoRA adapter '694b3b5f74ea49d39d0bb8150b56bb04': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:46] LoRA adapter '6cea8cc883bd45daaed87c69c555e24e': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:46] LoRA adapter '6d16cee8a59d4a43b47cdd2b3363aa2d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:47] LoRA adapter '9512355c36ee4d139ee90abda6ee92ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:47] LoRA adapter '9a3491332f0b4fd0a664e817190518f8': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:47] LoRA adapter 'b0f584487ad14da1af389e2f0cf6f8a5': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:47] LoRA adapter 'c0613bb030ff453495fea044d29d926e': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-24 21:30:48] Prefill batch, #new-seq: 1, #new-token: 64, #cached-token: 0, token usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1.60
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53224 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] Prefill batch, #new-seq: 18, #new-token: 1152, #cached-token: 0, token usage: 0.03, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 28460.54
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53228 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53234 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53246 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53252 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53268 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53272 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53284 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53296 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53308 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53316 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53320 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53332 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53344 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53354 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53360 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53364 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53370 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:48] INFO:     127.0.0.1:53376 - "POST /v1/completions HTTP/1.1" 200 OK
+[2026-11-24 21:30:51] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-24 21:30:51] INFO:     127.0.0.1:53384 - "GET /get_server_info HTTP/1.1" 200 OK
+[2026-11-24 21:30:51] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-24 21:30:51] INFO:     127.0.0.1:53390 - "GET /get_server_info HTTP/1.1" 200 OK
+Process Process-1:
+Process Process-2:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6368, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2010, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6215, in dispatch_event_loop
+    return _dispatch_event_loop_once(scheduler)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6231, in _dispatch_event_loop_once
+    scheduler.event_loop_overlap()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2078, in event_loop_overlap
+    self.ingest_requests()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2205, in ingest_requests
+    self.request_receiver.recv_requests(local_reqs=local_reqs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/observability/scheduler_stage_metrics.py", line 186, in wrapper
+    return profiled_func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/utils/nvtx_utils.py", line 108, in wrapper
+    with profile_range(debug_name, color=color, nvtx_enabled=nvtx_enabled):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/detokenizer_manager.py", line 561, in run_detokenizer_process
+    manager.event_loop()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/detokenizer_manager.py", line 188, in event_loop
+    recv_obj = sock_recv(self.recv_from_scheduler)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/io_struct.py", line 2742, in sock_recv
+    return socket.recv_pyobj(flags=flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/zmq/sugar/socket.py", line 1033, in recv_pyobj
+    msg = self.recv(flags)
+          ^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1218, in zmq.backend.cython._zmq.Socket.recv
+    def recv(self, flags=0, copy: bint = True, track: bint = False):
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1253, in zmq.backend.cython._zmq.Socket.recv
+    return _recv_copy(self.handle, flags)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1408, in zmq.backend.cython._zmq._recv_copy
+    _check_rc(rc)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+    PyErr_CheckSignals()
+    ^^^^^^^^^^^
+KeyboardInterrupt
+[2026-11-24 21:30:51] INFO:     Shutting down
+[2026-11-24 21:30:51] INFO:     Waiting for application shutdown.
+[2026-11-24 21:30:51] INFO:     Application shutdown complete.
+[2026-11-24 21:30:51] INFO:     Finished server process [23127]
+[2026-11-24 21:30:51] kill_process_tree called: parent_pid=23127, include_parent=False, pid=23127
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py", line 84, in <module>
+    run_server(server_args)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py", line 67, in run_server
+    launch_server(server_args)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py", line 3179, in launch_server
+    _setup_and_run_http_server(
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py", line 3010, in _setup_and_run_http_server
+    server.run()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+[2026-11-24 21:30:52] Subprocess detokenizer (pid=23189) crashed with exit code -9. Triggering SIGQUIT for cleanup...

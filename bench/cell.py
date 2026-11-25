@@ -60,16 +60,15 @@ def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: 
     finally:
         mon.stop()
     post_idle = G.idle_window(GUARD)
-    used_ready = engine.info["gpu_after_ready_mib"]["used"]
-    baseline = engine.info["gpu_before_launch_mib"]["used"]
-    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, baseline_foreign_mib=baseline,
-                         engine_footprint_mib=used_ready - baseline, th=GUARD, idle_windows=[pre_idle, post_idle])
+    ref = engine.info.get("guard_ref_used_mib")      # None during warmup
+    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, ref_used_mib=ref, th=GUARD, idle_windows=[pre_idle, post_idle])
     write_json(out / "guard.json", {"verdict": verdict, "thresholds": asdict(GUARD), "cpu_summary": G.cpu_summary(mon.cpu),
                                     "pre_idle": pre_idle, "post_idle": post_idle, "gpu": mon.gpu, "cpu": mon.cpu,
-                                    "engine_footprint_mib": used_ready - baseline, "baseline_foreign_mib": baseline})
+                                    "ref_used_mib": ref,
+                                    "prelaunch_used_mib": engine.info["gpu_before_launch_mib"]["used"]})
     write_jsonl(out / "requests.jsonl", recs)
     s = summarize(recs, spec, slo, meta)
-    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "foreign_mem_growth_max_mib", "idle_util_max_pct")}
+    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_growth_over_ref_mib", "idle_util_max_pct")}
     s["host_cpu"] = G.cpu_summary(mon.cpu)
     if verdict["tripped"]:
         s["valid"] = False
@@ -152,6 +151,9 @@ def main(argv=None):
               f"KV {engine.info['kv_after_register']}; footprint {engine.info['footprint_gib']} GiB", flush=True)
         w = warmup(engine, catalog, vocab, run_dir / "warmup")
         result["warmup_valid"] = w["valid"]
+        ref_w = G.idle_window(GUARD)
+        engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in ref_w)
+        engine.info["guard_ref_samples"] = ref_w
         base = dict(input_len=args.input_len, output_len=args.output_len, sampler=args.sampler, arrival=args.arrival,
                     cv=args.cv, seed=args.seed, duration_s=args.duration)
         if args.mode == "load":
@@ -179,6 +181,16 @@ def main(argv=None):
         except Exception as e:  # recorded, not hidden
             engine.info["kv_final"] = f"error: {e}"
         engine.shutdown()
+        if engine.info.get("gpu_before_launch_mib"):
+            post = G.postrun_check(engine.info["gpu_before_launch_mib"]["used"], GUARD)
+            write_json(run_dir / "guard_postrun.json", post)
+            result["postrun_guard"] = {k: post[k] for k in ("tripped", "reasons", "residual_mib", "util_pct_max")}
+            if post["tripped"]:
+                result["valid"] = False
+                result["guard_tripped"] = True
+                result["error"] = (result.get("error") or "") + " | post-run foreign-load guard: " + "; ".join(post["reasons"])
+                print(f"FOREIGN-LOAD GUARD TRIPPED after shutdown; every probe of this cell is invalid: {post['reasons']}",
+                      flush=True)
         write_json(run_dir / "engine.json", engine.info)
         result["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         write_json(run_dir / "result.json", result)

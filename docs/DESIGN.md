@@ -282,17 +282,23 @@ The stage-0 GPU is shared with a Windows host. On 2026-11-24 a game ran during t
 searches (see `results/SUSPECT_RUNS.md` and STAGE0.md). On WSL2, NVML lists no processes, so
 the guard **infers** foreign load:
 
-- **Engine memory** = the footprint at ready: the `nvidia-smi` used delta from before launch.
-  Both engines preallocate, so it stays constant afterwards. **foreign memory(t) = total used(t) −
-  engine footprint.** The guard records total used, so an engine that grew would also show up
-  as "foreign". That is a false positive, but a visible one.
 - **Pre-launch check** (3 s of NVML samples, with no engine of ours running): refuse to launch if
-  more than 2,560 MiB is in use (the desktop alone is 1.5–1.7 GiB), or if GPU utilization is above 5 %.
-- **Per probe:** a 3 s idle window before and after the probe (our engine idle, nothing in flight),
-  and 1 s sampling during it. The probe is **invalid** if foreign memory rises more than
-  **256 MiB** above the pre-launch baseline at any sample, or if utilization goes above **5 %** in
-  an idle window. Utilization can't be attributed while our engine is busy, which is why it is
-  checked only in idle windows.
+  more than 2,560 MiB is in use (the desktop alone was 1.5–2.2 GiB on stage 0), or if GPU
+  utilization is above 5 %.
+- **Engine reference.** Engines allocate 300–400 MiB more after "ready", once they serve
+  requests. A footprint taken at ready therefore made the first guard **trip on our own engine**
+  (2026-11-24, `*_guardcheck2-r16`). The reference is now total used, measured with the engine
+  warmed up and idle, after the warmup burst. Warmup itself is checked for idle utilization only.
+- **Per probe:** an idle window before and after the probe, and 1 s sampling during it. An idle
+  window waits **1.5 s**, then samples for 3 s. NVML utilization is a trailing average, and
+  without the wait our own just-finished requests read as 7–38 % "idle" utilization. The probe
+  is **invalid** if total used rises more than **512 MiB** above the reference at any sample,
+  or if idle-window utilization goes above **5 %**. Utilization can't be attributed while our
+  engine is busy, which is why it is checked only in idle windows.
+- **Post-run residual (attribution-free):** after our engine has exited, total used must be
+  within **256 MiB** of the pre-launch baseline, and utilization at most 5 %. If not, foreign
+  load is present, and **every probe of that cell is invalid** (`result.json` `valid: false`,
+  `guard_postrun.json`).
 - **Host CPU** not attributable to the engine's process group or the load generator is recorded
   every second, from `/proc` plus `/proc/stat` steal time, in `guard.json` and `summary.json`.
   It does not gate validity. A Windows process's CPU use is not visible inside the WSL VM

@@ -1,0 +1,105 @@
+{
+  "valid": false,
+  "invalid_reasons": [
+    "foreign-load guard: foreign GPU memory grew 305 MiB above the pre-launch baseline (1949 MiB) > 256 MiB",
+    "foreign-load guard: GPU utilization 7% while our engine was idle > 5.0%",
+    "foreign-load guard: GPU utilization 38% while our engine was idle > 5.0%"
+  ],
+  "n_planned": 19,
+  "n_errors": 0,
+  "n_completion_mismatch": 0,
+  "n_prompt_mismatch": 0,
+  "offered_rate": 50,
+  "achieved_send_rate": 38.820339853329976,
+  "slo": {
+    "ttft_s": 1.0,
+    "tpot_s": 0.05
+  },
+  "slo_attainment": 0.9473684210526315,
+  "send_lag_s": {
+    "p50": 2.3357000799972827e-05,
+    "p90": 4.357394638105914e-05,
+    "p95": 0.00011352438089948688,
+    "p99": 0.000461799578095441,
+    "mean": 5.3137428969120706e-05,
+    "max": 0.0005488683773944292,
+    "n": 19
+  },
+  "ttft_s": {
+    "p50": 0.25024125300024025,
+    "p90": 0.36165639140017447,
+    "p95": 0.37208146890006893,
+    "p99": 0.40071454338023615,
+    "mean": 0.22508076426330312,
+    "max": 0.4078728120002779,
+    "n": 19
+  },
+  "tpot_s": {
+    "p50": 0.013516939999741831,
+    "p90": 0.013697334266604837,
+    "p95": 0.020608717633331105,
+    "p99": 0.07013758219316517,
+    "mean": 0.014493718245559428,
+    "max": 0.08251979833312362,
+    "n": 19
+  },
+  "e2e_s": {
+    "p50": 0.30538279800020973,
+    "p90": 0.4166791687997829,
+    "p95": 0.45176177989951605,
+    "p99": 0.4757964447796076,
+    "mean": 0.2685619189999814,
+    "max": 0.4818051109996304,
+    "n": 19
+  },
+  "output_tok_per_s": 139.4623725904505,
+  "distinct_adapters": 13,
+  "meta": {
+    "t_start_wall": 1795584533.8679838,
+    "dispatch_end_s": 0.4894341489998624,
+    "run_end_s": 0.5449498569996649,
+    "drain_pending": 0
+  },
+  "guard": {
+    "tripped": true,
+    "reasons": [
+      "foreign GPU memory grew 305 MiB above the pre-launch baseline (1949 MiB) > 256 MiB",
+      "GPU utilization 7% while our engine was idle > 5.0%",
+      "GPU utilization 38% while our engine was idle > 5.0%"
+    ],
+    "foreign_mem_growth_max_mib": 305,
+    "idle_util_max_pct": [
+      7,
+      38
+    ]
+  },
+  "host_cpu": {
+    "host_busy_cores": {
+      "mean": 0.229,
+      "max": 0.229
+    },
+    "engine_cores": {
+      "mean": 0.01,
+      "max": 0.01
+    },
+    "client_cores": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "foreign_cores": {
+      "mean": 0.219,
+      "max": 0.219
+    },
+    "steal_pct": {
+      "mean": 0.0,
+      "max": 0.0
+    }
+  },
+  "kv_after_run": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 784,
+    "block_size": 64,
+    "kv_tokens": 50176,
+    "kv_gib": 5.359
+  }
+}

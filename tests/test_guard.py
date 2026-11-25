@@ -3,36 +3,43 @@
 from bench.goodput import search
 from bench.guard import GuardThresholds, GuardTripped, cpu_rates, evaluate
 
-TH = GuardThresholds(foreign_mem_growth_max_mib=256, idle_util_max_pct=5.0)
+TH = GuardThresholds(in_run_growth_max_mib=512, idle_util_max_pct=5.0)
 
 
 def s(used, util=0):
     return {"t": 0, "used_mib": used, "total_mib": 16303, "util_pct": util}
 
 
-# Desktop 1600 MiB + engine 10000 MiB, total stays at 11600 -> no foreign growth, not tripped.
+# Engine warmed up and idle at 12450 MiB total; it stays there through the probe -> not tripped.
 def test_quiet_machine():
-    v = evaluate([s(11600, 99)] * 10, baseline_foreign_mib=1600, engine_footprint_mib=10000, th=TH,
-                 idle_windows=[[s(11600, 0)] * 3, [s(11600, 1)] * 3])
-    assert not v["tripped"] and v["foreign_mem_growth_max_mib"] == 0
+    v = evaluate([s(12450, 99)] * 10, ref_used_mib=12450, th=TH,
+                 idle_windows=[[s(12450, 0)] * 3, [s(12460, 1)] * 3])
+    assert not v["tripped"] and v["mem_growth_over_ref_mib"] == 0
 
 
-# A game allocates 1.5 GiB mid-run: total 13100 -> foreign growth 1500 MiB > 256 -> tripped.
+# A game allocates 1.5 GiB mid-probe: total 13950 vs reference 12450 -> growth 1500 > 512 -> tripped.
 def test_foreign_memory_growth_trips():
-    v = evaluate([s(11600)] * 5 + [s(13100)] * 5, 1600, 10000, TH)
-    assert v["tripped"] and v["foreign_mem_growth_max_mib"] == 1500
+    v = evaluate([s(12450)] * 5 + [s(13950)] * 5, 12450, TH)
+    assert v["tripped"] and v["mem_growth_over_ref_mib"] == 1500
 
 
-# Exactly at the threshold does not trip; one MiB above does.
+# Exactly at the in-run threshold does not trip; one MiB above does.
 def test_memory_threshold_edge():
-    assert not evaluate([s(11600 + 256)], 1600, 10000, TH)["tripped"]
-    assert evaluate([s(11600 + 257)], 1600, 10000, TH)["tripped"]
+    assert not evaluate([s(12450 + 512)], 12450, TH)["tripped"]
+    assert evaluate([s(12450 + 513)], 12450, TH)["tripped"]
 
 
-# GPU busy (40%) while our engine is idle -> someone else is using it -> tripped; busy during the probe alone is fine.
+# During warmup (no reference yet) the memory test is skipped, so the engine's own post-ready growth
+# (stage 0: +300-400 MiB) cannot trip it; idle utilization is still checked.
+def test_warmup_skips_memory_test():
+    assert not evaluate([s(12000), s(12400)], None, TH)["tripped"]
+    assert evaluate([s(12000)], None, TH, idle_windows=[[s(12000, 30)]])["tripped"]
+
+
+# GPU busy (40%) while our engine is idle -> someone else is using it -> tripped; 3% is fine.
 def test_idle_utilization_trips():
-    assert evaluate([s(11600, 100)], 1600, 10000, TH, idle_windows=[[s(11600, 40)]])["tripped"]
-    assert not evaluate([s(11600, 100)], 1600, 10000, TH, idle_windows=[[s(11600, 3)]])["tripped"]
+    assert evaluate([s(12450, 100)], 12450, TH, idle_windows=[[s(12450, 40)]])["tripped"]
+    assert not evaluate([s(12450, 100)], 12450, TH, idle_windows=[[s(12450, 3)]])["tripped"]
 
 
 # CPU attribution: 6 cores busy, engine 1.5, client 0.5 -> 4 foreign cores; steal share of all ticks.
@@ -78,3 +85,15 @@ def test_monitor_thread(monkeypatch):
     m.stop()
     assert not m.is_alive() and len(m.gpu) >= 3 and len(m.cpu) == len(m.gpu)
     assert set(g.cpu_summary(m.cpu)) == {"host_busy_cores", "engine_cores", "client_cores", "foreign_cores", "steal_pct"}
+
+
+# Post-run check: after our engine exits, 1908 MiB in use vs 1949 before launch -> clean;
+# 3500 vs 1949 -> 1551 MiB foreign residual > 256 -> tripped. (Samples are mocked; no GPU.)
+def test_postrun_residual(monkeypatch):
+    import bench.guard as g
+    th = g.GuardThresholds(idle_settle_s=0, idle_window_s=0.05)
+    monkeypatch.setattr(g, "gpu_sample", lambda: {"t": 0, "used_mib": 1908, "total_mib": 1, "util_pct": 0})
+    assert not g.postrun_check(1949, th)["tripped"]
+    monkeypatch.setattr(g, "gpu_sample", lambda: {"t": 0, "used_mib": 3500, "total_mib": 1, "util_pct": 0})
+    r = g.postrun_check(1949, th)
+    assert r["tripped"] and r["residual_mib"] == 1551

@@ -24,9 +24,11 @@ TICK = os.sysconf("SC_CLK_TCK")
 
 @dataclass
 class GuardThresholds:
-    foreign_mem_abs_max_mib: int = 2560     # pre-launch: total used with no engine of ours (desktop ~1.5-1.7 GiB)
-    foreign_mem_growth_max_mib: int = 256   # during a run: foreign memory above the pre-launch baseline
+    foreign_mem_abs_max_mib: int = 2560     # pre-launch: total used with no engine of ours (desktop seen at 1.5-2.2 GiB)
+    in_run_growth_max_mib: int = 512        # during a probe: total used above the engine reference taken after warmup
+    postrun_residual_max_mib: int = 256     # after our engine exits: total used above the pre-launch baseline
     idle_util_max_pct: float = 5.0          # GPU utilization while our engine is idle
+    idle_settle_s: float = 1.5              # NVML utilization is a trailing average; let our own work age out first
     idle_window_s: float = 3.0
 
 
@@ -94,28 +96,50 @@ def cpu_rates(a: dict, b: dict) -> dict:
 
 
 # ------------------------------------------------------------------ evaluation (pure) -----
-def evaluate(gpu: list[dict], baseline_foreign_mib: int, engine_footprint_mib: int, th: GuardThresholds,
+def evaluate(gpu: list[dict], ref_used_mib: int | None, th: GuardThresholds,
              idle_windows: list[list[dict]] | None = None) -> dict:
-    """Decide whether foreign load contaminated a run. Pure function of the samples."""
+    """Decide whether foreign load contaminated a probe. Pure function of the samples.
+
+    ref_used_mib: total GPU memory in use with our engine warmed up and idle (engine memory + the
+    desktop). Engines allocate a few hundred MiB more once they serve requests (stage 0: +300-400 MiB
+    after 'ready'), so the reference is taken after warmup; None (during warmup) skips the memory test.
+    """
     reasons = []
-    foreign = [s["used_mib"] - engine_footprint_mib for s in gpu]
-    growth = max((f - baseline_foreign_mib for f in foreign), default=0)
-    if growth > th.foreign_mem_growth_max_mib:
-        reasons.append(f"foreign GPU memory grew {growth} MiB above the pre-launch baseline "
-                       f"({baseline_foreign_mib} MiB) > {th.foreign_mem_growth_max_mib} MiB")
+    growth = None
+    if ref_used_mib is not None and gpu:
+        growth = max(x["used_mib"] for x in gpu) - ref_used_mib
+        if growth > th.in_run_growth_max_mib:
+            reasons.append(f"GPU memory in use grew {growth} MiB above the post-warmup reference "
+                           f"({ref_used_mib} MiB) > {th.in_run_growth_max_mib} MiB")
     idle_max = []
     for w in idle_windows or []:
         if w:
-            m = max(s["util_pct"] for s in w)
+            m = max(x["util_pct"] for x in w)
             idle_max.append(m)
             if m > th.idle_util_max_pct:
                 reasons.append(f"GPU utilization {m}% while our engine was idle > {th.idle_util_max_pct}%")
-    return {"tripped": bool(reasons), "reasons": reasons, "foreign_mem_growth_max_mib": growth,
-            "foreign_mem_max_mib": max(foreign, default=None), "idle_util_max_pct": idle_max,
+    return {"tripped": bool(reasons), "reasons": reasons, "mem_growth_over_ref_mib": growth,
+            "used_mib_max": max((x["used_mib"] for x in gpu), default=None), "idle_util_max_pct": idle_max,
             "n_gpu_samples": len(gpu)}
 
 
+def postrun_check(prelaunch_used_mib: int, th: GuardThresholds) -> dict:
+    """After our engine has exited, anything above the pre-launch baseline is foreign. Attribution-free."""
+    w = idle_window(th)
+    used = min(x["used_mib"] for x in w)
+    residual = used - prelaunch_used_mib
+    reasons = []
+    if residual > th.postrun_residual_max_mib:
+        reasons.append(f"{residual} MiB more GPU memory in use after our engine exited than before launch "
+                       f"> {th.postrun_residual_max_mib} MiB")
+    util = max(x["util_pct"] for x in w)
+    if util > th.idle_util_max_pct:
+        reasons.append(f"GPU utilization {util}% after our engine exited > {th.idle_util_max_pct}%")
+    return {"tripped": bool(reasons), "reasons": reasons, "residual_mib": residual, "util_pct_max": util, "samples": w}
+
+
 def idle_window(th: GuardThresholds, period_s: float = 0.25) -> list[dict]:
+    time.sleep(th.idle_settle_s)
     out, t_end = [], time.time() + th.idle_window_s
     while time.time() < t_end:
         out.append(gpu_sample())
