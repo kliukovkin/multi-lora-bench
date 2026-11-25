@@ -4,6 +4,23 @@ This file is the source of truth for how the harness measures things. Later
 sessions should read it before changing anything under `bench/`, and should
 update it whenever a convention changes, giving the date and the reason.
 
+## Direction (changed 2026-11-25, Task 5)
+
+The paper is now about **what "vLLM" means as a multi-LoRA baseline**. The companion literature study
+found five configurations behind the same name in 27 papers. The paper measures how much the choice
+changes results on identical workloads, re-baselines 2–3 published headline speedups where the code
+runs, and ships the workload package and the adapter census. Configurations, sources and release
+compatibility are in `docs/BASELINES.md`; the decisions are C29–C34 in DECISIONS.md.
+
+- The slot-versus-KV sweep is now a **replication and extension of CLIMB** (ICML 2026, the "LoRA
+  residency cliff"), and is cited as such.
+- vLLM's `/metrics` series growth (C26) is a cited caveat, not a finding.
+- Generic benchmarking pitfalls are covered by arXiv 2507.09019, 2605.24217 and 2611.05991; we cite
+  them and don't claim them.
+- Dropped: the leaderboard, LMDeploy and TensorRT-LLM. SGLang stays as one reference point.
+- First step: a go/no-go pilot on stage 0 (`matrices/pilot.yaml`, PILOT.md). GO if the spread between
+  configurations is ≥ 1.3× somewhere in the matrix.
+
 ## Stages
 
 | Stage | Hardware | Purpose | Numbers usable in the paper? |
@@ -20,17 +37,20 @@ Stage-0 output exists to find bugs. It goes in `SMOKE.md`, `STAGE0.md` and
 bench/loadgen/      arrivals, sampler, prompts, runner (asyncio client), sharded (multi-process client),
                     nullserver (CPU stub engine for client tests)
 bench/engines/      Engine abstraction + vLLM/SGLang adapters, normalized config, memory arms, calibration
-                    (+ calib_cache), /metrics scraper (separate process), adapter-applied assertion (checks)
+                    (+ calib_cache), /metrics scraper (separate process), adapter-applied assertion (checks);
+                    baselines (Task 5): vllm.py native|base, pool.py merged|swap, swap_proxy.py (launcher + router)
 bench/matrix.py     YAML matrix runner: checkpoint/resume, probe reuse, deadline, guard, adapter checks
 bench/goodput.py    coarse search + dense design;  bench/stats.py  isotonic fit, crossing, block bootstrap
 bench/guard.py      foreign-load guard;  bench/correctness/  teacher-forced check vs HF PEFT
 bench/cell.py       older single-cell CLI (load | goodput)
-scripts/            adapter generator, env setup, repro/ (engine behaviour), analysis/ (reports, client
-                    capacity), stage1/ (provision, preflight, catalogs, matrices, estimate)
+bench/loadgen/closed.py  closed-loop throughput at fixed concurrency (Task 5 pilot)
+scripts/            adapter generator, make_merged.py (merged checkpoints for merged/swap), env setup,
+                    repro/ (engine behaviour), analysis/ (reports, client capacity, pilot_report.py),
+                    stage1/ (provision, preflight, catalogs, matrices, estimate)
 tests/              unit tests (pytest; no GPU and no server needed)
 matrices/           cell lists (*.yaml) and append-only checkpoint logs (*.events.jsonl)
 calib/cache.jsonl   calibration cache (append-only)
-docs/               DESIGN.md (this file), DECISIONS.md, HANDOFF.md, upstream/ (issue drafts, not filed)
+docs/               DESIGN.md (this file), DECISIONS.md, HANDOFF.md, BASELINES.md, upstream/ (issue drafts, not filed)
 results/            immutable run outputs (see "Results")
 ```
 
@@ -42,6 +62,9 @@ never merged, because the engines' dependencies conflict.
 - `.venv-bench`: the client side, which is the load generator, the tests, and the
   HF/PEFT reference model. It never imports an engine; it starts each engine as a
   subprocess using that engine's own venv.
+- Pinned older engine releases (Task 5): `.venv-vllm-<version>` (git-ignored), lockfile
+  `env/vllm-<version>.lock.txt`, selected per cell with `engine_config: {engine_venv: ...}`.
+  0.9.0.1 is on CPython 3.11 with torch 2.7.0+cu128; 0.29.0 on 3.12. See BASELINES.md.
 
 Before anything else, `source env.sh`. It points every cache into `./.cache`.
 
@@ -392,6 +415,13 @@ gives the exact definitions.
   is reported separately as the cold-catalog number. Then every catalog adapter gets one request
   before any scored probe.
 - The server stays up across the probes of one cell, so adapter caches carry over between probes.
+- **Search below the lower bound (C32, Task 5).** If the first probe fails, the search halves the rate
+  until a probe passes, down to `min_rate` (default lo/64); below that, goodput is reported as "below
+  the floor rate". Probes last at least `min_requests / rate` s.
+- **Drain timeouts (C31).** A request unfinished at the drain timeout fails the SLO (class "error",
+  `n_drain_timeouts`) but does not invalidate the probe; any other request error still does.
+- **Pilot design (C33).** 4 rates × 3 repeats × 60 s (first 15 s excluded), coarse probes 45 s. It
+  is cheaper than the dense design above and is used for the go/no-go only.
 
 ## Foreign-load guard (`bench/guard.py`), added after the 2026-11-24 incident
 
@@ -429,6 +459,40 @@ the guard **infers** foreign load:
   is free.
 - Not yet validated: whether a Windows game's memory and utilization show up in WSL2's NVML
   totals. The owner could check this once by starting a game during a short guarded run.
+
+## Baseline configurations (Task 5, `docs/BASELINES.md`)
+
+`EngineConfig.baseline` selects one of four vLLM configurations; every other field means the same.
+
+| baseline | engine class | processes | adapter handling |
+|---|---|---|---|
+| `native` (default) | `VLLMEngine` | 1 | `--enable-lora`, runtime registration, `max_loras` slots |
+| `base` | `VLLMEngine` | 1 | no LoRA flags; every request's `model` is the base model; registration and the adapter assertion are skipped (replaced by a model-field check) |
+| `merged` | `PoolEngine` | k copies (`copies`, default = as many as fit the budget, ≤ catalog size) + proxy | merged checkpoint per adapter (`scripts/make_merged.py`); adapter i on copy i mod k; a copy swaps among its own adapters when it owns more than one |
+| `swap` | `PoolEngine` | 1 + proxy | one merged model resident; drain and `reload_weights` on adapter change |
+
+- **The proxy** (`bench/engines/swap_proxy.py`) is the engine process the harness launches. It starts the
+  k vLLM copies one after another (ports `port+10+i`, each healthy before the next starts), then serves
+  `/v1/completions`, `/health`, `/v1/models`, `/metrics` and `/proxy/stats` on `port`.
+- **Scheduling** is FCFS with pull-forward (C29).
+- **Model field.** The proxy rewrites the response `model` field to the adapter that was actually
+  resident, so the per-request model check still means something.
+- **Metrics.** `/metrics` concatenates the copies' series with a `backend` label, reports the max KV
+  usage across copies, and adds the proxy queue as `vllm:num_requests_waiting{backend="proxy"}`.
+- **Swap statistics.** Every probe records the swaps during it (`summary.json["swaps"]`: count, per
+  second, durations, errors). A swap error invalidates the probe.
+- **Swap mechanism.** The swap is vLLM's in-place `reload_weights(weights_path=…)` via `POST
+  /collective_rpc` (`VLLM_SERVER_DEV_MODE=1`). It exists in 0.29 and 0.34, but not in 0.9, where
+  merged/swap would need a process restart.
+- **Memory.** All four configurations use the `equal_knob` arm at the same total budget (C30); `PoolEngine`
+  refuses any other arm. Without MPS (WSL2) the k copies time-slice the GPU.
+- **Cell options** used by the pilot:
+  - `high_water: false` registers adapters without the high-water burst (for merged/swap a uniform burst
+    over 128 adapters is ~128 swaps; the footprint is capped by the knob anyway).
+  - `throughput: {concurrency: [8, 32], duration, warm}` runs closed-loop probes (`bench/loadgen/closed.py`;
+    TTFT there is measured from send).
+  - `drain_timeout_s` sets the drain timeout.
+  - `dense.min_requests` and `dense.coarse.min_rate` (C32).
 
 ## Matrix runner (`bench/matrix.py`)
 

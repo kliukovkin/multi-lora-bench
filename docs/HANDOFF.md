@@ -1,13 +1,28 @@
-# Handoff: multi-lora-bench (state at 2026-11-25, end of Task 3 / start of Task 4)
+# Handoff: multi-lora-bench (state at 2026-11-25, Task 5: baseline pilot)
 
 Read this first, then docs/DESIGN.md (how things are measured) and docs/DECISIONS.md (why).
 STAGE0.md and STAGE0B.md hold the results so far. **Stage-0 numbers never go into the paper.**
 
+## Direction (changed 2026-11-25, Task 5)
+
+The paper now measures **what "vLLM" means as a multi-LoRA baseline**. The companion literature study
+found five configurations under that name (native multi-adapter 17 papers, merged weights 6, bare base
+model 3, paired with a separate fine-tuning framework 3, custom model swap 1), and only 11 of 40 papers
+state a version. The paper measures how much the choice changes results on identical workloads,
+re-baselines 2–3 published headline speedups where the code can be run, and ships the workload package
+and adapter census.
+
+- The slot sweep replicates and extends CLIMB (ICML 2026, "LoRA residency cliff") and cites it.
+- The vLLM /metrics growth is a cited caveat.
+- Leaderboard, LMDeploy and TensorRT-LLM are dropped; SGLang is one reference point.
+- First step: a go/no-go pilot on this box. Read `docs/BASELINES.md` and PILOT.md.
+
 ## Standing rules from the owner
 
-- **Never launch a GPU engine on the stage-0 box unless the owner says the machine is free.** It is
-  the owner's Windows PC (WSL2, RTX 5080 16 GB). If the foreign-load guard detects *genuinely*
-  foreign load during a run: stop and report, never retry.
+- **GPU window: every night 22:00–08:00 PST** heavy GPU runs are allowed without asking. **No engine
+  launches outside it** (stop by ~07:45). Outside the window, only when the owner says the machine is
+  free. It is the owner's Windows PC (WSL2, RTX 5080 16 GB). If the foreign-load guard detects
+  *genuinely* foreign load during a run: stop and report, never retry.
 - Methodology and harness decisions: take your recommended option, log it in docs/DECISIONS.md
   with the rejected alternatives, and continue. Stop and wait only for money, accounts, publishing or
   contacting anyone outside, whether the machine is free, deleting data, or genuinely foreign load.
@@ -26,14 +41,17 @@ scripts/make_synthetic_adapters.py   PEFT adapters: --rank 8..128 | --rank-mix c
 bench/loadgen/         arrivals (Gamma/Poisson), sampler (uniform/zipf/drift), prompts, runner (client),
                        sharded (multi-process client), nullserver (CPU stub engine)
 bench/engines/         base (Engine, EngineConfig, calibration), vllm, sglang, metrics (/metrics scraper,
-                       separate process), checks (adapter-applied assertion), kvbytes, calib_cache
+                       separate process), checks (adapter-applied assertion), kvbytes, calib_cache,
+                       pool + swap_proxy (merged / swap baselines, Task 5)
 bench/guard.py         foreign-load guard (NVML + /proc)
 bench/cell.py          single cell CLI (load | goodput); older, still works
 bench/matrix.py        YAML matrix runner with checkpoint/resume  <- use this
 bench/goodput.py       coarse search + dense design;  bench/stats.py  isotonic / crossing / bootstrap
 bench/correctness/     check.py (teacher-forced adapter-delta check vs HF PEFT fp32)
 scripts/repro/         minimal engine-behaviour reproductions
-scripts/analysis/      stage0b_report.py, dense_report.py, firstprobe_table.py, adapter_strength.py, client_capacity.py
+scripts/make_merged.py merged checkpoints per adapter (CPU) for the merged / swap baselines
+scripts/analysis/      stage0b_report.py, dense_report.py, firstprobe_table.py, adapter_strength.py, client_capacity.py,
+                       pilot_report.py
 scripts/stage1/        provision.sh, preflight.py, estimate.py (stage-1 rehearsal kit)
 matrices/              *.yaml cell lists + *.events.jsonl checkpoint logs (append-only)
 results/               immutable run outputs; results/SUSPECT_RUNS.md
@@ -42,7 +60,8 @@ tests/                 pytest, no GPU: `.venv-bench/bin/python -m pytest`
 
 ## How to run each kind of cell
 
-Always run `source env.sh` first. Every command below is a GPU run, so on the stage-0 box only with the owner's go-ahead.
+Always run `source env.sh` first. Every command below is a GPU run, so on the stage-0 box only inside the
+22:00–08:00 PST window (or with the owner's go-ahead).
 
 - **Matrix (preferred):** `.venv-bench/bin/python -m bench.matrix matrices/<name>.yaml --deadline HH:MM`.
   A cell has `id`, `engine`, optional `engine_config` (`memory_arm`, `kv_tokens`, `max_loras`, …),
@@ -145,6 +164,20 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   (~60 min left). Note that C22 (touch-all) is now the default. The resumed probes will run with touched
   adapters, while the 4 existing ones were not. Either record that, or rerun the whole cell under a new matrix name.
 
+## Task 5 state
+
+- **Baselines in the engine layer:** `EngineConfig.baseline` = native | base | merged | swap
+  (`bench/engines/vllm.py`, `pool.py`, `swap_proxy.py`).
+- **Merged checkpoints:** `adapters/qwen3-1.7b-r16-all-128/merged/`, 128 adapters + `__base__`, 361 GB,
+  git-ignored. Rebuild with `scripts/make_merged.py` (CPU, ~1 h with 4 workers).
+- **Pilot:** `source env.sh && .venv-bench/bin/python -m bench.matrix matrices/pilot.yaml --deadline 07:45`,
+  report with `.venv-bench/bin/python scripts/analysis/pilot_report.py`. **Release smoke test:**
+  `matrices/versions-smoke.yaml` (0.34.0, 0.29.0, 0.9.0.1; the 0.9.0.1-triton cell only if the
+  default one fails: `--only v0.9.0.1-triton`).
+- **Pinned venvs:** `.venv-vllm-0.9.0.1` (3.11, torch 2.7.0+cu128) and `.venv-vllm-0.29.0`.
+  `.venv-vllm-0.4.0.post1`, `-0.6.3.post1` and `-0.8.5.post1` exist only for the static arch inspection;
+  they cannot run on sm_120.
+
 ## Open items
 
 - Stage-1 rehearsal: 44 cells, ~73.5 GPU-h on one L40S (`scripts/stage1/estimate.py`); full design ~800 h.
@@ -154,4 +187,9 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
 - Upstream issue drafts are in `docs/upstream/`; filing is the owner's decision.
 - Test SGLang `--enable-mixed-chunk` as an explanation for its 2× longer decode stalls (STAGE0B).
 - `git.json` should record the commit at process start.
-- Stage 1: rented L40S rehearsal (scripts/stage1/, matrices/stage1-rehearsal.yaml), then H100s.
+- Stage 1: rented L40S rehearsal (scripts/stage1/, matrices/stage1-rehearsal.yaml), then H100s. The
+  C27 design predates the direction change; it must be re-cut around the baseline axis after the pilot.
+- Re-baselining published speedups needs releases before 0.9, which need an A100 or L40S
+  (docs/BASELINES.md). Which 2–3 papers to re-baseline is open.
+- The merged configuration without MPS (WSL2) time-slices the GPU. Stage 1 should measure it with and
+  without MPS.

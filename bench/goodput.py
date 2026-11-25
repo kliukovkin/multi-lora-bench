@@ -13,7 +13,7 @@ from .results import write_json
 
 
 def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: float, target: float = 0.95,
-           rel_precision: float = 0.10, max_probes: int = 10, mkdir: bool = True) -> dict:
+           rel_precision: float = 0.10, max_probes: int = 10, mkdir: bool = True, min_rate: float | None = None) -> dict:
     """mkdir=False: the probe callable creates its own directories (bench/matrix.py) and gets d=None.
     A valid probe that is not stationary (bench/loadgen/runner.py:stationarity) counts as a fail:
     the offered rate is above what the engine sustains (DECISIONS.md C17)."""
@@ -50,8 +50,9 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
             upper, cur = lo, lo
             while True:
                 cur /= 2
-                if cur < lo / 64:
-                    status = f"below lower bound {lo}/64"
+                floor = min_rate if min_rate is not None else lo / 64
+                if cur < floor * (1 - 1e-9):
+                    status = f"below the floor rate {floor:g}"
                     break
                 r = run(cur)
                 if r is None:
@@ -116,9 +117,14 @@ def dense(ctx, base: dict, cfg: dict, run_dir: Path) -> dict:
     from .stats import block_bootstrap_crossing, crossing, isotonic_decreasing
     target = cfg.get("target", 0.95)
     co = cfg.get("coarse", {})
-    coarse = search(lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(rate=rate, duration_s=co.get("duration", 90), **base)),
+    # min_requests: a probe at a low rate runs long enough to hold that many requests (Task 5: model swap
+    # sustains < 1 req/s); min_rate: the downward search stops there ("goodput below min_rate").
+    mreq = cfg.get("min_requests", 0)
+    coarse = search(lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(
+                        rate=rate, duration_s=max(co.get("duration", 90), mreq / rate), **base)),
                     run_dir, lo=co.get("lo", 2), hi=co.get("hi", 4), target=target,
-                    rel_precision=co.get("rel_precision", 0.10), max_probes=co.get("max_probes", 10), mkdir=False)
+                    rel_precision=co.get("rel_precision", 0.10), max_probes=co.get("max_probes", 10), mkdir=False,
+                    min_rate=co.get("min_rate"))
     if coarse["goodput_rps"] is None or coarse["upper_bound_rps"] is None:
         res = {"status": f"coarse search did not bracket: {coarse['status']}", "coarse": coarse}
         write_json(run_dir / "dense.json", res)
@@ -132,7 +138,8 @@ def dense(ctx, base: dict, cfg: dict, run_dir: Path) -> dict:
     dur, excl = cfg.get("duration", 300), cfg.get("exclude_first", 60)
     probes, boot_in = [], []
     for rate, rep in order:
-        s = ctx.probe(f"dense:{rate:.4f}:r{rep}", LoadSpec(rate=rate, duration_s=dur, exclude_first_s=excl,
+        s = ctx.probe(f"dense:{rate:.4f}:r{rep}", LoadSpec(rate=rate, duration_s=max(dur, excl + mreq / rate),
+                                                           exclude_first_s=excl,
                                                            **{**base, "seed": base.get("seed", 0) + 1000 * (rep + 1)}))
         d = s.get("reused_from") or None
         probes.append({"rate": rate, "repeat": rep, "valid": s["valid"], "stationary": s["stationary"],

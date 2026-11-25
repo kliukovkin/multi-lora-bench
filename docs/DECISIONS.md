@@ -241,3 +241,65 @@ KV is 13.5 GiB on Qwen3-8B (147,456 B/token) and 12 GiB on Llama-3.1-8B (131,072
 the same for every catalog, so the census mix's rank-128 GPU slots (16 × ~0.7 GiB) still fit next to
 ~15 GiB of weights on 48 GB.
 Rejected: a per-catalog KV target (it would confound catalog with KV capacity).
+
+## Task 5: direction change and the baseline pilot (2026-11-25)
+
+**Direction (owner, after a three-reviewer council).** The slot-versus-KV result is already published as
+the "LoRA residency cliff" (CLIMB, ICML 2026, github.com/maxsignalll/CLIMB_artifact: vLLM, Qwen2.5-7B,
+rank 128, 8 adapters, K=4), so our slot sweep becomes a replication and extension that cites CLIMB. The
+vLLM /metrics growth is a cited caveat, not a finding. Generic "pitfalls of benchmarking LLM serving" is
+covered by arXiv 2507.09019, 2605.24217 and 2611.05991. New spine: "vLLM" as a multi-LoRA baseline means
+at least five configurations (companion study, docs/BASELINES.md); the paper measures how much that
+choice changes results on identical workloads, re-baselines 2–3 published speedups, and ships the
+workload package and adapter census. Leaderboard, LMDeploy and TensorRT-LLM are dropped; SGLang stays as
+one reference point. Standing GPU window: 22:00–08:00 PST nightly, no engine launches outside it.
+
+**C29. Merged/swap routing: static partition, FCFS with pull-forward, drain before swap.** 2026-11-25.
+Adapter i is owned by copy i mod k (dLoRA's replicated baseline: model i -> engine i // per_group). On a
+copy, requests run in FCFS order. While the queue head is for the resident adapter, every queued
+request for that adapter is dispatched, including ones behind other adapters. When the head needs another
+adapter, dispatch stops, in-flight requests drain, the copy swaps, and continues. A request never jumps a
+head that is already waiting, so no starvation.
+Rejected: strict FCFS without pull-forward (a swap per alternation, needlessly worse than any real
+deployment); greedy "serve the biggest queue" (starves the tail under Zipf); dynamic placement across
+copies (better, but no paper did it; it would be our own new system, not a literature baseline).
+
+**C30. Equal total GPU memory across baselines: memory arm equal_knob at the same budget.** 2026-11-25.
+Pilot: 12 GiB total for every configuration. native and base get gpu_memory_utilization = 12 GiB/total;
+merged gets 12 GiB/k per copy (k = 2 on stage 0); swap gets 12 GiB. KV capacity is whatever is left
+and is reported per cell. The merged configuration's cost (k copies of the weights) is exactly what it
+pays in a real deployment and what S-LoRA charged it.
+Rejected: equal KV tokens (would give merged k× the memory of native and hide the copy cost);
+equal_loaded calibration (the pool is k processes; calibrating each is k× the relaunches for no
+change in the conclusion).
+
+**C31. A request unfinished at the drain timeout is an SLO failure, not an invalid probe.** 2026-11-25.
+Overloaded configurations (model swap) leave requests queued at the end of a probe. They fail the SLO
+(class "error") and are counted in `n_drain_timeouts`. Every other error (HTTP, swap failure, client
+error) still invalidates the probe. Rejected: invalidating (the goodput search could never bracket an
+overloaded configuration); dropping them (would inflate attainment).
+
+**C32. Goodput search descends when the lower bound fails; slow configurations get longer probes.**
+2026-11-25. If the first probe fails, the search halves the rate until a probe passes, down to a floor
+(`min_rate`, default lo/64), then bisects as before. A goodput below the floor is reported as
+"below the floor rate". Dense and coarse probes last at least `min_requests / rate` seconds (pilot: 30
+requests), so a 0.25 req/s probe still holds 30 requests. Rejected: hand-tuned lower bounds per cell
+(the configurations differ by orders of magnitude, and a wrong guess wastes a probe budget).
+
+**C33. Pilot design (owner spec, sized to one night).** 2026-11-25.
+Qwen3-1.7B, r16 all-linear, 1/20/128 adapters × Zipf 0.8/1.2, configurations native, base, merged,
+swap; 15 cells (base once: it does not depend on the catalog; at n = 1 merged = swap). Dense
+goodput with 3 repeats but 4 grid points × 60 s probes (first 15 s excluded) instead of the Stage-0B
+5 × 300 s, coarse probes 45 s; closed-loop throughput at concurrency 8 and 32 for 60 s; 512/128
+tokens; TTFT 1 s / TPOT 50 ms; drain timeout 120 s. About 27 min per cell, 6.75 h. Cells run in
+priority order (n = 20 and n = 128 at Zipf 1.2 first). The GO criterion is the owner's (spread ≥ 1.3×
+somewhere); PILOT.md also reports it without the swap configuration, which would meet it trivially.
+Rejected: the full Stage-0B dense design (25 h for 15 cells).
+
+**C34. Old vLLM releases on this box: static inspection first, runtime test in the GPU window.** 2026-11-25.
+Releases before 0.9 have no sm_120 code in torch (no CUDA 12.8 build before torch 2.7). 0.9.0.1 with
+torch 2.7.0+cu128 has sm_120 torch and JIT-able vLLM kernels, but its FlashAttention-2 build has no
+sm_120 code. The versions-smoke matrix runs 0.34.0, 0.29.0 (the release ServerlessLoRA used), and
+0.9.0.1 with the default backend and with Triton attention. Releases before 0.9 (every 2023–2024 paper)
+need an A100 or L40S. Rejected: forcing an old release onto sm_120 with a newer torch (ABI mismatch;
+it would no longer be the release the paper ran).
