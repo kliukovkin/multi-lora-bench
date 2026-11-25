@@ -198,9 +198,64 @@ the standard warmup (`matrices/stage0b-firstprobe.yaml`, `scripts/analysis/first
   below). One run per cell, so treat these as first impressions.
 
 
-<!-- ITEM6 -->
+## Item 6. Dense goodput design (Zipf 1.2 cell, equal_kv)
+
+Design (`matrices/stage0b-dense.yaml`, `bench/goodput.py:dense`):
+1. Coarse bracket: 90 s probes, doubling from [8, 12], then bisection to 10 %.
+2. 5 rates in 3 % steps around the bracket centre, 3 repeats each, in randomized order.
+3. 300 s probes, with the first 60 s excluded from scoring.
+4. Isotonic fit of attainment against rate; goodput = the 95 % crossing.
+5. A 10 s-block bootstrap, 1,000 replicates.
+
+Analysis: `scripts/analysis/dense_report.py matrices/stage0b-dense.events.jsonl <cell> [--include-first-chunk]`,
+which collects every probe through the event log across resumes.
+
+**vLLM** (all 15 dense probes run; the matrix was resumed 4×, and valid probes were reused each time):
+
+| rate (req/s) | repeats usable (strict / +first-chunk) | attainment mean | sd (repeat-to-repeat) | range |
+|---|---|---|---|---|
+| 12.881 | 3 / 3 | 0.9675 | 0.0103 | 0.958–0.978 |
+| 13.267 | 2 / 3 | 0.9492 | 0.0045 | 0.946–0.954 |
+| 13.665 | 1 / 3 | 0.9184 | 0.0046 | 0.914–0.923 |
+| 14.075 | 1 / 3 | 0.8742 | 0.0160 | 0.856–0.886 |
+| 14.498 | 2 / 3 | 0.7964 | 0.0313 | 0.761–0.821 |
+
+(mean / sd / range are over all usable repeats with `--include-first-chunk`)
+
+- **Goodput (strict, 9 valid dense probes): 13.21 req/s, block-bootstrap 95 % CI [13.01, 13.55].**
+  Including the 6 probes that were invalid *only* by the first-chunk rule (C23) gives
+  **13.25 req/s, CI [13.04, 13.43]**. The threshold choice moves the estimate by 0.3 %.
+- **Repeat-to-repeat spread:** the attainment sd at a fixed rate is 0.5–1.6 points below the knee and
+  3.1 points well past it (14.5 req/s). The goodput CI half-width is about ±1.5 % with 15 × 300 s
+  probes. This is the number to size H100 repeats with: on this box, 3 repeats × 5 rates resolve
+  goodput to roughly ±0.2 req/s.
+- **The coarse search overstated goodput.** Stage 0 and the coarse phase reported 13.45 req/s, a grid
+  point that passed in 90 s probes (97.7–98.6 %). In 300 s probes with 60 s excluded, attainment is
+  already below 95 % at 13.27 req/s. **Short probes overstate goodput by about 1.5–2 %**, because near
+  the knee the queue keeps growing beyond 90 s (several dense probes are flagged non-stationary). The
+  reviewers were right that the grid, not the engines, decided "13.45 for both".
+- **Probe validity:** of the first 15 dense probe runs, 4 failed the send-lag gate and 6 the first-chunk
+  rule. The send-lag failures came from a harness bug, fixed at 06:05 (below), and those probes were
+  rerun. The first-chunk failures are an engine effect: vLLM coalesces two tokens into the first chunk
+  for 1.0–2.0 % of requests near the knee, against 0.2 % at 13.09 req/s. That makes the 1 % rule
+  borderline at saturation (C23); hence the sensitivity row above.
+
+**SGLang:** <!-- SGLANG_DENSE -->
+
 
 ## Bugs and surprises found tonight
+
+- **vLLM 0.34's `/metrics` has unbounded label cardinality in `vllm:lora_requests_info`.** It keeps
+  one series per distinct running/waiting adapter set ever seen: **9,862 series, 2.8 MB per scrape**
+  after about 30 minutes of Zipf traffic over 128 adapters. That is a problem for any Prometheus
+  deployment. For us it was the root cause of the long-probe send-lag failures: the in-process
+  scraper parsed it every second while holding the GIL (~27 ms). Fix (C26): scrape from a separate
+  process and keep only the series in use. After the fix, p99 send lag is ≤ 1 ms at 13–14.5 req/s.
+  Two wrong hypotheses were tested and recorded first: GC (C25) and page-cache reclaim (refuted
+  with /proc/vmstat and PSI).
+- **vLLM coalesces two tokens into the first stream chunk** for 0.2 % of requests at 13 req/s and up
+  to 2 % near saturation. TTFT for those requests is measured at token 2 (C23).
+- **The coarse goodput search overstates goodput by ~1.5–2 %** with 90 s probes (item 6).
 
 - **SGLang's decode stalls are about 2× longer than vLLM's, in every configuration.** p99 over requests
   of each request's largest inter-token gap, vLLM vs SGLang: base model only 0.044 / 0.125 s; single
