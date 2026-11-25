@@ -1,0 +1,113 @@
+{
+  "mode": "load",
+  "warmup_valid": true,
+  "summary": {
+    "valid": true,
+    "invalid_reasons": [],
+    "n_planned": 463,
+    "n_errors": 0,
+    "n_completion_mismatch": 0,
+    "n_prompt_mismatch": 0,
+    "offered_rate": 16.0,
+    "achieved_send_rate": 15.43913168090324,
+    "slo": {
+      "ttft_s": 1.0,
+      "tpot_s": 0.05
+    },
+    "slo_attainment": 0.6976241900647948,
+    "send_lag_s": {
+      "p50": 2.1644870784154335e-05,
+      "p90": 0.00010574347066096838,
+      "p95": 0.0003490356336648347,
+      "p99": 0.0008781015920658044,
+      "mean": 6.668917457009491e-05,
+      "max": 0.0014347719049574437,
+      "n": 463
+    },
+    "ttft_s": {
+      "p50": 0.10314000700054748,
+      "p90": 1.8953544918003902,
+      "p95": 2.203727684000478,
+      "p99": 3.3259401995995357,
+      "mean": 0.6520569539806162,
+      "max": 3.5475470170003973,
+      "n": 463
+    },
+    "tpot_s": {
+      "p50": 0.017822109196838323,
+      "p90": 0.02060956517007572,
+      "p95": 0.020983098859846724,
+      "p99": 0.022061768213701666,
+      "mean": 0.01760655851876633,
+      "max": 0.022297335212589513,
+      "n": 463
+    },
+    "e2e_s": {
+      "p50": 2.6016226259998803,
+      "p90": 4.0263495529987265,
+      "p95": 4.6010748173990565,
+      "p99": 5.480577052959852,
+      "mean": 2.8880898858639403,
+      "max": 5.796669596000356,
+      "n": 463
+    },
+    "output_tok_per_s": 1825.526652606962,
+    "distinct_adapters": 82,
+    "meta": {
+      "t_start_wall": 1795586756.367434,
+      "dispatch_end_s": 29.988733146999948,
+      "run_end_s": 32.46405628499997,
+      "drain_pending": 0
+    },
+    "guard": {
+      "tripped": false,
+      "reasons": [],
+      "mem_growth_over_ref_mib": 92,
+      "idle_util_max_pct": [
+        0,
+        0
+      ]
+    },
+    "host_cpu": {
+      "host_busy_cores": {
+        "mean": 1.159,
+        "max": 1.308
+      },
+      "engine_cores": {
+        "mean": 1.077,
+        "max": 1.168
+      },
+      "client_cores": {
+        "mean": 0.048,
+        "max": 0.07
+      },
+      "foreign_cores": {
+        "mean": 0.039,
+        "max": 0.11
+      },
+      "steal_pct": {
+        "mean": 0.0,
+        "max": 0.0
+      }
+    },
+    "kv_after_run": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 784,
+      "block_size": 64,
+      "kv_tokens": 50176,
+      "kv_gib": 5.359
+    }
+  },
+  "postrun_guard": {
+    "tripped": true,
+    "reasons": [
+      "283 MiB more GPU memory in use after our engine exited than before launch > 256 MiB"
+    ],
+    "residual_mib": 283,
+    "util_pct_max": 0
+  },
+  "valid": false,
+  "guard_tripped": true,
+  "error": " | post-run foreign-load guard: 283 MiB more GPU memory in use after our engine exited than before launch > 256 MiB",
+  "finished_utc": "2026-11-25T06:06:42Z"
+}
