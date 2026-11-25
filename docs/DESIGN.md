@@ -126,7 +126,13 @@ seconds from t0. It never samples at runtime.
 - **Measured client capacity** (null server: 8 processes, TTFT 50 ms, 10 ms per token, 128 output
   tokens, 512-token prompts, Zipf over 128 adapters; 24-vCPU WSL2 box;
   `scripts/analysis/client_capacity.py`): see `results/*_null_client-capacity/capacity.json` and
-  HANDOFF.md. A single asyncio process sustains ~250 req/s inside the gate.
+  HANDOFF.md. Highest rate inside the gate (×1.5 ramp, 10–20 s steps): **1 shard 253 req/s,
+  2 shards 450, 4 shards 1,012, 8 shards 1,012** (the next step, 1,519, fails). With 8 shards the
+  8 null-server processes and the client compete for 24 vCPUs. The null server's TTFT stayed at
+  51–59 ms, so it was not the limit on its own. Use ≥ 4 shards above ~200 req/s, and re-measure on
+  the target VM (`client_capacity.py`) before trusting rates above ~1,000 req/s.
+  Spawned shards and servers need the script's `if __name__ == "__main__"` guard. Without it every
+  child reran the script, and the parent hung on a pipe; shards now also have a receive timeout.
 
 ### Adapter sampler
 

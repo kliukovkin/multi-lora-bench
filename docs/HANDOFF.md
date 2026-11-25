@@ -57,7 +57,9 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
 - **Reproductions:** `.venv-bench/bin/python scripts/repro/<name>.py <engine>`.
 - **Reports (CPU):** `scripts/analysis/stage0b_report.py <matrix>`,
   `dense_report.py matrices/<m>.events.jsonl <cell> [--include-first-chunk]`.
-- **Client capacity (CPU only, allowed any time):** `scripts/analysis/client_capacity.py`.
+- **Client capacity (CPU only, allowed any time):** `scripts/analysis/client_capacity.py`. Measured on this
+  box: 1 shard 253 req/s, 2 → 450, 4 → 1,012, 8 → 1,012 inside the 5 ms gate
+  (`results/20261125T160936Z_null_client-capacity`, `…T161116Z…`).
 
 ## Decision log, one paragraph each (full text in docs/DECISIONS.md)
 
@@ -144,6 +146,9 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   adapters, while the 4 existing ones were not. Either record that, or rerun the whole cell under a new matrix name.
 
 ## Open items
+
+- Stage-1 rehearsal: 44 cells, ~73.5 GPU-h on one L40S (`scripts/stage1/estimate.py`); full design ~800 h.
+  The price per hour and the decision to rent belong to the owner. Llama-3.1-8B needs an HF account with the license accepted.
 
 - O1: is a Windows game visible from WSL2's NVML? Needs the owner at the keyboard.
 - Upstream issue drafts are in `docs/upstream/`; filing is the owner's decision.
