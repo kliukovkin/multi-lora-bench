@@ -200,3 +200,10 @@ Rejected: keeping GC disabled (fine for 90 s probes, not for 300 s ones); contin
 of the dense design would have been invalid).
 Rationale: collections over young objects only are sub-millisecond, so they cost far less than the
 stalls. **Unverified: whether this removes the spikes is measured by the resumed run itself.**
+  **C25 update (05:55 PST).** The memory-reclaim hypothesis is **refuted**. During a failing probe,
+  10 s of `/proc/vmstat` showed 0 pages scanned or stolen (kswapd and direct), 0 allocation stalls and
+  0 swap I/O. `/proc/pressure/{memory,cpu}` were 0.00. With GC enabled, the first two 300 s probes were
+  clean (p99 1.16 ms); the third failed again (p99 7.1 ms, spikes spread over the whole probe). The
+  stalls are not visible to Linux. The remaining candidate is host or hypervisor scheduling of the WSL
+  VM, which shows no steal time. That is an inference by elimination, not evidence of foreign load, so
+  the run continues and invalid probes are excluded. C25 stays: it is harmless and maybe partly helpful.
