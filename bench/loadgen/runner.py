@@ -1,6 +1,10 @@
 """Open-loop runner: dispatch a precomputed plan, stream responses, validate the run.
 
 Definitions are in docs/DESIGN.md ("Open-loop dispatch and send lag", "Metrics").
+Since Task 3 (2026-11-25): latency is measured from the **scheduled** send time; inter-token gaps
+come from the stream; every chunk carries continuous usage so the first content chunk is verified to
+hold exactly one token; per-request SLO failure term; stationarity over 10 s windows; attainment by
+adapter popularity bucket.
 """
 
 from __future__ import annotations
@@ -35,6 +39,8 @@ class LoadSpec:
     base_fraction: float = 0.0      # share of requests sent to the base model (no adapter)
     request_timeout_s: float = 600.0
     drain_timeout_s: float = 300.0
+    exclude_first_s: float = 0.0    # requests scheduled before this are run but not scored
+    catalog_limit: int | None = None  # use only the first N catalog adapters (binding-constraint probes)
 
 
 @dataclass
@@ -52,15 +58,22 @@ class Record:
     scheduled_s: float
     send_s: float | None = None
     send_lag_s: float | None = None
-    ttft_s: float | None = None
+    first_token_s: float | None = None   # absolute (s from t0)
+    ttft_s: float | None = None          # first token - SCHEDULED time (primary)
+    ttft_from_send_s: float | None = None
     end_s: float | None = None
-    e2e_s: float | None = None
-    tpot_s: float | None = None
+    e2e_s: float | None = None           # end - SCHEDULED time
+    tpot_s: float | None = None          # (end - first token) / (L - 1)
+    gap_p99_s: float | None = None       # inter-chunk gaps after the first token
+    gap_max_s: float | None = None
+    first_chunk_tokens: int | None = None  # completion_tokens reported on the first content chunk
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     n_chunks: int = 0
+    resp_model: str | None = None
     http_status: int | None = None
     error: str | None = None
+    slo_fail: str | None = None          # None | ttft | tpot | both | error | length
 
 
 @dataclass
@@ -70,8 +83,9 @@ class SLO:
 
 
 def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray) -> list[Planned]:
+    cat = catalog[: spec.catalog_limit] if spec.catalog_limit else catalog
     times = make_timeline(spec.arrival, spec.rate, spec.duration_s, seed=spec.seed, cv=spec.cv)
-    names: list[str | None] = list(AdapterSampler(catalog, SamplerSpec.parse(spec.sampler), seed=spec.seed).assign(times))
+    names: list[str | None] = list(AdapterSampler(cat, SamplerSpec.parse(spec.sampler), seed=spec.seed).assign(times))
     if spec.base_fraction > 0:
         from .seeds import stream
         is_base = stream(spec.seed, "base-mask").random(len(times)) < spec.base_fraction
@@ -90,6 +104,7 @@ async def _one(session: aiohttp.ClientSession, url: str, body: dict, rec: Record
                 rec.error = f"HTTP {resp.status}: {(await resp.text())[:300]}"
                 return
             usage = None
+            arrivals = []
             async for raw in resp.content:
                 line = raw.strip()
                 if not line.startswith(b"data:"):
@@ -97,10 +112,16 @@ async def _one(session: aiohttp.ClientSession, url: str, body: dict, rec: Record
                 payload = line[5:].strip()
                 if payload == b"[DONE]":
                     break
+                now = time.perf_counter() - t0
                 chunk = json.loads(payload)
+                if rec.resp_model is None and chunk.get("model"):
+                    rec.resp_model = chunk["model"]
                 if chunk.get("choices"):
-                    if rec.ttft_s is None:
-                        rec.ttft_s = time.perf_counter() - t0 - rec.send_s
+                    if rec.first_token_s is None:
+                        rec.first_token_s = now
+                        u = chunk.get("usage") or {}
+                        rec.first_chunk_tokens = u.get("completion_tokens")
+                    arrivals.append(now)
                     rec.n_chunks += 1
                 if chunk.get("usage"):
                     usage = chunk["usage"]
@@ -108,16 +129,23 @@ async def _one(session: aiohttp.ClientSession, url: str, body: dict, rec: Record
                     rec.error = f"stream error: {str(chunk['error'])[:300]}"
             end = time.perf_counter() - t0
             rec.end_s = end
-            rec.e2e_s = end - rec.send_s
+            rec.e2e_s = end - rec.scheduled_s
             if usage:
                 rec.prompt_tokens = usage.get("prompt_tokens")
                 rec.completion_tokens = usage.get("completion_tokens")
             else:
                 rec.error = rec.error or "no usage in stream"
-            if rec.ttft_s is None:
+            if rec.first_token_s is None:
                 rec.error = rec.error or "no content chunk"
-            elif L > 1:
-                rec.tpot_s = (rec.e2e_s - rec.ttft_s) / (L - 1)
+            else:
+                rec.ttft_s = rec.first_token_s - rec.scheduled_s
+                rec.ttft_from_send_s = rec.first_token_s - rec.send_s
+                if L > 1:
+                    rec.tpot_s = (end - rec.first_token_s) / (L - 1)
+                if len(arrivals) > 1:
+                    gaps = np.diff(arrivals)
+                    rec.gap_p99_s = float(np.percentile(gaps, 99))
+                    rec.gap_max_s = float(gaps.max())
     except (aiohttp.ClientError, asyncio.TimeoutError) as e:
         rec.error = f"{type(e).__name__}: {e}"[:300]
 
@@ -130,7 +158,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     for p in plan:
         bodies.append({"model": model_field(p.adapter), "prompt": p.prompt, "max_tokens": L, "min_tokens": L,
                        "ignore_eos": True, "temperature": 0.0, "stream": True,
-                       "stream_options": {"include_usage": True}, **(extra_fields or {})})
+                       "stream_options": {"include_usage": True, "continuous_usage_stats": True}, **(extra_fields or {})})
     recs = [Record(p.id, p.adapter, p.scheduled_s) for p in plan]
     timeout = aiohttp.ClientTimeout(total=spec.request_timeout_s)
     conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
@@ -174,16 +202,86 @@ def _pct(x, qs=(50, 90, 95, 99)):
             "n": int(len(x))}
 
 
-def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict) -> dict:
+def classify(r: Record, slo: SLO, L: int) -> str | None:
+    """Which SLO term a request failed (None = met). Measured from the scheduled time."""
+    if r.error:
+        return "error"
+    if r.completion_tokens != L:
+        return "length"
+    t = r.ttft_s is None or r.ttft_s > slo.ttft_s
+    p = r.tpot_s is None or r.tpot_s > slo.tpot_s
+    return "both" if t and p else "ttft" if t else "tpot" if p else None
+
+
+def stationarity(recs: list[Record], window_s: float = 10.0, engine_waiting: list[tuple[float, float]] | None = None,
+                 t_from: float = 0.0) -> dict:
+    """Upward trend in TTFT (or the engine's waiting queue) over 10 s windows means the probe is not in
+    steady state (offered load above what the engine sustains). Criterion (DECISIONS.md C17): compare the
+    last third of windows with the first third; non-stationary if TTFT p50 rises by > 50 % AND by > 0.2 s,
+    or the mean waiting queue rises by > 2x AND by > 2 requests."""
+    rs = [r for r in recs if r.ttft_s is not None and r.scheduled_s >= t_from]
+    if not rs:
+        return {"stationary": None, "reason": "no requests"}
+    t_end = max(r.scheduled_s for r in rs)
+    nwin = max(1, int((t_end - t_from) // window_s) + 1)
+    win_ttft = []
+    for w in range(nwin):
+        lo = t_from + w * window_s
+        v = [r.ttft_s for r in rs if lo <= r.scheduled_s < lo + window_s]
+        win_ttft.append(float(np.median(v)) if v else None)
+    vals = [v for v in win_ttft if v is not None]
+    reasons = []
+    k = max(1, len(vals) // 3)
+    if len(vals) >= 3:
+        a, b = float(np.median(vals[:k])), float(np.median(vals[-k:]))
+        if b > 1.5 * a and b - a > 0.2:
+            reasons.append(f"TTFT p50 rose from {a:.3f}s (first third) to {b:.3f}s (last third)")
+    q = None
+    if engine_waiting:
+        ws = [(t, v) for t, v in engine_waiting if t >= t_from]
+        if len(ws) >= 6:
+            k2 = len(ws) // 3
+            qa, qb = float(np.mean([v for _, v in ws[:k2]])), float(np.mean([v for _, v in ws[-k2:]]))
+            q = {"first_third": qa, "last_third": qb}
+            if qb > 2 * qa and qb - qa > 2:
+                reasons.append(f"engine waiting queue rose from {qa:.1f} to {qb:.1f}")
+    return {"stationary": not reasons, "reasons": reasons, "window_s": window_s, "ttft_p50_by_window": win_ttft,
+            "waiting_thirds": q}
+
+
+def popularity_buckets(spec: LoadSpec, catalog: list[str]) -> dict[str, str]:
+    """adapter -> head | middle | tail by rank: head = top ranks holding the first 50 % of traffic mass,
+    tail = ranks beyond 90 % of the mass, middle in between."""
+    cat = catalog[: spec.catalog_limit] if spec.catalog_limit else catalog
+    s = AdapterSampler(cat, SamplerSpec.parse(spec.sampler), seed=spec.seed)
+    if s.spec.drift:
+        return {}
+    m = s.initial_mapping()
+    cum = np.cumsum(s.probs)
+    out = {}
+    for rank, idx in enumerate(m):
+        before = cum[rank] - s.probs[rank]
+        out[cat[idx]] = "head" if before < 0.5 else "middle" if before < 0.9 else "tail"
+    return out
+
+
+def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog: list[str] | None = None,
+              engine_waiting: list[tuple[float, float]] | None = None, expected_model=None) -> dict:
     L, I = spec.output_len, spec.input_len
-    n = len(recs)
+    for r in recs:
+        r.slo_fail = classify(r, slo, L)
+    scored = [r for r in recs if r.scheduled_s >= spec.exclude_first_s]
+    n = len(scored)
     errors = [r for r in recs if r.error]
     bad_out = [r for r in recs if not r.error and r.completion_tokens != L]
     bad_in = [r for r in recs if not r.error and r.prompt_tokens != I]
+    bad_first = [r for r in recs if not r.error and r.first_chunk_tokens not in (1, None)]
+    no_first_usage = [r for r in recs if not r.error and r.first_chunk_tokens is None]
+    bad_model = []
+    if expected_model is not None:
+        bad_model = [r for r in recs if not r.error and r.resp_model != expected_model(r.adapter)]
     lags = [r.send_lag_s for r in recs if r.send_lag_s is not None]
     lag_p99 = float(np.percentile(lags, 99)) if lags else None
-    ok_slo = [r for r in recs if not r.error and r.completion_tokens == L and r.ttft_s is not None
-              and r.ttft_s <= slo.ttft_s and r.tpot_s is not None and r.tpot_s <= slo.tpot_s]
     reasons = []
     if n == 0:
         reasons.append("no requests planned")
@@ -196,16 +294,41 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict) -> dict:
         reasons.append(f"{len(bad_in)} requests with prompt_tokens != {I} (e.g. id {bad_in[0].id}: {bad_in[0].prompt_tokens})")
     if errors:
         reasons.append(f"{len(errors)} requests errored (e.g. id {errors[0].id}: {errors[0].error})")
-    good = [r for r in recs if not r.error]
+    if bad_first:
+        reasons.append(f"{len(bad_first)} requests whose first content chunk held {bad_first[0].first_chunk_tokens} tokens "
+                       "(TTFT would not be the first token)")
+    if bad_model:
+        reasons.append(f"{len(bad_model)} responses with an unexpected model name (e.g. id {bad_model[0].id}: "
+                       f"{bad_model[0].resp_model!r} for adapter {bad_model[0].adapter!r})")
+    good = [r for r in scored if not r.error]
+    ok = [r for r in scored if r.slo_fail is None]
+    fails = {k: sum(1 for r in scored if r.slo_fail == k) for k in ("ttft", "tpot", "both", "error", "length")}
+    st = stationarity(recs, engine_waiting=engine_waiting, t_from=spec.exclude_first_s)
+    buckets = {}
+    if catalog:
+        pb = popularity_buckets(spec, catalog)
+        for b in ("head", "middle", "tail"):
+            rb = [r for r in scored if pb.get(r.adapter) == b]
+            buckets[b] = {"n": len(rb), "attainment": (sum(1 for r in rb if r.slo_fail is None) / len(rb)) if rb else None,
+                          "n_adapters": sum(1 for v in pb.values() if v == b)}
     span = meta["run_end_s"]
     return {
         "valid": not reasons, "invalid_reasons": reasons,
-        "n_planned": n, "n_errors": len(errors), "n_completion_mismatch": len(bad_out), "n_prompt_mismatch": len(bad_in),
-        "offered_rate": spec.rate, "achieved_send_rate": (n / meta["dispatch_end_s"]) if meta["dispatch_end_s"] > 0 else None,
-        "slo": asdict(slo), "slo_attainment": len(ok_slo) / n if n else None,
-        "send_lag_s": _pct(lags), "ttft_s": _pct([r.ttft_s for r in good]), "tpot_s": _pct([r.tpot_s for r in good]),
-        "e2e_s": _pct([r.e2e_s for r in good]),
-        "output_tok_per_s": sum(r.completion_tokens or 0 for r in good) / span if span > 0 else None,
+        "stationary": st["stationary"], "stationarity": st,
+        "n_planned": len(recs), "n_scored": n, "exclude_first_s": spec.exclude_first_s,
+        "n_errors": len(errors), "n_completion_mismatch": len(bad_out), "n_prompt_mismatch": len(bad_in),
+        "n_first_chunk_not_one_token": len(bad_first), "n_first_chunk_without_usage": len(no_first_usage),
+        "n_chunks_equal_L": sum(1 for r in recs if not r.error and r.n_chunks == L),
+        "n_model_mismatch": len(bad_model),
+        "offered_rate": spec.rate, "achieved_send_rate": (len(recs) / meta["dispatch_end_s"]) if meta["dispatch_end_s"] > 0 else None,
+        "slo": asdict(slo), "latency_reference": "scheduled send time",
+        "slo_attainment": len(ok) / n if n else None, "slo_fail_terms": fails,
+        "attainment_by_popularity": buckets,
+        "send_lag_s": _pct(lags), "ttft_s": _pct([r.ttft_s for r in good]),
+        "ttft_from_send_s": _pct([r.ttft_from_send_s for r in good]), "tpot_s": _pct([r.tpot_s for r in good]),
+        "e2e_s": _pct([r.e2e_s for r in good]), "gap_p99_s": _pct([r.gap_p99_s for r in good]),
+        "gap_max_s": _pct([r.gap_max_s for r in good]),
+        "output_tok_per_s": sum(r.completion_tokens or 0 for r in recs if not r.error) / span if span > 0 else None,
         "distinct_adapters": len({r.adapter for r in recs}),
         "meta": meta,
     }

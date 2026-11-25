@@ -139,8 +139,15 @@ defined over *ranks*. A seeded random permutation maps ranks to adapters, so
 
 All times are client-side `perf_counter()` values.
 
-- **TTFT** = time of the first streamed chunk carrying generated text − send time.
-- **E2E** = time the stream finished − send time.
+- **TTFT** = time of the first streamed chunk with choices − **scheduled** send time (since Task 3; before
+  that it was measured from the actual send time, which is still recorded as `ttft_from_send_s`).
+  Each chunk carries `continuous_usage_stats`; a probe is invalid if any first content chunk reports
+  more than one completion token, so TTFT is the first token.
+- **E2E** = time the stream finished − scheduled send time.
+- **Inter-token gaps**: the p99 and maximum gap between content chunks after the first, per request.
+- **SLO failure term** per request: `ttft`, `tpot`, `both`, `error` or `length`.
+- **Stationarity** over 10 s windows (DECISIONS.md C17). **Attainment by popularity bucket**: head =
+  the top ranks carrying the first 50 % of traffic mass, tail = ranks beyond 90 %, middle in between.
 - **TPOT = (E2E − TTFT) / (L − 1).** It is never computed from chunk timestamps,
   because engines batch several tokens into one chunk.
 - Per-request JSONL record fields: `id, adapter, scheduled_s, send_s, send_lag_s,
@@ -223,6 +230,59 @@ engine's flags:
 - Performance is measured in each engine's **normal (non-deterministic)** mode.
   SGLang's `--enable-deterministic-inference` is used only as a reference inside
   the correctness check.
+
+## Adapter cache semantics and equalized knobs (Task 3, 2026-11-25)
+
+**What "16 slots" means.** Each engine has two adapter tiers. Both are set equal:
+
+| tier | vLLM 0.34 | SGLang 0.5.23 | our setting |
+|---|---|---|---|
+| GPU-resident adapters = max distinct adapters in one batch | `--max-loras` (default 1). Preallocated GPU buffers at `max_lora_rank`; LRU | `--max-loras-per-batch` (default 8). Preallocated GPU memory pool at `max_lora_rank`; `--lora-eviction-policy lru` (default) | **16** in both |
+| Host-resident adapters (CPU memory); a miss here reloads from disk | `--max-cpu-loras` (**default = max_loras**, so with a 128-adapter catalog most misses would go to disk); LRU | `--max-loaded-loras` (default unset: everything registered stays loaded) | **128 = catalog size** in both (confirmed in every recorded launch command) |
+
+A request whose adapter is not GPU-resident waits until a slot frees and the adapter is copied host →
+GPU. Both engines admit at most 16 distinct adapters into a running batch. The matrix runner records a
+simulated LRU miss count over the arrival sequence, and vLLM's `running_lora_adapters` metric, as the
+slot-churn signal (adapter loads per second).
+
+**Non-LoRA knobs: equalized, with each engine's default on this box.**
+
+| knob | vLLM default | SGLang default | ours (both) |
+|---|---|---|---|
+| max running requests | `--max-num-seqs` 128 | `--max-running-requests` unset (derived from KV) | 64 |
+| prefill tokens per step | `--max-num-batched-tokens` 2048 | `--chunked-prefill-size` 2048, `--max-prefill-tokens` 16384 | 2048 / 2048 |
+| decode CUDA graph batch sizes | `--max-cudagraph-capture-size` 512 (70 FULL + 102 PIECEWISE shapes) | `--cuda-graph-max-bs-decode` unset → captured [1, 2, 4, 8] | up to 64 |
+| scheduling policy | `fcfs` | `fcfs` | fcfs (both defaults) |
+| prefix caching | on | radix cache on | off |
+| max model length | model max (40,960) | model max | 2048 |
+| dtype / seed | auto / 0 | auto / random | bf16 / 0 |
+
+**Not equalized, recorded:** vLLM's V1 scheduler always mixes prefill chunks and decodes in one step;
+SGLang's `--enable-mixed-chunk` is off by default. That is part of each engine's scheduler design and
+is kept at the default (DECISIONS.md C18). Prefill CUDA graphs are left at SGLang's default.
+
+## Memory arms (Task 3, item 5)
+
+Every cell sets `engine_config.memory_arm`:
+
+- **`equal_kv` (primary).** Identical KV capacity in tokens. vLLM: `--kv-cache-memory-bytes =
+  kv_tokens × bytes/token` (this also disables the extensible KV cache). SGLang: `--max-total-tokens =
+  kv_tokens`. The cell fails if either engine reports a KV capacity more than 1 % away from the target.
+  The loaded footprint is still measured (high-water) and recorded.
+- **`equal_knob`.** The same fraction value in both knobs: `gpu_memory_utilization =
+  mem_fraction_static = B / total`. No calibration. The two knobs cover different memory (see above).
+- **`equal_loaded`.** The stage-0 method: the budget is calibrated so the loaded peak ≈ B.
+
+KV usage is scraped from each engine's `/metrics` during every probe (`engine_metrics.json`). This
+shows whether KV capacity is binding at all.
+
+## Known engine behaviour used as a control
+
+vLLM's LoRA requests are not run-to-run deterministic because of the split-K `tl.atomic_add`
+accumulation in its LoRA shrink kernel. This was seen here (STAGE0.md E1) and, per the stage-0
+reviewers, has been published as arXiv:2611.10334 and as a NeurIPS 2026 workshop poster. (Claude has
+not read either; the citation is the reviewers'.) `VLLM_BATCH_INVARIANT=1` is kept as a control arm in
+the correctness check.
 
 ## Correctness check (`bench/correctness/`)
 

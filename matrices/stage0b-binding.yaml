@@ -1,0 +1,139 @@
+name: stage0b-binding
+description: 'Task 3 items 5 and 7: memory arms and binding-constraint probes (fixed
+  13 req/s, 60 s). Primary arm equal_kv 30720 tokens.'
+defaults:
+  adapters: adapters/qwen3-1.7b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 0
+  sampler: zipf:1.2
+  engine_config:
+    memory_arm: equal_kv
+    kv_tokens: 30720
+    max_loras: 16
+    max_cpu_loras: 128
+cells:
+- id: vllm-kv-s16-controls
+  engine: vllm
+  probes: &id001
+  - id: base-only
+    rate: 13.0
+    duration: 60
+    sampler: uniform
+    base_fraction: 1.0
+  - id: single-adapter
+    rate: 13.0
+    duration: 60
+    sampler: uniform
+    catalog_limit: 1
+  - id: uniform-16
+    rate: 13.0
+    duration: 60
+    sampler: uniform
+    catalog_limit: 16
+  - id: uniform-128
+    rate: 13.0
+    duration: 60
+    sampler: uniform
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-kv-s16-controls
+  engine: sglang
+  probes: *id001
+- id: vllm-equalknob-s16
+  engine: vllm
+  engine_config:
+    memory_arm: equal_knob
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: vllm-equalloaded-s16
+  engine: vllm
+  engine_config:
+    memory_arm: equal_loaded
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-equalknob-s16
+  engine: sglang
+  engine_config:
+    memory_arm: equal_knob
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-equalloaded-s16
+  engine: sglang
+  engine_config:
+    memory_arm: equal_loaded
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: vllm-kv-s4
+  engine: vllm
+  engine_config:
+    max_loras: 4
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-kv-s4
+  engine: sglang
+  engine_config:
+    max_loras: 4
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: vllm-kv-s8
+  engine: vllm
+  engine_config:
+    max_loras: 8
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-kv-s8
+  engine: sglang
+  engine_config:
+    max_loras: 8
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: vllm-kv-s32
+  engine: vllm
+  engine_config:
+    max_loras: 32
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-kv-s32
+  engine: sglang
+  engine_config:
+    max_loras: 32
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: vllm-kv-s64
+  engine: vllm
+  engine_config:
+    max_loras: 64
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60
+- id: sglang-kv-s64
+  engine: sglang
+  engine_config:
+    max_loras: 64
+  probes:
+  - id: cell-zipf1.2-128
+    rate: 13.0
+    duration: 60

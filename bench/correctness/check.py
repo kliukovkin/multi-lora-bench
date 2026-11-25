@@ -101,8 +101,9 @@ def collect(args) -> tuple[Path, dict, dict]:
     ranks = {n: json.loads((p / "adapter_config.json").read_text())["r"] for n, p in {**adapters, **neg}.items()}
     cfg = EngineConfig(model=MODEL, max_lora_rank=128, max_loras=len(adapters), max_cpu_loras=len(adapters) + 1,
                        gpu_budget_gib=args.budget_gib, lora_target_modules=list(ALL_LINEAR),
-                       deterministic=args.deterministic, max_batched_tokens=4096 if args.deterministic else 2048)
-    meta = {"engine": args.engine, "deterministic": args.deterministic, "adapters": {n: str(p) for n, p in adapters.items()},
+                       deterministic=args.deterministic, max_batched_tokens=4096 if args.deterministic else 2048,
+                       extra_env=dict(kv.split("=", 1) for kv in args.env))
+    meta = {"engine": args.engine, "deterministic": args.deterministic, "extra_env": cfg.extra_env, "rounds": args.rounds, "adapters": {n: str(p) for n, p in adapters.items()},
             "first": first, "negative": {n: str(p) for n, p in neg.items()}, "neg_name": neg_name, "ranks": ranks,
             "engine_config": cfg.to_dict(), "seqs": seqs, "copies": args.copies}
     write_json(run_dir / "check_config.json", meta)
@@ -116,6 +117,16 @@ def collect(args) -> tuple[Path, dict, dict]:
     mixed_dec = [dict(j, copy=c) for c in range(args.copies) for j in dec_jobs]
     rng.shuffle(mixed_score)
     rng.shuffle(mixed_dec)
+    # Adversarial mixed batches (Task 3, item 4): every round sends all scoring targets together with
+    # 32 filler requests (random adapter or base, longer prompts), shuffled, all in flight at once.
+    filler_ids = [t for sq in seqs for t in sq][:300]
+    adv_rounds = []
+    for r in range(args.rounds):
+        fill = [{"kind": "score", "ids": filler_ids[: 120 + 6 * k], "adapter": rng.choice(names), "filler": True}
+                for k in range(32)]
+        jobs = [dict(j, round=r, target=True) for j in score_jobs] + fill
+        rng.shuffle(jobs)
+        adv_rounds.append(jobs)
 
     engine = make_engine(args.engine, cfg, run_dir)
     eng: dict = {}
@@ -128,6 +139,10 @@ def collect(args) -> tuple[Path, dict, dict]:
         eng["mixed"] = asyncio.run(run_jobs(engine, mixed_score, concurrent=True))
         eng["dec_iso"] = asyncio.run(run_jobs(engine, dec_jobs, concurrent=False))
         eng["dec_mixed"] = asyncio.run(run_jobs(engine, mixed_dec, concurrent=True))
+        eng["adv"] = []
+        for jobs in adv_rounds:
+            out = asyncio.run(run_jobs(engine, jobs, concurrent=True))
+            eng["adv"] += [o for o in out if o.get("target")]
     except Exception:
         eng["error"] = traceback.format_exc()
         print(eng["error"], flush=True)
@@ -139,7 +154,7 @@ def collect(args) -> tuple[Path, dict, dict]:
 
 
 # ---------------------------------------------------------------- phase 2+3: analysis -----
-def analyze(run_dir: Path, eng: dict, meta: dict, k: float, abs_min: float) -> dict:
+def analyze(run_dir: Path, eng: dict, meta: dict, k: float, abs_min: float, min_sep: float = 2.0) -> dict:
     adapters = {n: Path(p) for n, p in meta["adapters"].items()}
     first, neg_name, ranks = meta["first"], meta["neg_name"], meta["ranks"]
     seqs = meta["seqs"]
@@ -177,6 +192,29 @@ def analyze(run_dir: Path, eng: dict, meta: dict, k: float, abs_min: float) -> d
     # Per-engine floors only: run-to-run noise of the delta, and the engine's own bf16-vs-fp32 error
     # on the base model. The HF bf16 delta error is reported as an independent reference, not used.
     floor = {"engine_repeat_delta_mean_abs_max": max(rep_d), "engine_vs_hf_base_abs_mean_max": max(base_abs)}
+    adv = eng.get("adv") or []
+    adv_noise = None
+    if adv:
+        import collections
+        byitem = collections.defaultdict(list)
+        for j in adv:
+            byitem[(j["p"], j["adapter"])].append(j)
+        base_by_round = {(j["p"], j["round"]): j["logprobs"] for j in adv if j["adapter"] is None}
+        abs_dev, abs_tok, d_dev = [], [], []
+        for (pp, a), js in byitem.items():
+            V = np.array([[x for x in j["logprobs"][1:]] for j in js], float)
+            med = np.median(V, axis=0)
+            abs_dev += [float(np.abs(v - med).mean()) for v in V]
+            abs_tok += [float(np.abs(v - med).max()) for v in V]
+            if a is not None:
+                D = np.array([np.array(j["logprobs"][1:], float) - np.array(base_by_round[(pp, j["round"])][1:], float)
+                              for j in js])
+                dmed = np.median(D, axis=0)
+                d_dev += [float(np.abs(dd - dmed).mean()) for dd in D]
+        adv_noise = {"n_items": len(byitem), "repeats_per_item": len(next(iter(byitem.values()))),
+                     "abs_mean_dev_max": max(abs_dev), "abs_per_token_dev_max": max(abs_tok),
+                     "delta_mean_dev_max": max(d_dev) if d_dev else None}
+        floor["engine_adversarial_delta_mean_abs_max"] = adv_noise["delta_mean_dev_max"]
     reference = {"hf_bf16_vs_fp32_delta_mean_abs_max": max(num_d),
                  "hf_bf16_vs_fp32_base_abs_mean_max": max(mabs(H16[(tuple(s), None)], H[(tuple(s), None)]) for s in seqs)}
     tol = max(k * max(floor.values()), abs_min)
@@ -207,6 +245,14 @@ def analyze(run_dir: Path, eng: dict, meta: dict, k: float, abs_min: float) -> d
             de = d_eng(j)
             dist = {r: mabs(de, d_hf(j["p"], r)) for r in refs}
             row(test, j, j["adapter"], dist[j["adapter"]], tol, True, closest=min(dist, key=dist.get))
+    if adv:
+        base_by_round = {(j["p"], j["round"]): j["logprobs"] for j in adv if j["adapter"] is None}
+        for j in adv:
+            if j["adapter"] is None:
+                continue
+            de = sub(j["logprobs"], base_by_round[(j["p"], j["round"])])
+            dist = {r: mabs(de, d_hf(j["p"], r)) for r in refs}
+            row("prefill_adversarial_batch", j, j["adapter"], dist[j["adapter"]], tol, True, closest=min(dist, key=dist.get))
     for j in eng["iso1"]:
         if j["adapter"] is None:
             continue
@@ -235,23 +281,37 @@ def analyze(run_dir: Path, eng: dict, meta: dict, k: float, abs_min: float) -> d
         t["underpowered"] += r["ok"] is None
         t["min"], t["max"] = min(t["min"], r["value"]), max(t["max"], r["value"])
     decided_neg = [r for r in rows if not r["expected_within"] and r["ok"] is not None]
+    excluded = [r for r in rows if r["ok"] is None]
     pos = [r for r in rows if r["expected_within"] and r["test"].startswith("prefill") and r["adapter"]]
+    worst_correct = max(r["value"] for r in pos)
+    closest_wrong = min(r["value"] for r in decided_neg) if decided_neg else None
+    separation = closest_wrong / worst_correct if closest_wrong is not None and worst_correct > 0 else None
+    identity_ok = all(r["closest_ref"] in ("n/a", r["adapter"]) for r in rows if r["expected_within"])
+    primary = separation is not None and separation >= min_sep and identity_ok
+    tolerance_ok = all(r["ok"] is not False for r in rows)
     verdict = {
-        "pass": all(r["ok"] is not False for r in rows) and len(decided_neg) > 0,
+        "pass": primary and tolerance_ok,
+        "primary_criterion": {"separation_closest_wrong_over_worst_correct": separation, "min_required": min_sep,
+                              "identity_all_correct": identity_ok, "pass": primary},
+        "secondary_tolerance_criterion_pass": tolerance_ok,
+        "adversarial_noise": adv_noise,
+        "n_decided_negative": len(decided_neg), "n_excluded_no_power": len(excluded),
+        "excluded_no_power_by_passage": {str(pp): sum(1 for r in excluded if r["passage"] == pp) for pp in range(len(seqs))},
         "engine": meta["engine"], "deterministic": meta["deterministic"], "k": k, "abs_min": abs_min,
         "prefill_tolerance": tol, "prefill_noise_floor": floor, "reference_bf16_implementation_error": reference, "decode_tolerance": tol_dec, "decode_noise_floor": floor_dec,
-        "worst_correct_prefill_residual": max(r["value"] for r in pos),
-        "closest_decided_negative": min(r["value"] for r in decided_neg) if decided_neg else None,
+        "worst_correct_prefill_residual": worst_correct,
+        "closest_decided_negative": closest_wrong,
         "n_underpowered": sum(r["ok"] is None for r in rows),
         "by_test": by_test, "failures": [r for r in rows if r["ok"] is False][:50],
     }
     write_json(run_dir / "comparisons.json", rows)
     write_json(run_dir / "verdict.json", verdict)
-    print(json.dumps({k_: verdict[k_] for k_ in ("pass", "prefill_tolerance", "prefill_noise_floor", "reference_bf16_implementation_error", "decode_tolerance",
-                                                  "decode_noise_floor", "worst_correct_prefill_residual",
-                                                  "closest_decided_negative", "n_underpowered")}, indent=1))
+    print(json.dumps({k_: verdict[k_] for k_ in ("pass", "primary_criterion", "secondary_tolerance_criterion_pass", "prefill_tolerance",
+                                                  "prefill_noise_floor", "adversarial_noise", "decode_tolerance",
+                                                  "worst_correct_prefill_residual", "closest_decided_negative",
+                                                  "n_decided_negative", "n_excluded_no_power", "excluded_no_power_by_passage")}, indent=1))
     for t, v in by_test.items():
-        print(f"  {t:28s} ok {v['ok']:3d}  failed {v['failed']:3d}  underpowered {v['underpowered']:3d}   "
+        print(f"  {t:28s} ok {v['ok']:3d}  failed {v['failed']:3d}  excluded(no power) {v['underpowered']:3d}   "
               f"value range [{v['min']:.4f}, {v['max']:.4f}]")
     return verdict
 
@@ -267,6 +327,10 @@ def main(argv=None):
     ap.add_argument("--k", type=float, default=3.0, help="tolerance = max(k * noise floor, abs_min)")
     ap.add_argument("--abs-min", type=float, default=0.005)
     ap.add_argument("--copies", type=int, default=2, help="copies of each job in the mixed batch")
+    ap.add_argument("--rounds", type=int, default=10, help="adversarial mixed-batch rounds (noise estimate)")
+    ap.add_argument("--env", action="append", default=[], help="KEY=VALUE for the engine (e.g. VLLM_BATCH_INVARIANT=1)")
+    ap.add_argument("--min-separation", type=float, default=2.0,
+                    help="primary criterion: closest decided wrong / worst correct must be >= this")
     args = ap.parse_args(argv)
     if args.from_run:
         src = args.from_run.resolve()
@@ -291,7 +355,7 @@ def main(argv=None):
     if "error" in eng:
         write_json(run_dir / "verdict.json", {"pass": False, "error": "engine phase failed; see engine_logprobs.json"})
         raise SystemExit(1)
-    v = analyze(run_dir, eng, meta, args.k, args.abs_min)
+    v = analyze(run_dir, eng, meta, args.k, args.abs_min, args.min_separation)
     raise SystemExit(0 if v["pass"] else 1)
 
 

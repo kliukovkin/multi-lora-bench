@@ -112,3 +112,44 @@ measured slope.
 Old and new searches are compared at the same rates, by SLO attainment, and by goodput.
 Rejected: claiming exact reproducibility because the goodput values match. The search visits the
 same fixed set of rates, so equal goodput only means the two runs agree to within one 10 % bracket.
+
+**C15. Synthetic adapters are not rescaled; pairs without power are excluded.** 2026-11-25.
+Measured on real activations: relative output perturbation ‖ΔW·x‖/‖W·x‖ = 9.1–9.4 % at every rank
+(8–128), and mean KL(base‖adapter) = 0.28–0.44 nats/token on prose
+(`results/*_hf_adapter-strength-bstd0.02`). That is already inside the reviewers' 5–10 % target. All
+underpowered pairs were on the code passage, which the model predicts almost perfectly.
+Rejected: rescaling b_std, which wasn't needed; dropping the code passage, which still serves the
+correct-adapter tests.
+Rationale: fix the counting, not the adapters. Underpowered negative controls are excluded from all
+counts and reported separately, never shown as passes.
+
+**C16. The primary correctness criterion is separation.** 2026-11-25.
+Pass requires (closest decided wrong) / (worst correct) ≥ 2.0, *and* every correct item closest to its
+own reference. The per-engine tolerance (3 × noise floor, now including adversarial mixed-batch noise)
+is a secondary criterion that must also hold.
+Rejected: tolerance alone (as the reviewers noted, it depends on the engine's own noise).
+Rationale: separation measures directly whether the right adapter can be told apart from the wrong ones.
+
+**C17. Stationarity rule and its use.** 2026-11-25.
+Windows of 10 s. A probe is non-stationary if, comparing the last third of windows with the first
+third, TTFT p50 rises by more than 50 % *and* by more than 0.2 s, or the engine's mean waiting queue
+rises by more than 2× *and* by more than 2 requests. In a goodput search, a non-stationary probe counts
+as a **fail** (the rate is above what the engine sustains). It is not an invalid probe, because that
+would abort every search at its first overload probe. Fixed-rate diagnostic probes report the flag.
+Rejected: invalidating non-stationary probes outright.
+
+**C18. Scheduler design knobs stay at engine defaults.** 2026-11-25. SGLang `--enable-mixed-chunk`
+stays off; vLLM mixes by design.
+Rejected: forcing mixed chunking in SGLang, which would change the scheduler under test.
+Rationale: equalize capacity knobs, not algorithms. The difference is recorded in DESIGN.md.
+
+**C19. equal_kv target = 30,720 tokens.** 2026-11-25.
+That is 480 × 64-token blocks, about 3.28 GiB. It is below the smallest capacity seen for either
+engine at a 10 GiB loaded budget (SGLang 31,410), so both fit inside the same 10 GiB cap.
+Rejected: vLLM's 46k, which SGLang can't fit within 10 GiB.
+
+**C20. Binding-constraint probes.** 2026-11-25. Fixed rate 13 req/s (just below the stage-0 knee of
+13.45), 60 s each, equal_kv arm. With 16 slots: base model only, a single adapter, uniform over 16,
+uniform over 128, and the cell (Zipf 1.2 over 128). Slot sweep 4 / 8 / 32 / 64 with the cell workload.
+Rejected: a goodput search per configuration, which there is no time for tonight.
+Rationale: at a fixed rate near the knee, the attainment and failing SLO term show which constraint binds.

@@ -15,12 +15,22 @@ class VLLMEngine(Engine):
     def build_cmd(self, mem: dict) -> list[str]:
         c = self.cfg
         # vLLM: gpu_memory_utilization is a per-instance cap on *all* memory the instance uses.
-        util = self.effective_budget_gib() * 1024 / mem["total"]
+        if c.memory_arm == "equal_knob":
+            util = c.gpu_budget_gib * 1024 / mem["total"]
+        else:
+            util = self.effective_budget_gib() * 1024 / mem["total"]
         if not 0.05 < util < 0.95:
             raise EngineError(f"budget {c.gpu_budget_gib} GiB gives utilization {util:.3f}")
         if c.deterministic:
             raise EngineError("deterministic reference mode is only implemented for SGLang")
         self.info["mapped_knobs"] = {"gpu_memory_utilization": round(util, 4)}
+        kv_args = []
+        if c.memory_arm == "equal_kv":
+            if not c.kv_tokens:
+                raise EngineError("equal_kv needs kv_tokens")
+            kv_bytes = c.kv_tokens * kv_bytes_per_token(c.model, c.dtype)
+            kv_args = ["--kv-cache-memory-bytes", str(kv_bytes)]
+            self.info["mapped_knobs"]["kv_cache_memory_bytes"] = kv_bytes
         return [str(self.python), "-m", "vllm.entrypoints.openai.api_server",
                 "--model", c.model, "--port", str(c.port), "--dtype", c.dtype, "--seed", str(c.seed),
                 "--max-num-seqs", str(c.max_batch_size), "--max-model-len", str(c.max_model_len),
@@ -30,7 +40,7 @@ class VLLMEngine(Engine):
                 "--no-enable-prefix-caching",
                 "--enable-lora", "--max-loras", str(c.max_loras), "--max-cpu-loras", str(c.max_cpu_loras),
                 "--max-lora-rank", str(c.max_lora_rank),
-                *c.extra_args]
+                *kv_args, *c.extra_args]
 
     def build_env(self) -> dict:
         env = super().build_env()
@@ -42,6 +52,9 @@ class VLLMEngine(Engine):
 
     def _load_adapter(self, name: str, path: str):
         return http("POST", f"{self.base_url}/v1/load_lora_adapter", {"lora_name": name, "lora_path": path}, timeout=300)
+
+    def response_model(self, adapter: str | None) -> str:
+        return adapter if adapter else self.cfg.model
 
     def kv_cache_info(self) -> dict:
         status, raw = http("GET", f"{self.base_url}/metrics", timeout=10)

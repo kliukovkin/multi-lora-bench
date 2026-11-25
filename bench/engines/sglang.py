@@ -42,7 +42,10 @@ class SGLangEngine(Engine):
         c = self.cfg
         # SGLang keeps free_at_launch * (1 - f) as headroom and sizes the KV pool after graph
         # capture, so its total footprint is ~ free_at_launch * f.
-        frac = self.effective_budget_gib() * 1024 / mem["free"]
+        if c.memory_arm == "equal_knob":
+            frac = c.gpu_budget_gib * 1024 / mem["total"]      # same fraction value as vLLM's knob
+        else:
+            frac = self.effective_budget_gib() * 1024 / mem["free"]
         if not 0.05 < frac < 0.95:
             raise EngineError(f"budget {c.gpu_budget_gib} GiB vs free {mem['free']} MiB gives fraction {frac:.3f}")
         self.info["mapped_knobs"] = {"mem_fraction_static": round(frac, 4)}
@@ -56,6 +59,11 @@ class SGLangEngine(Engine):
                "--enable-lora", "--max-loras-per-batch", str(c.max_loras), "--max-loaded-loras", str(c.max_cpu_loras),
                "--max-lora-rank", str(c.max_lora_rank), "--lora-target-modules", *c.lora_target_modules,
                "--enable-metrics"]
+        if c.memory_arm == "equal_kv":
+            if not c.kv_tokens:
+                raise EngineError("equal_kv needs kv_tokens")
+            cmd += ["--max-total-tokens", str(c.kv_tokens)]
+            self.info["mapped_knobs"]["max_total_tokens"] = c.kv_tokens
         if c.deterministic:
             cmd.append("--enable-deterministic-inference")
         return cmd + list(c.extra_args)
@@ -74,6 +82,9 @@ class SGLangEngine(Engine):
 
     def _load_adapter(self, name: str, path: str):
         return http("POST", f"{self.base_url}/load_lora_adapter", {"lora_name": name, "lora_path": path}, timeout=300)
+
+    def response_model(self, adapter: str | None) -> str:
+        return f"{self.cfg.model}:{adapter}" if adapter else self.cfg.model
 
     def kv_cache_info(self) -> dict:
         status, raw = http("GET", f"{self.base_url}/get_server_info", timeout=10)

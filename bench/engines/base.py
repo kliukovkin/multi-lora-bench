@@ -33,6 +33,8 @@ class EngineConfig:
     seed: int = 0
     port: int = 8000
     deterministic: bool = False          # SGLang reference mode only; never for performance
+    memory_arm: str = "equal_loaded"     # equal_kv (primary, Task 3) | equal_knob | equal_loaded
+    kv_tokens: int | None = None         # equal_kv: KV capacity in tokens, identical in both engines
     extra_args: list[str] = field(default_factory=list)
     extra_env: dict[str, str] = field(default_factory=dict)
 
@@ -161,6 +163,10 @@ class Engine(ABC):
         adapters + high-water burst) it is the **loaded peak**: engines keep allocating after ready
         (SGLang +1.4 GiB under load on stage 0), and equal memory means equal memory under load
         (docs/DECISIONS.md)."""
+        if self.cfg.memory_arm not in ("equal_kv", "equal_knob", "equal_loaded"):
+            raise EngineError(f"unknown memory arm {self.cfg.memory_arm}")
+        if self.cfg.memory_arm != "equal_loaded":
+            max_relaunch = 0     # equal_kv / equal_knob: one launch, footprint measured and recorded, no calibration
         for attempt in range(max_relaunch + 1):
             self.log_name = "server.log" if attempt == 0 else f"server.calib{attempt}.log"
             self.launch()
@@ -182,6 +188,9 @@ class Engine(ABC):
             print(f"  [{self.name}] launch {attempt}: knobs {rec['knobs']} ready {ready_fp:.2f} GiB"
                   + (f", loaded peak {loaded_fp:.2f} GiB" if loaded_fp is not None else "")
                   + f" (budget {self.cfg.gpu_budget_gib}, error {err:+.2f})", flush=True)
+            if self.cfg.memory_arm != "equal_loaded":
+                self.info["budget_calibrated"] = None   # not applicable to this arm
+                return
             if abs(err) <= tol_gib:
                 self.info["budget_calibrated"] = True
                 return
