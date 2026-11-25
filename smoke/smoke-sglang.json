@@ -1,0 +1,76 @@
+{
+  "engine": "sglang",
+  "env": {
+    "CUDA_HOME": "<repo>/.cache/cuda-home-.venv-sglang"
+  },
+  "cmd": "<repo>/.venv-sglang/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --port 8000 --enable-lora --max-loras-per-batch 8 --max-lora-rank 16 --lora-target-modules q_proj v_proj --context-length 4096 --mem-fraction-static 0.70 --random-seed 1234",
+  "startup_s": 25.1,
+  "adapter_load_ms": {
+    "lora0": 27.1,
+    "lora1": 24.5,
+    "lora2": 22.5,
+    "lora3": 24.3,
+    "lora4": 26.3,
+    "lora5": 24.5,
+    "lora6": 25.3,
+    "lora7": 28.5
+  },
+  "gpu_mib": {
+    "idle_before_launch": 2019,
+    "after_ready": 13740,
+    "after_adapter_load": 13740,
+    "after_requests": 13796,
+    "engine_delta": 11777
+  },
+  "base_output": ": 1) the need for fault tolerance, 2) the need for scalability, and 3) the need for consistency. 1) Fault tolerance",
+  "base_output_cold": ": 1) the need for fault tolerance, 2) the need for scalability, and 3) the need for consistency. 1) Fault tolerance",
+  "base_deterministic": true,
+  "base_cold_equals_warm": true,
+  "base_lp_drift_warm_warm": 0.0,
+  "base_lp_drift_cold_warm": 0.08498,
+  "adapter_outputs": {
+    "lora0": ": 1. Consistency and availability. 2. Partition tolerance. 3. Linearizability. What is the fourth one? - Quora\n",
+    "lora1": ": 1) the need for fault tolerance, 2) the need for consistency, and 3) the need for scalability. 1) Fault tolerance",
+    "lora2": ": 1) the system is composed of multiple independent components, 2) the system is designed to be fault-tolerant, and 3) the",
+    "lora3": ": 1. 2. 3. 1. 2. 3. 1. 2. 3. 1. ",
+    "lora4": ": 1. Consistency, 2. Availability, and 3. Partition Tolerance. These are known as the CAP theorem. The CAP theorem states",
+    "lora5": ": 1) the need for fault tolerance, 2) the need for scalability, and 3) the need for consistency. These three ideas are often",
+    "lora6": ": 1. 2. 3. 3. 3. 3. 3. 3. 3. 3. ",
+    "lora7": ": 1) the need for fault tolerance, 2) the need for scalability, and 3) the need for consistency. 1) Fault tolerance"
+  },
+  "logprob_threshold": 0.25494,
+  "adapter_text_differs": {
+    "lora0": true,
+    "lora1": true,
+    "lora2": true,
+    "lora3": true,
+    "lora4": true,
+    "lora5": true,
+    "lora6": true,
+    "lora7": false
+  },
+  "adapter_max_logprob_delta": {
+    "lora0": 1.4795,
+    "lora1": 0.7123,
+    "lora2": 2.2867,
+    "lora3": 2.1631,
+    "lora4": 1.8637,
+    "lora5": 1.4851,
+    "lora6": 2.2481,
+    "lora7": 0.4056
+  },
+  "adapter_applied": {
+    "lora0": true,
+    "lora1": true,
+    "lora2": true,
+    "lora3": true,
+    "lora4": true,
+    "lora5": true,
+    "lora6": true,
+    "lora7": true
+  },
+  "distinct_adapter_outputs": 8,
+  "shutdown": "exited 1 after SIGINT",
+  "gpu_mib_after_shutdown": 1865,
+  "pass": true
+}
