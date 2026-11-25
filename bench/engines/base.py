@@ -37,6 +37,12 @@ class EngineConfig:
     kv_tokens: int | None = None         # equal_kv: KV capacity in tokens, identical in both engines
     extra_args: list[str] = field(default_factory=list)
     extra_env: dict[str, str] = field(default_factory=dict)
+    # Task 5 baseline configurations (docs/BASELINES.md); vLLM only.
+    baseline: str = "native"             # native | base | merged | swap
+    copies: int | None = None            # merged: model copies packed on the GPU (None = as many as fit); swap: 1
+    catalog: list[str] = field(default_factory=list)   # merged/swap: adapters the proxy serves (set by the runner)
+    merged_dir: str | None = None        # merged/swap: scripts/make_merged.py output
+    engine_venv: str | None = None       # pinned venv of another engine release, e.g. .venv-vllm-0.9.0.1
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -69,6 +75,8 @@ class Engine(ABC):
 
     def __init__(self, cfg: EngineConfig, run_dir: Path):
         self.cfg = cfg
+        if cfg.engine_venv:
+            self.venv = cfg.engine_venv
         self.run_dir = Path(run_dir)
         self.proc: subprocess.Popen | None = None
         self.base_url = f"http://127.0.0.1:{cfg.port}"
@@ -108,6 +116,10 @@ class Engine(ABC):
 
     def extra_request_fields(self) -> dict:
         return {}
+
+    def probe_stats(self) -> dict | None:
+        """Engine-side counters read before and after each probe (the merged/swap proxy: swaps)."""
+        return None
 
     # ---- common lifecycle --------------------------------------------------------------
     def launch(self) -> None:
@@ -217,7 +229,7 @@ class Engine(ABC):
     def register_adapters(self, adapters: dict[str, Path]) -> dict[str, float]:
         """Register every adapter through the runtime API. Returns per-adapter wall ms."""
         times = {}
-        for name, path in adapters.items():
+        for name, path in (adapters.items() if self.cfg.baseline != "base" else ()):
             t0 = time.perf_counter()
             status, raw = self._load_adapter(name, str(Path(path).resolve()))
             dt = (time.perf_counter() - t0) * 1000
@@ -287,6 +299,13 @@ def next_adjust(history: list[dict]) -> float:
 def make_engine(name: str, cfg: EngineConfig, run_dir: Path) -> Engine:
     from .sglang import SGLangEngine
     from .vllm import VLLMEngine
+    if cfg.baseline not in ("native", "base", "merged", "swap"):
+        raise EngineError(f"unknown baseline {cfg.baseline}")
+    if cfg.baseline != "native" and name != "vllm":
+        raise EngineError(f"baseline {cfg.baseline} is implemented for vllm only")
+    if cfg.baseline in ("merged", "swap"):
+        from .pool import PoolEngine
+        return PoolEngine(cfg, run_dir)
     return {"vllm": VLLMEngine, "sglang": SGLangEngine}[name](cfg, run_dir)
 
 

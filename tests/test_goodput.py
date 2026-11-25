@@ -20,9 +20,16 @@ def test_converges(tmp_path):
     assert r["upper_bound_rps"] / r["goodput_rps"] - 1 <= 0.10
 
 
-# Lower bound already fails -> reported as below the lower bound, no goodput.
-def test_below_lower(tmp_path):
-    r = search(fake(0.5), tmp_path, lo=1, hi=2)
+# Lower bound already fails -> search halves downwards (Task 5).
+def test_below_lower_descends(tmp_path):
+    # Task 5: a failing lower bound halves downwards, then bisects inside the bracket
+    r = search(fake(0.5), tmp_path, lo=1, hi=2, max_probes=20)
+    assert r["status"] == "ok" and r["upper_bound_rps"] / r["goodput_rps"] - 1 <= 0.10
+    assert r["goodput_rps"] <= 0.5 < r["upper_bound_rps"]
+
+
+def test_below_lower_gives_up_after_64x(tmp_path):
+    r = search(fake(0.001), tmp_path, lo=1, hi=2, max_probes=20)
     assert r["goodput_rps"] is None and r["status"].startswith("below")
 
 

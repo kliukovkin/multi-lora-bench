@@ -23,6 +23,7 @@ from .prompts import make_prompts
 from .sampler import AdapterSampler, SamplerSpec
 
 SEND_LAG_P99_LIMIT_S = 0.005
+DRAIN_TIMEOUT = "not finished within drain timeout"
 SPIN_S = 0.0015          # sleep until this close to the scheduled time, then spin
 
 
@@ -209,7 +210,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
                 t.cancel()
             for r in recs:
                 if r.end_s is None and r.error is None:
-                    r.error = "not finished within drain timeout"
+                    r.error = DRAIN_TIMEOUT
             run_end = time.perf_counter() - t0
     finally:
         gc.unfreeze()
@@ -305,6 +306,10 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
     scored = [r for r in recs if r.scheduled_s >= spec.exclude_first_s]
     n = len(scored)
     errors = [r for r in recs if r.error]
+    # A request still unfinished at the drain timeout is an SLO failure of an overloaded configuration, not
+    # a broken measurement (DECISIONS.md C31): it is classified "error" (fails the SLO) but does not
+    # invalidate the probe. Every other error still does.
+    hard_errors = [r for r in errors if r.error != DRAIN_TIMEOUT]
     bad_out = [r for r in recs if not r.error and r.completion_tokens != L]
     bad_in = [r for r in recs if not r.error and r.prompt_tokens != I]
     bad_first = [r for r in recs if not r.error and r.first_chunk_tokens not in (1, None)]
@@ -324,8 +329,8 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
                        f"(e.g. id {bad_out[0].id}: {bad_out[0].completion_tokens})")
     if bad_in:
         reasons.append(f"{len(bad_in)} requests with prompt_tokens != {I} (e.g. id {bad_in[0].id}: {bad_in[0].prompt_tokens})")
-    if errors:
-        reasons.append(f"{len(errors)} requests errored (e.g. id {errors[0].id}: {errors[0].error})")
+    if hard_errors:
+        reasons.append(f"{len(hard_errors)} requests errored (e.g. id {hard_errors[0].id}: {hard_errors[0].error})")
     # Engines occasionally coalesce tokens into one chunk (vLLM: 2 of 1149 requests at 13 req/s). Such a
     # request's TTFT is measured at its 2nd+ token, i.e. overstated (conservative). Up to 1 % of requests
     # is tolerated and reported; above that the probe is invalid (DECISIONS.md C23).
@@ -351,7 +356,7 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
         "valid": not reasons, "invalid_reasons": reasons,
         "stationary": st["stationary"], "stationarity": st,
         "n_planned": len(recs), "n_scored": n, "exclude_first_s": spec.exclude_first_s,
-        "n_errors": len(errors), "n_completion_mismatch": len(bad_out), "n_prompt_mismatch": len(bad_in),
+        "n_errors": len(errors), "n_drain_timeouts": len(errors) - len(hard_errors), "n_completion_mismatch": len(bad_out), "n_prompt_mismatch": len(bad_in),
         "n_first_chunk_not_one_token": len(bad_first), "n_first_chunk_without_usage": len(no_first_usage),
         "n_chunks_equal_L": sum(1 for r in recs if not r.error and r.n_chunks == L),
         "n_model_mismatch": len(bad_model),

@@ -46,7 +46,21 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
         if r is None:
             status = "undetermined: invalid probe at lower bound"
         elif not r:
-            status, upper = f"below lower bound {lo}", lo
+            # lower bound fails: halve downwards (Task 5: baselines differ by orders of magnitude)
+            upper, cur = lo, lo
+            while True:
+                cur /= 2
+                if cur < lo / 64:
+                    status = f"below lower bound {lo}/64"
+                    break
+                r = run(cur)
+                if r is None:
+                    status = f"undetermined: invalid probe at {cur:.4f}"
+                    break
+                if r:
+                    best = cur
+                    break
+                upper = cur
         else:
             best = lo
             while True:
@@ -58,15 +72,15 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
                     upper = hi
                     break
                 best, hi = hi, hi * 2
-            while status == "ok" and upper is not None and upper / best - 1 > rel_precision:
-                mid = math.sqrt(best * upper)
-                r = run(mid)
-                if r is None:
-                    status = f"undetermined: invalid probe at {mid:.3f}"
-                elif r:
-                    best = mid
-                else:
-                    upper = mid
+        while status == "ok" and best is not None and upper is not None and upper / best - 1 > rel_precision:
+            mid = math.sqrt(best * upper)
+            r = run(mid)
+            if r is None:
+                status = f"undetermined: invalid probe at {mid:.3f}"
+            elif r:
+                best = mid
+            else:
+                upper = mid
     except _Budget:
         status = f"probe budget ({max_probes}) exhausted"
     except Exception as e:

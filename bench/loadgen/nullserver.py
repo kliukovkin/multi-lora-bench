@@ -40,7 +40,13 @@ def make_app(ttft: float, itl: float) -> web.Application:
     async def ok(_):
         return web.json_response({"data": [{"id": "null"}]})
 
+    async def metrics(_):
+        return web.Response(text='vllm:num_requests_waiting{model_name="null"} 0\n'
+                                 'vllm:kv_cache_usage_perc{model_name="null"} 0.0\n'
+                                 'vllm:cache_config_info{block_size="16",num_gpu_blocks="100"} 1.0\n')
+
     app = web.Application(client_max_size=64 * 2**20)
+    app.router.add_get("/metrics", metrics)
     app.router.add_post("/v1/completions", completions)
     app.router.add_get("/health", ok)
     app.router.add_get("/v1/models", ok)

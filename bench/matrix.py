@@ -106,6 +106,7 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     pre_idle = G.idle_window(GUARD)
     mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None)
     scr = Scraper(engine.base_url)
+    st0 = engine.probe_stats()
     mon.start()
     scr.start()
     try:
@@ -135,12 +136,75 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
                           "engine_running_set_entries_per_s": (em["lora_running_set_entries"] / spec.duration_s)
                           if em.get("lora_running_set_entries") is not None else None}
     s["kv_after_run"] = engine.kv_cache_info()
+    st1 = engine.probe_stats()
+    if st0 is not None and st1 is not None and "swaps" in st0 and "swaps" in st1:
+        s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3),
+                      "s_each": st1["swap_s"][st0["swaps"]:], "per_s": (st1["swaps"] - st0["swaps"]) / spec.duration_s,
+                      "errors": st1["errors"][len(st0["errors"]):]}
+        if s["swaps"]["errors"]:
+            s["valid"] = False
+            s["invalid_reasons"] = s["invalid_reasons"] + [f"swap errors: {s['swaps']['errors'][:2]}"]
     write_jsonl(out / "requests.jsonl", recs)
     write_json(out / "engine_metrics.json", em)
     write_json(out / "guard.json", {"verdict": verdict, "pre_idle": pre_idle, "post_idle": post_idle, "gpu": mon.gpu,
                                     "cpu": mon.cpu, "ref_used_mib": ref, "desktop_swing_mib": swing})
     write_json(out / "summary.json", s)
     return s
+
+
+def check_adapters(engine, catalog, tok) -> dict:
+    """Adapter-applied assertion; the bare-base baseline serves no adapter by design, so there the check
+    is the opposite: every adapter name must come back as the base model (model field)."""
+    if engine.cfg.baseline == "base":
+        return {"skipped": "baseline=base serves the base model for every adapter by design",
+                "model_field_maps_to_base": all(engine.model_field(a) == engine.cfg.model for a in catalog)}
+    return verify_adapters_applied(engine, catalog, tok)
+
+
+def closed_probe(ctx, c: dict, base: dict) -> dict:
+    """Fixed-concurrency throughput (Task 5 pilot), once per concurrency level; results under probes/."""
+    from .loadgen.closed import ClosedSpec, run_closed, summarize_closed
+    t = c["throughput"]
+    out = {}
+    for conc in t.get("concurrency", [16]) if isinstance(t.get("concurrency"), list) else [t.get("concurrency", 16)]:
+        key = f"closed:c{conc}"
+        prev = ctx.events.probe_done(ctx.cell_id, key)
+        if prev:
+            out[str(conc)] = json.loads((REPO / prev["dir"] / "summary.json").read_text()) | {"reused_from": prev["dir"]}
+            continue
+        cs = ClosedSpec(concurrency=conc, duration_s=t.get("duration", 60), input_len=base["input_len"],
+                        output_len=base["output_len"], sampler=base["sampler"], seed=base.get("seed", 0) + 7,
+                        warm_s=t.get("warm", 10))
+        ctx.check_time(cs.duration_s + 120)
+        d = ctx.run_dir / "probes" / f"{ctx.n:02d}_closed_c{conc}"
+        ctx.n += 1
+        d.mkdir(parents=True)
+        st0 = ctx.engine.probe_stats()
+        mon = G.Monitor(engine_pgid=ctx.engine.proc.pid if ctx.engine.proc else None)
+        mon.start()
+        try:
+            recs, meta = asyncio.run(run_closed(cs, ctx.catalog, ctx.vocab, ctx.engine.base_url, ctx.engine.model_field,
+                                                ctx.engine.extra_request_fields()))
+        finally:
+            mon.stop()
+        s = summarize_closed(recs, cs, meta, expected_model=ctx.engine.response_model)
+        st1 = ctx.engine.probe_stats()
+        if st0 and st1 and "swaps" in st0:
+            s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3)}
+        ref = ctx.engine.info.get("guard_ref_used_mib")
+        verdict = G.evaluate(mon.gpu, ref_used_mib=ref, swing_mib=ctx.engine.info["guard_calibration"]["swing_mib"],
+                             th=GUARD, idle_windows=[])
+        s["guard"] = {k: verdict[k] for k in ("tripped", "reasons")}
+        if verdict["tripped"]:
+            s["valid"] = False
+        write_jsonl(d / "requests.jsonl", recs)
+        write_json(d / "summary.json", s)
+        ctx.events.add(event="probe_done", cell=ctx.cell_id, key=key, dir=str(d.relative_to(REPO)), valid=s["valid"])
+        print(f"    [{key}] {s['throughput_rps']:.2f} req/s, {s['output_tok_s']:.0f} tok/s, valid={s['valid']}", flush=True)
+        if verdict["tripped"]:
+            raise G.GuardTripped(f"{d}: " + "; ".join(verdict["reasons"]))
+        out[str(conc)] = s
+    return out
 
 
 def prep(engine, catalog, vocab, run_dir, opts):
@@ -190,10 +254,13 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         setattr(ec, k, v)
     if c.get("extra_env"):
         ec.extra_env = dict(c["extra_env"])
+    if ec.baseline in ("merged", "swap"):
+        ec.catalog = list(catalog)
+        ec.merged_dir = ec.merged_dir or str((adapters_dir / "merged").relative_to(REPO))
     run_dir = new_run_dir(c["engine"], f"{matrix_name}-{cell_id}")
     print(f"=== cell {cell_id} -> {run_dir.relative_to(REPO)}", flush=True)
     events.add(event="cell_start", cell=cell_id, dir=str(run_dir.relative_to(REPO)))
-    snapshot_env(run_dir, {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[c["engine"]])
+    snapshot_env(run_dir, ec.engine_venv or {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[c["engine"]])
     write_json(run_dir / "cell.json", {"matrix": matrix_name, "cell": c, "engine_config": ec.to_dict(),
                                        "catalog_size": len(catalog)})
     from transformers import AutoTokenizer
@@ -211,7 +278,14 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         if cal["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(cal["reasons"]))
         wl = {"input_len": c["input_len"], "output_len": c["output_len"], "sampler": c.get("sampler", "zipf:1.2")}
-        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", wl),
+        if c.get("high_water", True):
+            after = lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", wl)  # noqa: E731
+        else:   # merged/swap: a uniform burst over 128 adapters is ~128 swaps; footprint is capped by the knob
+            def after(e, k):
+                e.info["kv_before_register"] = e.kv_cache_info()
+                e.register_adapters(adapters)
+                return e.info["gpu_after_register_mib"]["used"]
+        engine.launch_calibrated(after_ready=after,
                                  cache_workload={**wl, "catalog": c["adapters"], "n_adapters": len(catalog)})
         kv = engine.info["kv_after_register"]
         if ec.memory_arm == "equal_kv" and abs(kv["kv_tokens"] - ec.kv_tokens) > 0.01 * ec.kv_tokens:
@@ -224,9 +298,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         warmup(engine, catalog, vocab, run_dir / "warmup")
         ref_w = G.idle_window(GUARD)
         engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in ref_w)
-        result["adapter_check_start"] = verify_adapters_applied(engine, catalog, tok)
+        result["adapter_check_start"] = check_adapters(engine, catalog, tok)
         ctx = Ctx(engine, catalog, vocab, slo, events, cell_id, deadline, run_dir)
-        base = {k: c[k] for k in ("input_len", "output_len", "seed") if k in c}
+        base = {k: c[k] for k in ("input_len", "output_len", "seed", "drain_timeout_s") if k in c}
         base["sampler"] = c.get("sampler", "zipf:1.2")
         # C22: one untouched probe first (the cold-catalog number; only the 16 warmup adapters have been
         # used), then one request to every catalog adapter, then the scored probes.
@@ -257,7 +331,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         if "dense" in c:
             from .goodput import dense
             result["dense"] = dense(ctx, base, c["dense"], run_dir)
-        result["adapter_check_end"] = verify_adapters_applied(engine, catalog, tok)
+        if "throughput" in c:
+            result["throughput"] = closed_probe(ctx, c, base)
+        result["adapter_check_end"] = check_adapters(engine, catalog, tok)
         result["ok"] = True
     except Deadline as e:
         result["stopped"] = f"deadline: {e}"
