@@ -162,9 +162,14 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     recs = [Record(p.id, p.adapter, p.scheduled_s) for p in plan]
     timeout = aiohttp.ClientTimeout(total=spec.request_timeout_s)
     conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
+    # GC stays ENABLED (DECISIONS.md C25): disabling it for 300 s probes grew the client's heap until
+    # allocations stalled on page-cache reclaim (send-lag spikes rising through and across probes).
+    # gc.freeze() moves everything alive now into the permanent generation, so collections during the
+    # probe only scan the probe's own young objects (sub-millisecond).
     gc.collect()
+    gc.freeze()
     gc_was = gc.isenabled()
-    gc.disable()           # no collector pauses inside the dispatch window
+    gc.enable()
     tasks = []
     try:
         async with aiohttp.ClientSession(timeout=timeout, connector=conn) as session:
@@ -187,8 +192,10 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
                     r.error = "not finished within drain timeout"
             run_end = time.perf_counter() - t0
     finally:
-        if gc_was:
-            gc.enable()
+        gc.unfreeze()
+        gc.collect()
+        if not gc_was:
+            gc.disable()
     meta = {"t_start_wall": t_start_wall, "dispatch_end_s": dispatch_end, "run_end_s": run_end,
             "drain_pending": len(pending)}
     return recs, meta

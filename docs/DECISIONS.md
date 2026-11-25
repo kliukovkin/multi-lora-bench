@@ -189,3 +189,14 @@ Rejected: stopping (this isn't foreign load per the guard); restarting the clien
 guessed fix (it costs a relaunch, and the cause is unknown).
 Rationale: the gate already excludes these probes from the fit. Their count is reported, and the
 cause (GC disabled for 300 s? host scheduling invisible inside WSL?) is an open item.
+
+**C25. Keep GC enabled in the client, with gc.freeze().** 2026-11-25. Supersedes the GC part of C9.
+Three consecutive 300 s vLLM dense probes failed the send-lag gate, and it got worse each time
+(p99 1.5 → 7.1 → 15.9 ms). Spikes came in 1–3 s clusters, uncorrelated with in-flight streams
+(r ≈ 0). The client's RSS reached ~1 GB with only ~0.9 GB of RAM free, the rest page cache. The
+working hypothesis is allocation stalls on page-cache reclaim while GC is disabled. The matrix was
+stopped and resumed, reusing valid probes.
+Rejected: keeping GC disabled (fine for 90 s probes, not for 300 s ones); continuing unchanged (most
+of the dense design would have been invalid).
+Rationale: collections over young objects only are sub-millisecond, so they cost far less than the
+stalls. **Unverified: whether this removes the spikes is measured by the resumed run itself.**
