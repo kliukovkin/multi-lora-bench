@@ -145,18 +145,18 @@ class Monitor(threading.Thread):
         self.engine_pgid, self.period_s = engine_pgid, period_s
         self.gpu: list[dict] = []
         self.cpu: list[dict] = []
-        self._stop = threading.Event()
+        self._halt = threading.Event()
 
     def run(self):
         prev = cpu_sample(self.engine_pgid)
-        while not self._stop.wait(self.period_s):
+        while not self._halt.wait(self.period_s):
             self.gpu.append(gpu_sample())
             cur = cpu_sample(self.engine_pgid)
             self.cpu.append({"t": cur["t"], **cpu_rates(prev, cur)})
             prev = cur
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
         self.join(timeout=5)
 
 

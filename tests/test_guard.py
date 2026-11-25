@@ -64,3 +64,17 @@ def test_goodput_aborts_on_guard(tmp_path):
     import json
     g = json.loads((tmp_path / "goodput.json").read_text())
     assert g["goodput_rps"] is None and g["status"].startswith("aborted") and g["best_valid_rps_before_abort"] == 1
+
+
+# The sampling thread starts, collects GPU and CPU samples, and stops cleanly (regression: an attribute
+# named _stop shadowed threading.Thread._stop and crashed join()).
+def test_monitor_thread(monkeypatch):
+    import time
+    import bench.guard as g
+    monkeypatch.setattr(g, "gpu_sample", lambda: {"t": time.time(), "used_mib": 1, "total_mib": 2, "util_pct": 0})
+    m = g.Monitor(engine_pgid=None, period_s=0.02)
+    m.start()
+    time.sleep(0.2)
+    m.stop()
+    assert not m.is_alive() and len(m.gpu) >= 3 and len(m.cpu) == len(m.gpu)
+    assert set(g.cpu_summary(m.cpu)) == {"host_busy_cores", "engine_cores", "client_cores", "foreign_cores", "steal_pct"}

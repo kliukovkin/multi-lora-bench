@@ -1,0 +1,6 @@
+{
+  "mode": "load",
+  "error": "TypeError: 'Event' object is not callable",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/rogger/multi-lora-bench/bench/cell.py\", line 153, in main\n    w = warmup(engine, catalog, vocab, run_dir / \"warmup\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/cell.py\", line 88, in warmup\n    return run_load(engine, catalog[:n_adapters], spec, SLO(), out, vocab)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/cell.py\", line 61, in run_load\n    mon.stop()\n  File \"/home/rogger/multi-lora-bench/bench/guard.py\", line 160, in stop\n    self.join(timeout=5)\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py\", line 1153, in join\n    self._wait_for_tstate_lock(timeout=max(timeout, 0))\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/threading.py\", line 1171, in _wait_for_tstate_lock\n    self._stop()\nTypeError: 'Event' object is not callable\n",
+  "finished_utc": "2026-11-25T05:24:24Z"
+}
