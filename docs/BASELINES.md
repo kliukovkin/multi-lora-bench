@@ -49,6 +49,7 @@ Adapters beyond S are evicted LRU to the host cache. Adapters beyond C are reloa
 **Definition (harness).** `bench/engines/pool.py`, baseline `merged`, behind `bench/engines/swap_proxy.py`.
 
 - **Checkpoints.** One merged checkpoint per adapter, built by `scripts/make_merged.py`. The merge is W + (lora_alpha/r)·B@A, computed in fp32 and stored in the base dtype (bf16). Each checkpoint is a complete HF directory: merged linear layers, plus a symlink to one shared file for the embeddings, norms and lm_head.
+- **Check (2026-11-25).** `scripts/check_merged.py` compared a0000, a0064 and a0127 against HF PEFT's own `merge_and_unload` (fp32, cast to bf16): all 311 tensors are bit-identical. The merge also really changes the model: 97.9 % of the linear-layer elements differ from the base, and the per-tensor relative delta norm is at most 0.124. The 128 checkpoints take 340 GB and took about 1 h on CPU with 4 workers.
 - **Processes.** k vLLM processes are launched one after another. Each gets `gpu_memory_utilization = budget/k` and has no LoRA flags.
 - **Choosing k.** k is the number of copies that fit the budget, capped at the catalog size. Each copy must hold the weights, about 1.3 GiB of runtime overhead, and at least 4 × max_model_len tokens of KV cache. On stage 0 (12 GiB budget, Qwen3-1.7B, 3.8 GiB weights) this gives k = 2.
 - **Routing.** A proxy on the usual port routes each request to the copy that owns its adapter. Adapter i goes to copy i mod k: a static partition, as in dLoRA (C29).
