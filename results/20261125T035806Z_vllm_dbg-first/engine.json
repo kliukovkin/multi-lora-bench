@@ -1,0 +1,119 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "extra_args": []
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1663,
+    "free": 14315
+  },
+  "mapped_knobs": {
+    "gpu_memory_utilization": 0.6281
+  },
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-vllm/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--seed",
+    "0",
+    "--max-num-seqs",
+    "64",
+    "--max-model-len",
+    "2048",
+    "--max-num-batched-tokens",
+    "2048",
+    "--max-cudagraph-capture-size",
+    "64",
+    "--gpu-memory-utilization",
+    "0.6281",
+    "--no-enable-prefix-caching",
+    "--enable-lora",
+    "--max-loras",
+    "16",
+    "--max-cpu-loras",
+    "128",
+    "--max-lora-rank",
+    "16"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 44.7,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 11652,
+    "free": 4326
+  },
+  "kv_before_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 752,
+    "block_size": 64,
+    "kv_tokens": 48128,
+    "kv_gib": 5.141
+  },
+  "adapter_register_ms": {
+    "lora0000": 91.9,
+    "lora0001": 114.5,
+    "lora0002": 113.0,
+    "lora0003": 112.59,
+    "lora0004": 113.66,
+    "lora0005": 113.59,
+    "lora0006": 112.96,
+    "lora0007": 114.36
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 11652,
+    "free": 4326
+  },
+  "footprint_gib": 9.755,
+  "budget_error_gib": -0.245,
+  "kv_after_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 752,
+    "block_size": 64,
+    "kv_tokens": 48128,
+    "kv_gib": 5.141
+  },
+  "kv_final": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 752,
+    "block_size": 64,
+    "kv_tokens": 48128,
+    "kv_gib": 5.141
+  },
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1663,
+    "free": 14315
+  }
+}

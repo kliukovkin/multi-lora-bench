@@ -10,3 +10,5 @@ export TORCHINDUCTOR_CACHE_DIR="$REPO/.cache/inductor"
 export UV_PYTHON_INSTALL_DIR="$REPO/.cache/uv-python"
 export SGLANG_CACHE_DIR="$REPO/.cache/sglang"
 export SGLANG_JIT_CACHE_DIR="$REPO/.cache/sglang/jit"
+# The model is cached; never hit the Hub during runs (unset to download a new model).
+export HF_HUB_OFFLINE=1

@@ -1,0 +1,244 @@
+"""Engine abstraction: launch / health / register adapters / shutdown, plus a normalized
+config translated to each engine's flags (docs/DESIGN.md, "Engine abstraction")."""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from abc import ABC, abstractmethod
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+ALL_LINEAR = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+
+@dataclass
+class EngineConfig:
+    model: str = "Qwen/Qwen3-1.7B"
+    dtype: str = "bfloat16"
+    max_batch_size: int = 64
+    max_model_len: int = 2048
+    max_batched_tokens: int = 2048
+    gpu_budget_gib: float = 10.0
+    max_loras: int = 16
+    max_cpu_loras: int = 128
+    max_lora_rank: int = 16
+    lora_target_modules: list[str] = field(default_factory=lambda: list(ALL_LINEAR))
+    seed: int = 0
+    port: int = 8000
+    deterministic: bool = False          # SGLang reference mode only; never for performance
+    extra_args: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def gpu_mem_mib() -> dict:
+    out = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free", "--format=csv,noheader,nounits"], text=True)
+    total, used, free = (int(x) for x in out.strip().splitlines()[0].split(","))
+    return {"total": total, "used": used, "free": free}
+
+
+def http(method: str, url: str, body: dict | None = None, timeout: float = 60) -> tuple[int, str]:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()
+
+
+class EngineError(RuntimeError):
+    pass
+
+
+class Engine(ABC):
+    name: str
+    venv: str
+
+    def __init__(self, cfg: EngineConfig, run_dir: Path):
+        self.cfg = cfg
+        self.run_dir = Path(run_dir)
+        self.proc: subprocess.Popen | None = None
+        self.base_url = f"http://127.0.0.1:{cfg.port}"
+        self.info: dict = {"engine": self.name, "config": cfg.to_dict(), "calibration": []}
+        self.budget_adjust_gib = 0.0
+        self.log_name = "server.log"
+
+    def effective_budget_gib(self) -> float:
+        """Budget passed to the engine knob: the target plus a calibration correction for memory
+        the knob does not cover (CUDA context, graphs, activations; see launch_calibrated)."""
+        return self.cfg.gpu_budget_gib + self.budget_adjust_gib
+
+    # ---- engine-specific -------------------------------------------------------------
+    @property
+    def python(self) -> Path:
+        return REPO / self.venv / "bin" / "python"
+
+    @abstractmethod
+    def build_cmd(self, mem: dict) -> list[str]: ...
+
+    def build_env(self) -> dict:
+        env = dict(os.environ)
+        env["PATH"] = f"{self.python.parent}:{env['PATH']}"
+        env.setdefault("HF_HUB_OFFLINE", "1")
+        return env
+
+    @abstractmethod
+    def model_field(self, adapter: str | None) -> str:
+        """The `model` value that routes a request to `adapter` (None = base model)."""
+
+    @abstractmethod
+    def _load_adapter(self, name: str, path: str) -> tuple[int, str]: ...
+
+    @abstractmethod
+    def kv_cache_info(self) -> dict: ...
+
+    def extra_request_fields(self) -> dict:
+        return {}
+
+    # ---- common lifecycle --------------------------------------------------------------
+    def launch(self) -> None:
+        if self.proc is not None:
+            raise EngineError("already launched")
+        if self.health():
+            raise EngineError(f"something already serves {self.base_url}; refusing to launch over it")
+        mem = gpu_mem_mib()
+        self.info["gpu_before_launch_mib"] = mem
+        cmd = self.build_cmd(mem)
+        env = self.build_env()
+        self.info["cmd"] = cmd
+        self.info["env_overrides"] = {k: env[k] for k in ("CUDA_HOME", "VLLM_ALLOW_RUNTIME_LORA_UPDATING",
+                                                          "SGLANG_ENABLE_JIT_DEEPGEMM") if k in env}
+        log = open(self.run_dir / self.log_name, "x")
+        self.t_launch = time.time()
+        self.proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=REPO,
+                                     start_new_session=True)
+
+    def health(self) -> bool:
+        try:
+            status, _ = http("GET", f"{self.base_url}/health", timeout=3)
+            return status == 200
+        except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
+            return False
+
+    def wait_ready(self, timeout: float = 1200) -> float:
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            if self.proc is not None and self.proc.poll() is not None:
+                raise EngineError(f"{self.name} exited during startup with code {self.proc.returncode}; "
+                                  f"see {self.run_dir / self.log_name}")
+            if self.health():
+                try:
+                    status, _ = http("GET", f"{self.base_url}/v1/models", timeout=5)
+                except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
+                    status = 0
+                if status == 200:
+                    dt = time.time() - self.t_launch
+                    self.info["startup_s"] = round(dt, 1)
+                    self.info["gpu_after_ready_mib"] = gpu_mem_mib()
+                    return dt
+            time.sleep(1)
+        raise EngineError(f"{self.name} not ready after {timeout}s")
+
+    def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 2, timeout: float = 1200) -> None:
+        """Launch so that the measured footprint (nvidia-smi delta at ready) is within tol of
+        cfg.gpu_budget_gib. Engine knobs do not cover the same memory (docs/DESIGN.md), so if the
+        first launch misses, shift the knob by the error and relaunch. Every attempt's log is kept."""
+        for attempt in range(max_relaunch + 1):
+            self.log_name = "server.log" if attempt == 0 else f"server.calib{attempt}.log"
+            self.launch()
+            self.wait_ready(timeout)
+            used = self.info["gpu_after_ready_mib"]["used"] - self.info["gpu_before_launch_mib"]["used"]
+            fp = used / 1024
+            err = fp - self.cfg.gpu_budget_gib
+            rec = {"attempt": attempt, "log": self.log_name, "knobs": self.info.get("mapped_knobs"),
+                   "budget_adjust_gib": round(self.budget_adjust_gib, 3), "footprint_gib": round(fp, 3),
+                   "error_gib": round(err, 3), "startup_s": self.info.get("startup_s")}
+            self.info["calibration"].append(rec)
+            print(f"  [{self.name}] launch {attempt}: knobs {rec['knobs']} footprint {fp:.2f} GiB "
+                  f"(budget {self.cfg.gpu_budget_gib}, error {err:+.2f})", flush=True)
+            if abs(err) <= tol_gib:
+                self.info["budget_calibrated"] = True
+                return
+            if attempt == max_relaunch:
+                self.info["budget_calibrated"] = False   # recorded, run continues, flagged in results
+                return
+            rec["shutdown"] = self.shutdown()
+            self.proc = None
+            self.budget_adjust_gib -= err
+
+    def register_adapters(self, adapters: dict[str, Path]) -> dict[str, float]:
+        """Register every adapter through the runtime API. Returns per-adapter wall ms."""
+        times = {}
+        for name, path in adapters.items():
+            t0 = time.perf_counter()
+            status, raw = self._load_adapter(name, str(Path(path).resolve()))
+            dt = (time.perf_counter() - t0) * 1000
+            if status != 200:
+                raise EngineError(f"registering {name} failed: HTTP {status}: {raw[:400]}")
+            times[name] = round(dt, 2)
+        mem = gpu_mem_mib()
+        self.info["adapter_register_ms"] = times
+        self.info["gpu_after_register_mib"] = mem
+        used = mem["used"] - self.info["gpu_before_launch_mib"]["used"]
+        self.info["footprint_gib"] = round(used / 1024, 3)
+        self.info["budget_error_gib"] = round(used / 1024 - self.cfg.gpu_budget_gib, 3)
+        self.info["kv_after_register"] = self.kv_cache_info()
+        return times
+
+    def shutdown(self) -> str:
+        if self.proc is None:
+            return "never launched"
+        if self.proc.poll() is not None:
+            res = f"already exited ({self.proc.returncode})"
+        else:
+            res = "did not exit even after SIGKILL"
+            for sig, wait in ((signal.SIGINT, 60), (signal.SIGTERM, 30), (signal.SIGKILL, 10)):
+                try:
+                    os.killpg(self.proc.pid, sig)
+                except ProcessLookupError:
+                    pass
+                try:
+                    self.proc.wait(timeout=wait)
+                    res = f"exited {self.proc.returncode} after {sig.name}"
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        # make sure the whole process group is gone, not just the leader
+        try:
+            os.killpg(self.proc.pid, 0)
+            res += "; WARNING: process group still alive"
+        except ProcessLookupError:
+            pass
+        time.sleep(2)
+        self.info["shutdown"] = res
+        self.info["gpu_after_shutdown_mib"] = gpu_mem_mib()
+        return res
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.shutdown()
+
+
+def make_engine(name: str, cfg: EngineConfig, run_dir: Path) -> Engine:
+    from .sglang import SGLangEngine
+    from .vllm import VLLMEngine
+    return {"vllm": VLLMEngine, "sglang": SGLangEngine}[name](cfg, run_dir)
+
+
+def venv_purelib(python: Path) -> Path:
+    out = subprocess.check_output([str(python), "-c", "import sysconfig;print(sysconfig.get_paths()['purelib'])"],
+                                  text=True)
+    return Path(out.strip())
+

@@ -188,12 +188,23 @@ engine's flags:
 | `max_cpu_loras` (host-resident cap) | `--max-cpu-loras` | `--max-loaded-loras` |
 | `max_lora_rank` | `--max-lora-rank` | `--max-lora-rank` |
 | `lora_target_modules` | (read from adapters) | `--lora-target-modules` |
-| `gpu_budget_gib`: total memory the engine may hold | `--gpu-memory-utilization = B / total_GPU` (vLLM: a per-instance cap on all memory) | `--mem-fraction-static = B / free_at_launch` (SGLang keeps `free × (1 − f)` as headroom) |
+| decode CUDA-graph max batch | `--max-cudagraph-capture-size = max_batch_size` | `--cuda-graph-max-bs-decode = max_batch_size` (the prefill graph keeps SGLang's default) |
+| `gpu_budget_gib`: total memory the engine may hold | `--gpu-memory-utilization = B' / total_GPU` (a per-instance cap) | `--mem-fraction-static = B' / free_at_launch` |
 
-- The knobs mean different things in each engine, so the harness **measures** the
-  footprint: the `nvidia-smi` change from before launch to after adapter
-  registration. It records the difference from B. On WSL this delta includes
-  ±1–2 GB of desktop drift, so stage-0 memory numbers are indicative only.
+- **The knobs don't cover the same memory, so the budget is calibrated.**
+  SGLang's `mem_fraction_static` covers weights, the KV pool and the LoRA pool,
+  as a fraction of the free memory SGLang sees at launch. The CUDA context, CUDA
+  graphs and activations are extra, about 1.9 GiB on stage 0. With `B' = B`,
+  SGLang used 11.95 GiB against a 10 GiB budget. vLLM's utilization cap lands
+  within 0.25 GiB. `Engine.launch_calibrated()` measures the footprint at ready
+  (the `nvidia-smi` used delta from before launch). If it misses B by more than
+  0.35 GiB, it sets `B' ← B' − error` and relaunches, at most twice. Every
+  attempt is recorded in `engine.json["calibration"]` with its own server log.
+  Adapter registration doesn't change GPU memory on either engine, because LoRA
+  slots are preallocated. The delta is still checked after registration.
+- On WSL the delta can include desktop drift. The harness records GPU usage
+  before launch and after shutdown, so drift is visible. Stage-0 memory numbers
+  are indicative only.
 - **KV cache left after adapters are loaded**: read from each engine after
   registration. vLLM: `num_gpu_blocks × block_size` from its log or `/metrics`.
   SGLang: `max_total_num_tokens` from `/get_server_info`. Recorded in tokens and GiB.

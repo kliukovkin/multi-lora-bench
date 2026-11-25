@@ -1,0 +1,156 @@
+"""Run one benchmark cell: launch engine, register a catalog, warm up, then either a single
+open-loop load run (`load`) or a goodput search (`goodput`). Everything lands in a new
+immutable results/<ts>_<engine>_<tag>/ directory (docs/DESIGN.md).
+
+    source env.sh
+    .venv-bench/bin/python -m bench.cell load --engine vllm --adapters adapters/qwen3-1.7b-r16-all-128 \
+        --rate 2 --duration 30 --input-len 512 --output-len 128 --sampler zipf:1.2 --tag try
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import time
+import traceback
+from dataclasses import asdict, fields
+from pathlib import Path
+
+from .engines.base import Engine, EngineConfig, make_engine
+from .loadgen.prompts import ordinary_token_ids
+from .loadgen.runner import SLO, LoadSpec, build_plan, run_plan, summarize, write_jsonl
+from .repo_env import require_repo_env
+from .results import new_run_dir, snapshot_env, write_json
+
+
+def load_catalog(adapters_dir: Path, n: int | None) -> dict[str, Path]:
+    manifest = json.loads((adapters_dir / "manifest.json").read_text())
+    names = manifest["adapters"][: n or None]
+    return {name: adapters_dir / name for name in names}
+
+
+def engine_config_from(args, manifest: dict) -> EngineConfig:
+    cfg = EngineConfig(model=manifest["base_model"], max_lora_rank=max(manifest.get("max_rank") or 0, 1),
+                       lora_target_modules=manifest["target_modules"])
+    for f in fields(EngineConfig):
+        v = getattr(args, f"ec_{f.name}", None)
+        if v is not None:
+            setattr(cfg, f.name, v)
+    return cfg
+
+
+def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: Path, vocab) -> dict:
+    """One open-loop run. Writes requests.jsonl, plan.json, summary.json into `out` (new dir)."""
+    out.mkdir(parents=False, exist_ok=False)
+    plan = build_plan(spec, catalog, vocab)
+    write_json(out / "plan.json", {"spec": asdict(spec), "n": len(plan),
+                                   "requests": [{"id": p.id, "scheduled_s": p.scheduled_s, "adapter": p.adapter}
+                                                for p in plan]})
+    recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
+    write_jsonl(out / "requests.jsonl", recs)
+    s = summarize(recs, spec, slo, meta)
+    s["kv_after_run"] = engine.kv_cache_info()
+    write_json(out / "summary.json", s)
+    return s
+
+
+def warmup(engine: Engine, catalog: list[str], vocab, out: Path, n_adapters: int = 16) -> dict:
+    """Short closed burst touching the first n adapters plus base; L=4. Recorded, never scored."""
+    spec = LoadSpec(rate=50, duration_s=max(0.5, (n_adapters + 1) / 50), input_len=64, output_len=4,
+                    sampler="uniform", seed=12345)
+    return run_load(engine, catalog[:n_adapters], spec, SLO(), out, vocab)
+
+
+def main(argv=None):
+    require_repo_env()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["load", "goodput"])
+    ap.add_argument("--engine", required=True, choices=["vllm", "sglang"])
+    ap.add_argument("--adapters", type=Path, required=True)
+    ap.add_argument("--n-adapters", type=int)
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--input-len", type=int, default=512)
+    ap.add_argument("--output-len", type=int, default=128)
+    ap.add_argument("--sampler", default="zipf:1.2")
+    ap.add_argument("--arrival", default="poisson", choices=["poisson", "gamma"])
+    ap.add_argument("--cv", type=float)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--rate", type=float, help="load mode: request rate (req/s)")
+    ap.add_argument("--duration", type=float, default=90.0)
+    ap.add_argument("--ttft-slo", type=float, default=1.0)
+    ap.add_argument("--tpot-slo", type=float, default=0.050)
+    ap.add_argument("--attainment", type=float, default=0.95)
+    ap.add_argument("--rate-lo", type=float, default=0.5)
+    ap.add_argument("--rate-hi", type=float, default=4.0)
+    ap.add_argument("--rel-precision", type=float, default=0.10)
+    ap.add_argument("--max-probes", type=int, default=10)
+    for f in fields(EngineConfig):
+        if f.name == "seed":      # one master seed drives both the load plan and the engine
+            continue
+        if f.type in ("int", "float", "str", "bool"):
+            kind = {"int": int, "float": float, "str": str}.get(f.type)
+            if f.type == "bool":
+                ap.add_argument(f"--{f.name.replace('_', '-')}", dest=f"ec_{f.name}", action="store_true", default=None)
+            else:
+                ap.add_argument(f"--{f.name.replace('_', '-')}", dest=f"ec_{f.name}", type=kind)
+    ap.add_argument("--engine-arg", action="append", default=[], help="extra engine CLI arg (repeatable)")
+    args = ap.parse_args(argv)
+
+    manifest = json.loads((args.adapters / "manifest.json").read_text())
+    adapters = load_catalog(args.adapters, args.n_adapters)
+    catalog = list(adapters)
+    cfg = engine_config_from(args, manifest)
+    cfg.extra_args = list(args.engine_arg)
+    cfg.seed = args.seed
+    run_dir = new_run_dir(args.engine, args.tag)
+    print(f"run dir: {run_dir}", flush=True)
+    snapshot_env(run_dir, {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[args.engine])
+    write_json(run_dir / "cell.json", {"argv": argv, "args": {k: str(v) for k, v in vars(args).items()},
+                                       "engine_config": cfg.to_dict(), "adapter_manifest": manifest | {"entries": None},
+                                       "catalog_size": len(catalog)})
+    from transformers import AutoTokenizer
+    vocab = ordinary_token_ids(AutoTokenizer.from_pretrained(cfg.model))
+    slo = SLO(ttft_s=args.ttft_slo, tpot_s=args.tpot_slo)
+    engine = make_engine(args.engine, cfg, run_dir)
+    result: dict = {"mode": args.mode}
+    try:
+        engine.launch_calibrated()
+        engine.info["kv_before_register"] = engine.kv_cache_info()
+        engine.register_adapters(adapters)
+        print(f"ready in {engine.info['startup_s']}s; registered {len(adapters)} adapters; "
+              f"KV {engine.info['kv_after_register']}; footprint {engine.info['footprint_gib']} GiB", flush=True)
+        w = warmup(engine, catalog, vocab, run_dir / "warmup")
+        result["warmup_valid"] = w["valid"]
+        base = dict(input_len=args.input_len, output_len=args.output_len, sampler=args.sampler, arrival=args.arrival,
+                    cv=args.cv, seed=args.seed, duration_s=args.duration)
+        if args.mode == "load":
+            s = run_load(engine, catalog, LoadSpec(rate=args.rate, **base), slo, run_dir / "load", vocab)
+            result["summary"] = s
+            print(json.dumps({k: s[k] for k in ("valid", "invalid_reasons", "n_planned", "slo_attainment")}), flush=True)
+        else:
+            from .goodput import search
+            result["goodput"] = search(lambda rate, d: run_load(engine, catalog, LoadSpec(rate=rate, **base), slo, d, vocab),
+                                       run_dir, lo=args.rate_lo, hi=args.rate_hi, target=args.attainment,
+                                       rel_precision=args.rel_precision, max_probes=args.max_probes)
+    except Exception as e:
+        result["error"] = f"{type(e).__name__}: {e}"
+        result["traceback"] = traceback.format_exc()
+        print(result["traceback"], flush=True)
+    finally:
+        engine.info["kv_final"] = None
+        try:
+            if engine.proc is not None and engine.proc.poll() is None:
+                engine.info["kv_final"] = engine.kv_cache_info()
+        except Exception as e:  # recorded, not hidden
+            engine.info["kv_final"] = f"error: {e}"
+        engine.shutdown()
+        write_json(run_dir / "engine.json", engine.info)
+        result["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        write_json(run_dir / "result.json", result)
+        print(f"shutdown: {engine.info.get('shutdown')}; wrote {run_dir}", flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,124 @@
+{
+  "engine": "sglang",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "extra_args": []
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1663,
+    "free": 14315
+  },
+  "mapped_knobs": {
+    "mem_fraction_static": 0.7153
+  },
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-sglang/bin/python",
+    "-m",
+    "sglang.launch_server",
+    "--model-path",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--random-seed",
+    "0",
+    "--max-running-requests",
+    "64",
+    "--context-length",
+    "2048",
+    "--chunked-prefill-size",
+    "2048",
+    "--max-prefill-tokens",
+    "2048",
+    "--cuda-graph-max-bs-decode",
+    "64",
+    "--mem-fraction-static",
+    "0.7153",
+    "--disable-radix-cache",
+    "--enable-lora",
+    "--max-loras-per-batch",
+    "16",
+    "--max-loaded-loras",
+    "128",
+    "--max-lora-rank",
+    "16",
+    "--lora-target-modules",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    "--enable-metrics"
+  ],
+  "env_overrides": {
+    "CUDA_HOME": "/home/rogger/multi-lora-bench/.cache/cuda-home-.venv-sglang"
+  },
+  "startup_s": 27.4,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 13886,
+    "free": 2092
+  },
+  "kv_before_register": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 61756,
+    "kv_gib": 6.596
+  },
+  "adapter_register_ms": {
+    "lora0000": 26.71,
+    "lora0001": 39.8,
+    "lora0002": 41.52,
+    "lora0003": 39.96,
+    "lora0004": 40.37,
+    "lora0005": 40.33,
+    "lora0006": 39.62,
+    "lora0007": 40.3
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 13886,
+    "free": 2092
+  },
+  "footprint_gib": 11.937,
+  "budget_error_gib": 1.937,
+  "kv_after_register": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 61756,
+    "kv_gib": 6.596
+  },
+  "kv_final": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 61756,
+    "kv_gib": 6.596
+  },
+  "shutdown": "exited -9 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1663,
+    "free": 14315
+  }
+}
