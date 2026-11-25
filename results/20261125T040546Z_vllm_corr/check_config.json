@@ -1,0 +1,66 @@
+{
+  "args": {
+    "engine": "vllm",
+    "tag": "corr",
+    "deterministic": false,
+    "budget_gib": 10.0,
+    "k": 3.0,
+    "abs_min": 0.005,
+    "copies": 2
+  },
+  "adapters": {
+    "lora0000": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0000",
+    "lora0001": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0001",
+    "lora0002": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0002",
+    "lora0003": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0003",
+    "m0000": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0000",
+    "m0002": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0002",
+    "m0003": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0003",
+    "m0015": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0015"
+  },
+  "negative": {
+    "neg-alpha2-lora0000": "/home/rogger/multi-lora-bench/adapters/negative/neg-alpha2-lora0000"
+  },
+  "ranks": {
+    "lora0000": 16,
+    "lora0001": 16,
+    "lora0002": 16,
+    "lora0003": 16,
+    "m0000": 32,
+    "m0002": 8,
+    "m0003": 64,
+    "m0015": 128,
+    "neg-alpha2-lora0000": 16
+  },
+  "engine_config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 8,
+    "max_cpu_loras": 9,
+    "max_lora_rank": 128,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "extra_args": []
+  },
+  "n_passages": 4,
+  "passage_lens": [
+    54,
+    67,
+    51,
+    84
+  ]
+}

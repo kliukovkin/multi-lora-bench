@@ -1,0 +1,99 @@
+{
+  "pass": true,
+  "engine": "sglang",
+  "deterministic": false,
+  "k": 3.0,
+  "abs_min": 0.005,
+  "prefill_tolerance": 0.1401454164947063,
+  "prefill_noise_floor": {
+    "engine_repeat_delta_mean_abs_max": 0.0,
+    "engine_vs_hf_base_abs_mean_max": 0.04671513883156877
+  },
+  "reference_bf16_implementation_error": {
+    "hf_bf16_vs_fp32_delta_mean_abs_max": 0.09914646833027346,
+    "hf_bf16_vs_fp32_base_abs_mean_max": 0.062910875740327
+  },
+  "decode_tolerance": 0.1401454164947063,
+  "decode_noise_floor": {
+    "engine_vs_hf_base_abs_mean_max": 0.04671513883156877,
+    "engine_repeat_abs_mean_max": 0.0
+  },
+  "worst_correct_prefill_residual": 0.11148626033557449,
+  "closest_decided_negative": 0.5242379358227701,
+  "n_underpowered": 17,
+  "by_test": {
+    "prefill_isolated_base": {
+      "n": 4,
+      "ok": 4,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "prefill_isolated": {
+      "n": 32,
+      "ok": 32,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.006797362421854036,
+      "max": 0.09362556999190928
+    },
+    "prefill_mixed_batch": {
+      "n": 64,
+      "ok": 64,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.006800999120872301,
+      "max": 0.11148626033557449
+    },
+    "prefill_mixed_batch_base": {
+      "n": 8,
+      "ok": 8,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.005386701895074785,
+      "max": 0.04831017556219194
+    },
+    "neg_wrong_adapter": {
+      "n": 32,
+      "ok": 24,
+      "failed": 0,
+      "underpowered": 8,
+      "min": 0.11908067745433487,
+      "max": 1.3735152783929174
+    },
+    "neg_vs_base_model": {
+      "n": 32,
+      "ok": 24,
+      "failed": 0,
+      "underpowered": 8,
+      "min": 0.1427296593206174,
+      "max": 1.4113622417155398
+    },
+    "neg_alpha2_scaling_bug": {
+      "n": 4,
+      "ok": 3,
+      "failed": 0,
+      "underpowered": 1,
+      "min": 1.3432443013792845,
+      "max": 3.0046917581419095
+    },
+    "decode_isolated": {
+      "n": 36,
+      "ok": 36,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0002057865201692266,
+      "max": 0.025211373836498296
+    },
+    "decode_mixed_batch": {
+      "n": 72,
+      "ok": 72,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 9.11657720417125e-05,
+      "max": 0.03094721339039097
+    }
+  },
+  "failures": []
+}
