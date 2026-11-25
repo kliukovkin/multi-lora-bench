@@ -151,23 +151,37 @@ class Engine(ABC):
             time.sleep(1)
         raise EngineError(f"{self.name} not ready after {timeout}s")
 
-    def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 2, timeout: float = 1200) -> None:
-        """Launch so that the measured footprint (nvidia-smi delta at ready) is within tol of
-        cfg.gpu_budget_gib. Engine knobs do not cover the same memory (docs/DESIGN.md), so if the
-        first launch misses, shift the knob by the error and relaunch. Every attempt's log is kept."""
+    def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 2, timeout: float = 1200,
+                          after_ready=None) -> None:
+        """Launch so that the engine's footprint is within tol of cfg.gpu_budget_gib, shifting the knob
+        by the error and relaunching if needed (every attempt's log is kept).
+
+        Footprint = total GPU memory used minus the pre-launch reading. Without `after_ready` it is
+        measured at ready. With `after_ready(engine, attempt) -> peak_used_mib` (the cell runner: register
+        adapters + high-water burst) it is the **loaded peak**: engines keep allocating after ready
+        (SGLang +1.4 GiB under load on stage 0), and equal memory means equal memory under load
+        (docs/DECISIONS.md)."""
         for attempt in range(max_relaunch + 1):
             self.log_name = "server.log" if attempt == 0 else f"server.calib{attempt}.log"
             self.launch()
             self.wait_ready(timeout)
-            used = self.info["gpu_after_ready_mib"]["used"] - self.info["gpu_before_launch_mib"]["used"]
-            fp = used / 1024
+            before = self.info["gpu_before_launch_mib"]["used"]
+            ready_fp = (self.info["gpu_after_ready_mib"]["used"] - before) / 1024
+            loaded_fp = None
+            if after_ready is not None:
+                loaded_fp = (after_ready(self, attempt) - before) / 1024
+            fp = loaded_fp if loaded_fp is not None else ready_fp
             err = fp - self.cfg.gpu_budget_gib
             rec = {"attempt": attempt, "log": self.log_name, "knobs": self.info.get("mapped_knobs"),
-                   "budget_adjust_gib": round(self.budget_adjust_gib, 3), "footprint_gib": round(fp, 3),
-                   "error_gib": round(err, 3), "startup_s": self.info.get("startup_s")}
+                   "budget_adjust_gib": round(self.budget_adjust_gib, 3), "ready_footprint_gib": round(ready_fp, 3),
+                   "loaded_peak_footprint_gib": None if loaded_fp is None else round(loaded_fp, 3),
+                   "calibrated_on": "loaded_peak" if loaded_fp is not None else "ready",
+                   "footprint_gib": round(fp, 3), "error_gib": round(err, 3), "startup_s": self.info.get("startup_s"),
+                   "kv": self.info.get("kv_after_register")}
             self.info["calibration"].append(rec)
-            print(f"  [{self.name}] launch {attempt}: knobs {rec['knobs']} footprint {fp:.2f} GiB "
-                  f"(budget {self.cfg.gpu_budget_gib}, error {err:+.2f})", flush=True)
+            print(f"  [{self.name}] launch {attempt}: knobs {rec['knobs']} ready {ready_fp:.2f} GiB"
+                  + (f", loaded peak {loaded_fp:.2f} GiB" if loaded_fp is not None else "")
+                  + f" (budget {self.cfg.gpu_budget_gib}, error {err:+.2f})", flush=True)
             if abs(err) <= tol_gib:
                 self.info["budget_calibrated"] = True
                 return

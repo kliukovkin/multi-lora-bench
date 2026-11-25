@@ -82,6 +82,34 @@ def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: 
     return s
 
 
+def high_water(engine: Engine, adapters: dict, vocab, out: Path) -> int:
+    """Register the catalog, then a burst sized to push the engine's allocator to its working peak:
+    2 x max_batch_size requests at once, 1024 input / 64 output tokens, adapters uniform over the
+    catalog (as many distinct adapters per batch as allowed). Returns peak total GPU MiB in use
+    (during the burst and the idle window after it). Records are kept in `out`; never scored."""
+    out.mkdir(parents=False, exist_ok=False)
+    engine.info["kv_before_register"] = engine.kv_cache_info()
+    engine.register_adapters(adapters)
+    n = 2 * engine.cfg.max_batch_size
+    spec = LoadSpec(rate=4000.0, duration_s=n / 4000.0, input_len=min(1024, engine.cfg.max_model_len - 128),
+                    output_len=64, sampler="uniform", seed=777)
+    plan = build_plan(spec, list(adapters), vocab)
+    mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None, period_s=0.25)
+    mon.start()
+    try:
+        recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
+    finally:
+        mon.stop()
+    idle = G.idle_window(GUARD)
+    peak = max(x["used_mib"] for x in mon.gpu + idle)
+    write_jsonl(out / "requests.jsonl", recs)
+    write_json(out / "high_water.json", {"spec": asdict(spec), "n_requests": len(plan),
+                                         "errors": sum(1 for r in recs if r.error), "peak_used_mib": peak,
+                                         "kv_after_register": engine.info.get("kv_after_register"),
+                                         "gpu": mon.gpu, "idle_after": idle})
+    return peak
+
+
 def warmup(engine: Engine, catalog: list[str], vocab, out: Path, n_adapters: int = 16) -> dict:
     """Short closed burst touching the first n adapters plus base; L=4. Recorded, never scored."""
     spec = LoadSpec(rate=50, duration_s=max(0.5, (n_adapters + 1) / 50), input_len=64, output_len=4,
@@ -151,11 +179,11 @@ def main(argv=None):
               f"limit {pre['mem_limit_mib']} MiB, util max {pre['util_pct_max']}%", flush=True)
         if pre["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(pre["reasons"]))
-        engine.launch_calibrated()
-        engine.info["kv_before_register"] = engine.kv_cache_info()
-        engine.register_adapters(adapters)
+        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}"))
+        cal = engine.info["calibration"][-1]
         print(f"ready in {engine.info['startup_s']}s; registered {len(adapters)} adapters; "
-              f"KV {engine.info['kv_after_register']}; footprint {engine.info['footprint_gib']} GiB", flush=True)
+              f"KV {engine.info['kv_after_register']}; loaded peak {cal['loaded_peak_footprint_gib']} GiB "
+              f"(ready {cal['ready_footprint_gib']} GiB, calibrated={engine.info['budget_calibrated']})", flush=True)
         w = warmup(engine, catalog, vocab, run_dir / "warmup")
         result["warmup_valid"] = w["valid"]
         ref_w = G.idle_window(GUARD)

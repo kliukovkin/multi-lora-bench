@@ -191,6 +191,14 @@ engine's flags:
 | decode CUDA-graph max batch | `--max-cudagraph-capture-size = max_batch_size` | `--cuda-graph-max-bs-decode = max_batch_size` (the prefill graph keeps SGLang's default) |
 | `gpu_budget_gib`: total memory the engine may hold | `--gpu-memory-utilization = B' / total_GPU` (a per-instance cap) | `--mem-fraction-static = B' / free_at_launch` |
 
+- **The budget is calibrated on the loaded peak** (owner decision D2 in docs/DECISIONS.md). On
+  every launch attempt, the cell runner registers the catalog and sends a high-water burst
+  (`bench/cell.py:high_water`). The footprint used for calibration is the peak total GPU memory
+  during and right after that burst, minus the pre-launch reading. If it misses B by more than
+  0.35 GiB, the knob is shifted and the engine relaunched. The guard reference is taken after the
+  burst. **The goodput searches of 2026-11-24 20:17–21:00 PST ran before this rule, calibrated at
+  ready: under load SGLang held ~11.7 GiB and vLLM ~10.4 GiB, about 1.3 GiB more for SGLang.**
+  The correctness check and the reproduction scripts still calibrate at ready (DECISIONS.md C4).
 - **The knobs don't cover the same memory, so the budget is calibrated.**
   SGLang's `mem_fraction_static` covers weights, the KV pool and the LoRA pool,
   as a fraction of the free memory SGLang sees at launch. The CUDA context, CUDA
