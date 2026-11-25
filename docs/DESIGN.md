@@ -202,6 +202,10 @@ engine's flags:
   attempt is recorded in `engine.json["calibration"]` with its own server log.
   Adapter registration doesn't change GPU memory on either engine, because LoRA
   slots are preallocated. The delta is still checked after registration.
+- vLLM's default extensible KV cache is sized from memory that's actually free
+  after graph capture. With the same knob, KV capacity therefore changes from
+  launch to launch: 48,128 vs 50,176 tokens on stage 0. KV is read back after
+  every launch and recorded.
 - On WSL the delta can include desktop drift. The harness records GPU usage
   before launch and after shutdown, so drift is visible. Stage-0 memory numbers
   are indicative only.
@@ -215,26 +219,47 @@ engine's flags:
 ## Correctness check (`bench/correctness/`)
 
 The question: does each engine apply the *right* adapter, within that engine's
-own numerical noise?
+own numerical noise? The check is `bench/correctness/check.py`. Its docstring
+gives the exact definitions.
 
-1. **Teacher-forced prefill check.** For fixed token sequences, request
-   per-position logprobs from the engine (vLLM: `prompt_logprobs`; SGLang:
-   `/generate` with `return_logprob`, `logprob_start_len=0`). Compare them with HF
-   transformers + PEFT computing log-softmax on the same tokens in **float32**,
-   with the adapter merged on the fly. Statistic: the mean and max of
-   |Δ logprob| over the scored positions.
-2. **Noise floor, per engine.** Base model, engine vs HF: the engine's numerical
-   error with no adapter involved. Base model, engine vs itself over repeated
-   requests: run-to-run nondeterminism. tolerance =
-   `max(k × noise_floor, abs_min)`, measured separately for each engine.
-3. **Negative control.** Score adapter A on the engine and compare it with HF's
-   adapter B. It **must fail**, by a clear margin. A check that can't tell the
-   wrong adapter from the right one proves nothing.
-4. **Mixed batches.** Many requests for different adapters, plus base requests,
-   all in flight at once. Every one must pass against its own HF reference. This
-   covers both prefill (teacher-forced) and decode: greedy generation with
-   logprobs, then rescored by HF teacher forcing on the same generated tokens.
-5. SGLang is checked in normal mode, plus deterministic mode as a reference.
+- **Inputs:** 4 fixed passages (3 prose, 1 code), and 8 adapters: 4 all-linear
+  rank-16 adapters plus one each at ranks 8, 32, 64 and 128 from the
+  census-mix catalog. There's also a deliberately wrong adapter, **alpha×2**:
+  the same weights with `lora_alpha` doubled, which mimics a scaling bug.
+- **Engine side:** teacher-forced per-token logprobs (vLLM `prompt_logprobs`;
+  SGLang `/generate` with `return_logprob` and `logprob_start_len=0`). Every
+  (passage, adapter-or-base) pair is scored isolated **twice**, for noise, and
+  once more with all of them in flight together (**mixed batch**, ×2 copies,
+  shuffled). Greedy decode of 32 tokens with per-token logprobs, isolated and
+  mixed.
+- **Reference:** HF transformers + PEFT in **float32**, computed after the
+  engine has shut down. It's also computed in bfloat16, and that result is
+  reported only as a reference for how far a correct bf16 implementation can drift.
+- **Prefill statistic: the adapter delta.** δ(a) = lp(a) − lp(base), on the same
+  tokens. residual = mean_t |δ_engine(a) − δ_HF(a)|. The delta cancels the
+  engine's common-mode bf16 error on the base model. Without it, that error
+  (≈0.06 nats) swamps weak adapters, and the first version of the check let
+  9/64 negative controls through.
+- **Per-engine tolerance** = `max(k × max(engine repeat noise of δ, engine
+  base-model error vs HF fp32), abs_min)`, with k = 3 and abs_min = 0.005.
+- **Pass criteria for every correct item:** the residual is ≤ tolerance, **and**
+  the closest HF reference among all adapters and the base is its own adapter
+  (identity).
+- **Negative controls must exceed the tolerance:** δ_engine(a) against HF's
+  *other* adapter; δ_engine(a) against the base model (that is, the adapter has
+  an effect at all); and the alpha×2 adapter against the correct HF adapter.
+- **Power check:** a negative control on a pair whose effect size mean|δ_HF| is
+  below 2 × tolerance can't be decided. It's reported as `underpowered`, never
+  as a pass. On stage 0 every underpowered pair is on the code passage, which
+  the model predicts almost perfectly.
+- **Decode statistic:** each request generates different tokens, and there's no
+  engine base score on those tokens, so the comparison is absolute: mean_t
+  |lp_engine − lp_HF(a)| over generated tokens. The tolerance comes from the
+  engine's base-model error and repeat noise, with the same identity requirement.
+- SGLang is checked in normal mode, and in `--enable-deterministic-inference`
+  mode as a reference. Performance is always measured in normal mode.
+- `--from-run <dir>` re-analyses saved engine logprobs into a **new** results
+  directory, without launching an engine.
 
 ## Goodput
 
