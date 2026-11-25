@@ -61,10 +61,12 @@ def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: 
         mon.stop()
     post_idle = G.idle_window(GUARD)
     ref = engine.info.get("guard_ref_used_mib")      # None during warmup
-    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, ref_used_mib=ref, th=GUARD, idle_windows=[pre_idle, post_idle])
+    swing = engine.info["guard_calibration"]["swing_mib"]
+    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, ref_used_mib=ref, swing_mib=swing, th=GUARD,
+                         idle_windows=[pre_idle, post_idle])
     write_json(out / "guard.json", {"verdict": verdict, "thresholds": asdict(GUARD), "cpu_summary": G.cpu_summary(mon.cpu),
                                     "pre_idle": pre_idle, "post_idle": post_idle, "gpu": mon.gpu, "cpu": mon.cpu,
-                                    "ref_used_mib": ref,
+                                    "ref_used_mib": ref, "desktop_swing_mib": swing,
                                     "prelaunch_used_mib": engine.info["gpu_before_launch_mib"]["used"]})
     write_jsonl(out / "requests.jsonl", recs)
     s = summarize(recs, spec, slo, meta)
@@ -140,8 +142,13 @@ def main(argv=None):
     engine = make_engine(args.engine, cfg, run_dir)
     result: dict = {"mode": args.mode}
     try:
-        pre = G.prelaunch_check(GUARD)
-        write_json(run_dir / "guard_prelaunch.json", pre)
+        print(f"guard: {GUARD.calibration_s:.0f} s idle desktop calibration ...", flush=True)
+        pre = G.calibrate(GUARD)
+        write_json(run_dir / "guard_calibration.json", pre)
+        engine.info["guard_calibration"] = {k: pre[k] for k in ("used_min_mib", "used_max_mib", "swing_mib", "baseline_mib",
+                                                                "util_pct_max", "mem_limit_mib", "n_samples")}
+        print(f"guard: desktop {pre['used_min_mib']}-{pre['used_max_mib']} MiB (swing {pre['swing_mib']}), "
+              f"limit {pre['mem_limit_mib']} MiB, util max {pre['util_pct_max']}%", flush=True)
         if pre["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(pre["reasons"]))
         engine.launch_calibrated()
@@ -181,10 +188,11 @@ def main(argv=None):
         except Exception as e:  # recorded, not hidden
             engine.info["kv_final"] = f"error: {e}"
         engine.shutdown()
-        if engine.info.get("gpu_before_launch_mib"):
-            post = G.postrun_check(engine.info["gpu_before_launch_mib"]["used"], GUARD)
+        if engine.info.get("guard_calibration") and engine.info.get("gpu_before_launch_mib"):
+            cal = engine.info["guard_calibration"]
+            post = G.postrun_check(cal["baseline_mib"], cal["swing_mib"], GUARD)
             write_json(run_dir / "guard_postrun.json", post)
-            result["postrun_guard"] = {k: post[k] for k in ("tripped", "reasons", "residual_mib", "util_pct_max")}
+            result["postrun_guard"] = {k: post[k] for k in ("tripped", "reasons", "residual_mib", "mem_limit_mib", "util_pct_max")}
             if post["tripped"]:
                 result["valid"] = False
                 result["guard_tripped"] = True

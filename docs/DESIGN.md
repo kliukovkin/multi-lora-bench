@@ -282,23 +282,26 @@ The stage-0 GPU is shared with a Windows host. On 2026-11-24 a game ran during t
 searches (see `results/SUSPECT_RUNS.md` and STAGE0.md). On WSL2, NVML lists no processes, so
 the guard **infers** foreign load:
 
-- **Pre-launch check** (3 s of NVML samples, with no engine of ours running): refuse to launch if
-  more than 2,560 MiB is in use (the desktop alone was 1.5–2.2 GiB on stage 0), or if GPU
-  utilization is above 5 %.
+- **Desktop calibration before each cell** (owner decision, 2026-11-24). Sample NVML for 60 s
+  with no engine of ours running, and record every sample (`guard_calibration.json`). The
+  desktop's own memory moves by hundreds of MiB within seconds: 1,908–2,275 MiB on stage 0. A
+  fixed 256 MiB limit therefore tripped on desktop noise (`*_guardcheck3-r16`).
+  **swing = max − min** of the window; **baseline = the window maximum**; every memory limit is
+  **swing + 256 MiB**. Launch is refused if the window maximum is above 2,560 MiB or utilization
+  is above 5 %.
 - **Engine reference.** Engines allocate 300–400 MiB more after "ready", once they serve
-  requests. A footprint taken at ready therefore made the first guard **trip on our own engine**
-  (2026-11-24, `*_guardcheck2-r16`). The reference is now total used, measured with the engine
-  warmed up and idle, after the warmup burst. Warmup itself is checked for idle utilization only.
-- **Per probe:** an idle window before and after the probe, and 1 s sampling during it. An idle
-  window waits **1.5 s**, then samples for 3 s. NVML utilization is a trailing average, and
-  without the wait our own just-finished requests read as 7–38 % "idle" utilization. The probe
-  is **invalid** if total used rises more than **512 MiB** above the reference at any sample,
-  or if idle-window utilization goes above **5 %**. Utilization can't be attributed while our
-  engine is busy, which is why it is checked only in idle windows.
-- **Post-run residual (attribution-free):** after our engine has exited, total used must be
-  within **256 MiB** of the pre-launch baseline, and utilization at most 5 %. If not, foreign
-  load is present, and **every probe of that cell is invalid** (`result.json` `valid: false`,
-  `guard_postrun.json`).
+  requests. A footprint taken at ready made the first guard trip on our own engine
+  (`*_guardcheck2-r16`). The reference is total used with the engine warmed up and idle, taken
+  after the warmup burst. Warmup is checked for idle utilization only.
+- **Per probe:** an idle window before and after the probe, and 1 s sampling during it. Idle
+  windows wait 1.5 s, then sample 3 s, because NVML utilization is a trailing average. The probe
+  is **invalid** if total used rises more than **swing + 256 MiB** above the reference, or if
+  idle-window utilization goes above **5 %**.
+- **Post-run residual (attribution-free):** after our engine exits, the **minimum** of a 3 s
+  window minus the baseline must be ≤ swing + 256 MiB, and utilization ≤ 5 %. Memory a game holds
+  persists, so it shows in the minimum; a single compositor spike doesn't. Otherwise **every probe
+  of the cell is invalid** (`result.json` `valid: false`, `guard_postrun.json`).
+- The reproduction scripts under `scripts/repro/` run the same calibration and post-run check.
 - **Host CPU** not attributable to the engine's process group or the load generator is recorded
   every second, from `/proc` plus `/proc/stat` steal time, in `guard.json` and `summary.json`.
   It does not gate validity. A Windows process's CPU use is not visible inside the WSL VM

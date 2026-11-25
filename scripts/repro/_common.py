@@ -12,6 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
+from bench import guard as G  # noqa: E402
 from bench.correctness.engine_probe import run_jobs  # noqa: E402
 from bench.engines.base import EngineConfig, make_engine  # noqa: E402
 from bench.repo_env import require_repo_env  # noqa: E402
@@ -37,6 +38,11 @@ def engine(name: str, tag: str, n_adapters: int = 4, **cfg_kw):
     snapshot_env(run_dir, {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[name])
     cfg = EngineConfig(model=MODEL, max_loras=max(1, n_adapters), max_cpu_loras=max(1, n_adapters), **cfg_kw)
     e = make_engine(name, cfg, run_dir)
+    th = G.GuardThresholds()
+    cal = G.calibrate(th)
+    write_json(run_dir / "guard_calibration.json", cal)
+    if cal["tripped"]:
+        raise G.GuardTripped("pre-launch: " + "; ".join(cal["reasons"]))
     try:
         e.launch_calibrated()
         names = json.loads((ADAPTER_DIR / "manifest.json").read_text())["adapters"][:n_adapters]
@@ -45,6 +51,10 @@ def engine(name: str, tag: str, n_adapters: int = 4, **cfg_kw):
     finally:
         e.shutdown()
         write_json(run_dir / "engine.json", e.info)
+        post = G.postrun_check(cal["baseline_mib"], cal["swing_mib"], th)
+        write_json(run_dir / "guard_postrun.json", post)
+        if post["tripped"]:
+            raise G.GuardTripped("post-run: " + "; ".join(post["reasons"]))
 
 
 def run(e, jobs, concurrent=False):
