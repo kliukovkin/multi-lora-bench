@@ -217,7 +217,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
             raise RuntimeError(f"equal_kv: engine reports {kv['kv_tokens']} KV tokens, wanted {ec.kv_tokens}")
         result["kv"] = kv
         result["calibration"] = engine.info["calibration"][-1]
-        result["prep"] = prep(engine, catalog, vocab, run_dir, c.get("prep") or {})
+        prep_opts = dict(c.get("prep") or {})
+        touch = prep_opts.pop("touch_all_adapters", True)          # C22: default on
+        result["prep"] = prep(engine, catalog, vocab, run_dir, prep_opts)
         warmup(engine, catalog, vocab, run_dir / "warmup")
         ref_w = G.idle_window(GUARD)
         engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in ref_w)
@@ -225,6 +227,19 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         ctx = Ctx(engine, catalog, vocab, slo, events, cell_id, deadline, run_dir)
         base = {k: c[k] for k in ("input_len", "output_len", "seed") if k in c}
         base["sampler"] = c.get("sampler", "zipf:1.2")
+        # C22: one untouched probe first (the cold-catalog number; only the 16 warmup adapters have been
+        # used), then one request to every catalog adapter, then the scored probes.
+        cold = c.get("cold_probe", {})
+        if cold is not False and touch:
+            rate = cold.get("rate") if isinstance(cold, dict) else None
+            if rate is None:
+                rate = (c["probes"][0]["rate"] if c.get("probes") else (c.get("goodput") or {}).get("lo")
+                        or ((c.get("dense") or {}).get("coarse") or {}).get("lo", 4.0))
+            spec = LoadSpec(rate=float(rate), duration_s=float(cold.get("duration", 90) if isinstance(cold, dict) else 90),
+                            **{**base, "seed": base.get("seed", 0) + 99})
+            result["cold_catalog"] = ctx.probe(f"cold:{float(rate):.4f}", spec)
+        if touch:
+            result["prep"].update(prep(engine, catalog, vocab, run_dir, {"touch_all_adapters": True}))
         if "probes" in c:
             result["probes"] = {}
             for p in c["probes"]:

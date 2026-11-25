@@ -218,3 +218,9 @@ clean. Fix: a `spawn`ed scraper process, line filtering by name prefix, and only
 `lora_requests_info` series (its value is the last-update timestamp).
 Rejected: longer scrape periods (the stalls would remain); dropping the scrape (KV usage is required).
 All dense probes invalidated by send lag before 06:05 are kept and listed in STAGE0B.
+
+**Owner, 2026-11-25:** C15–C26 accepted. **C22 is now the default** in `bench/matrix.py`. Every cell
+runs one untouched **cold-catalog probe** (90 s at the cell's first rate, key `cold:<rate>`; only the
+16 warmup adapters have been used), reported separately in `result.json["cold_catalog"]` and never
+used by a search or fit. It then sends one request to every catalog adapter, then runs the scored
+probes. Disable with `prep: {touch_all_adapters: false}` or `cold_probe: false`.
