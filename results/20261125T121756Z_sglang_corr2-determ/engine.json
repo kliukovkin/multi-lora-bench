@@ -1,0 +1,153 @@
+{
+  "engine": "sglang",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 4096,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 8,
+    "max_cpu_loras": 9,
+    "max_lora_rank": 128,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": true,
+    "memory_arm": "equal_loaded",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {}
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "mem_fraction_static": 0.6882
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 13.364,
+      "loaded_peak_footprint_gib": null,
+      "calibrated_on": "ready",
+      "footprint_gib": 13.364,
+      "error_gib": 3.364,
+      "startup_s": 27.6,
+      "kv": null,
+      "shutdown": "exited 1 after SIGINT"
+    },
+    {
+      "attempt": 1,
+      "log": "server.calib1.log",
+      "knobs": {
+        "mem_fraction_static": 0.4567
+      },
+      "budget_adjust_gib": -3.364,
+      "ready_footprint_gib": 9.978,
+      "loaded_peak_footprint_gib": null,
+      "calibrated_on": "ready",
+      "footprint_gib": 9.978,
+      "error_gib": -0.022,
+      "startup_s": 26.6,
+      "kv": null
+    }
+  ],
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1099,
+    "free": 14879
+  },
+  "mapped_knobs": {
+    "mem_fraction_static": 0.4567
+  },
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-sglang/bin/python",
+    "-m",
+    "sglang.launch_server",
+    "--model-path",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--random-seed",
+    "0",
+    "--max-running-requests",
+    "64",
+    "--context-length",
+    "2048",
+    "--chunked-prefill-size",
+    "4096",
+    "--max-prefill-tokens",
+    "4096",
+    "--cuda-graph-max-bs-decode",
+    "64",
+    "--mem-fraction-static",
+    "0.4567",
+    "--disable-radix-cache",
+    "--enable-lora",
+    "--max-loras-per-batch",
+    "8",
+    "--max-loaded-loras",
+    "9",
+    "--max-lora-rank",
+    "128",
+    "--lora-target-modules",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    "--enable-metrics",
+    "--enable-deterministic-inference"
+  ],
+  "env_overrides": {
+    "CUDA_HOME": "/home/rogger/multi-lora-bench/.cache/cuda-home-.venv-sglang"
+  },
+  "startup_s": 26.6,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 11316,
+    "free": 4662
+  },
+  "shutdown": "exited 1 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1099,
+    "free": 14879
+  },
+  "budget_calibrated": true,
+  "adapter_register_ms": {
+    "lora0000": 20.16,
+    "lora0001": 42.3,
+    "lora0002": 41.43,
+    "lora0003": 42.69,
+    "m0000": 72.89,
+    "m0002": 26.14,
+    "m0003": 135.08,
+    "m0015": 256.22,
+    "neg-alpha2-lora0000": 44.66
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 11316,
+    "free": 4662
+  },
+  "footprint_gib": 9.978,
+  "budget_error_gib": -0.022,
+  "kv_after_register": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 11747,
+    "kv_gib": 1.255
+  }
+}

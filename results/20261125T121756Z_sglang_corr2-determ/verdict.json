@@ -1,0 +1,130 @@
+{
+  "pass": true,
+  "primary_criterion": {
+    "separation_closest_wrong_over_worst_correct": 4.9374719298538166,
+    "min_required": 2.0,
+    "identity_all_correct": true,
+    "pass": true
+  },
+  "secondary_tolerance_criterion_pass": true,
+  "adversarial_noise": {
+    "n_items": 36,
+    "repeats_per_item": 10,
+    "abs_mean_dev_max": 0.0,
+    "abs_per_token_dev_max": 0.0,
+    "delta_mean_dev_max": 0.0
+  },
+  "n_decided_negative": 51,
+  "n_excluded_no_power": 17,
+  "excluded_no_power_by_passage": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 17
+  },
+  "engine": "sglang",
+  "deterministic": true,
+  "k": 3.0,
+  "abs_min": 0.005,
+  "prefill_tolerance": 0.11070961236857163,
+  "prefill_noise_floor": {
+    "engine_repeat_delta_mean_abs_max": 0.0,
+    "engine_vs_hf_base_abs_mean_max": 0.03690320412285721,
+    "engine_adversarial_delta_mean_abs_max": 0.0
+  },
+  "reference_bf16_implementation_error": {
+    "hf_bf16_vs_fp32_delta_mean_abs_max": 0.09914646833027346,
+    "hf_bf16_vs_fp32_base_abs_mean_max": 0.062910875740327
+  },
+  "decode_tolerance": 0.11070961236857163,
+  "decode_noise_floor": {
+    "engine_vs_hf_base_abs_mean_max": 0.03690320412285721,
+    "engine_repeat_abs_mean_max": 0.0
+  },
+  "worst_correct_prefill_residual": 0.10419003539867376,
+  "closest_decided_negative": 0.5144353751514272,
+  "n_underpowered": 17,
+  "by_test": {
+    "prefill_isolated_base": {
+      "n": 4,
+      "ok": 4,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "prefill_isolated": {
+      "n": 32,
+      "ok": 32,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.007874044239695236,
+      "max": 0.10419003539867376
+    },
+    "prefill_mixed_batch": {
+      "n": 64,
+      "ok": 64,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.007874044239695236,
+      "max": 0.10419003539867376
+    },
+    "prefill_mixed_batch_base": {
+      "n": 8,
+      "ok": 8,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "prefill_adversarial_batch": {
+      "n": 320,
+      "ok": 320,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.007874044239695236,
+      "max": 0.10419003539867376
+    },
+    "neg_wrong_adapter": {
+      "n": 32,
+      "ok": 24,
+      "failed": 0,
+      "underpowered": 8,
+      "min": 0.1165959068323223,
+      "max": 1.4637983360081603
+    },
+    "neg_vs_base_model": {
+      "n": 32,
+      "ok": 24,
+      "failed": 0,
+      "underpowered": 8,
+      "min": 0.14181219873370277,
+      "max": 1.5176412447385588
+    },
+    "neg_alpha2_scaling_bug": {
+      "n": 4,
+      "ok": 3,
+      "failed": 0,
+      "underpowered": 1,
+      "min": 1.3412019560068555,
+      "max": 2.9376205227320664
+    },
+    "decode_isolated": {
+      "n": 36,
+      "ok": 36,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0001534350957221875,
+      "max": 0.023340521336194797
+    },
+    "decode_mixed_batch": {
+      "n": 72,
+      "ok": 72,
+      "failed": 0,
+      "underpowered": 0,
+      "min": 0.0001534350957221875,
+      "max": 0.023340521336194797
+    }
+  },
+  "failures": []
+}

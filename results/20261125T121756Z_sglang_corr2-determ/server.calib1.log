@@ -1,0 +1,1478 @@
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py:71: UserWarning: 'python -m sglang.launch_server' is still supported, but 'sglang serve' is the recommended entrypoint.
+  Example: sglang serve --model-path <model> [options]
+  warnings.warn(
+[2026-11-25 04:18:31] FlashInfer allreduce fusion is forcibly disabled via --enforce-disable-flashinfer-allreduce-fusion.
+[2026-11-25 04:18:31] Sampling backend is set to pytorch for deterministic inference.
+[2026-11-25 04:18:31] Attention backend not specified. Falling back to 'flashinfer' for deterministic inference. You can explicitly set --attention-backend to one of ['ascend', 'fa3', 'fa4', 'flashinfer', 'intel_xpu', 'triton'].
+[2026-11-25 04:18:31] Currently radix cache is not compatible with flashinfer attention backend for deterministic inference. It will be supported in the future.
+[2026-11-25 04:18:32] server_args={'model_path': 'Qwen/Qwen3-1.7B', 'tokenizer_path': 'Qwen/Qwen3-1.7B', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer_init': False, 'load_format': 'auto', 'model_loader_extra_config': '{}', 'trust_remote_code': False, 'context_length': 2048, 'is_embedding': False, 'enable_multimodal': None, 'revision': None, 'model_impl': 'auto', 'model_config_parser': 'auto', 'json_model_override_args': '{}', 'dtype': 'bfloat16', 'quantization': None, 'quantization_param_path': None, 'kv_cache_dtype': 'auto', 'enable_fp32_lm_head': False, 'modelopt_quant': None, 'modelopt_checkpoint_restore_path': None, 'modelopt_checkpoint_save_path': None, 'modelopt_export_path': None, 'quantize_and_serve': False, 'rl_quant_profile': None, 'enable_tf32_matmul': False, 'mem_fraction_static': 0.4567, 'max_running_requests': 64, 'max_queued_requests': None, 'max_total_tokens': None, 'chunked_prefill_size': 4096, 'prefill_decode_interval': 0, 'enable_dynamic_chunking': False, 'max_prefill_tokens': 4096, 'prefill_max_requests': None, 'schedule_policy': 'fcfs', 'enable_priority_scheduling': False, 'disable_priority_preemption': False, 'default_priority_value': None, 'abort_on_priority_when_disabled': False, 'schedule_low_priority_values_first': False, 'priority_scheduling_preemption_threshold': 10, 'retraction_policy': 'length', 'schedule_conservativeness': 1.0, 'page_size': 1, 'c128_page_size': 16, 'swa_full_tokens_ratio': 0.8, 'disable_hybrid_swa_memory': False, 'radix_eviction_policy': 'lru', 'radix_eviction_policy_config': None, 'prefill_only_disable_kv_cache': False, 'disable_radix_cache': True, 'enable_page_major_kv_layout': False, 'enable_unified_memory': False, 'disable_chunked_prefix_cache': False, 'disable_overlap_schedule': False, 'num_continuous_decode_steps': 1, 'scheduler_recv_interval': 1, 'enable_mixed_chunk': False, 'nccl_port': None, 'dist_timeout': None, 'dist_init_addr': None, 'gated_launch_port': None, 'nnodes': 1, 'node_rank': 0, 'tp_size': 1, 'dcp_size': 1, 'pp_size': 1, 'pp_max_micro_batch_size': None, 'pp_async_batch_depth': 0, 'dp_size': 1, 'attn_dp_size': 1, 'load_balance_method': 'round_robin', 'attn_cp_size': 1, 'moe_dp_size': 1, 'dwdp_size': 1, 'dcp_comm_backend': 'ag_rs', 'dcp_replicate_q_proj': None, 'enable_prefill_cp': False, 'cp_strategy': None, 'enable_dsa_cache_layer_split': False, 'enable_cp_decode_attn_tp': False, 'enable_kv_cache_sharding': False, 'enable_dp_attention': False, 'enable_dp_attention_local_control_broadcast': False, 'enable_dp_lm_head': False, 'enable_tp_lm_head_all_to_all': False, 'enable_attn_tp_input_scattered': False, 'enable_shared_experts_attn_tp': False, 'shared_experts_tp_size': None, 'enable_dense_mlp_attn_tp': False, 'enable_layernorm_sp': False, 'disable_attn_tp_gather': False, 'enable_p2p_check': False, 'device': 'cuda', 'base_gpu_id': 0, 'gpu_id_step': 1, 'random_seed': 0, 'mlx_enable_sampling': False, 'watchdog_timeout': 300, 'soft_watchdog_timeout': None, 'sleep_on_idle': False, 'use_ray': False, 'custom_sigquit_handler': None, 'numa_node': None, 'gc_threshold': None, 'host': '127.0.0.1', 'port': 8000, 'fastapi_root_path': '', 'smg_grpc_mode': False, 'grpc_mode': False, 'grpc_port': None, 'grpc_worker_threads': 4, 'sidecar': None, 'sidecar_args': None, 'skip_server_warmup': False, 'warmups': None, 'enable_http2': False, 'http2_max_concurrent_streams': 200, 'http2_initial_connection_window_size': 1048576, 'ssl_keyfile': None, 'ssl_certfile': None, 'ssl_ca_certs': None, 'ssl_keyfile_password': None, 'enable_ssl_refresh': False, 'api_key': None, 'admin_api_key': None, 'served_model_name': 'Qwen/Qwen3-1.7B', 'weight_version': 'default', 'chat_template': None, 'trust_request_chat_template': False, 'hf_chat_template_name': None, 'completion_template': None, 'file_storage_path': None, 'enable_cache_report': False, 'return_input_ids': False, 'return_output_ids': False, 'reasoning_parser': None, 'default_chat_template_kwargs': None, 'strip_thinking_cache': False, 'enable_strict_thinking': False, 'tool_call_parser': None, 'tool_server': None, 'sampling_defaults': 'model', 'asr_max_buffer_seconds': 60, 'asr_max_concurrent_sessions': 32, 'preferred_sampling_params': None, 'allow_auto_truncate': False, 'stream_interval': 1, 'batch_notify_size': 16, 'stream_response_default_include_usage': False, 'incremental_streaming_output': False, 'enable_streaming_session': False, 'enable_session_radix_cache': False, 'log_level': 'info', 'log_level_http': None, 'log_requests': False, 'log_requests_level': 2, 'log_requests_format': 'text', 'log_requests_target': None, 'uvicorn_access_log_exclude_prefixes': [], 'crash_dump_folder': None, 'show_time_cost': False, 'enable_metrics': True, 'smg_http_sidecar_port': None, 'enable_mfu_metrics': False, 'enable_metrics_for_all_schedulers': False, 'load_snapshot_publish_interval': 15, 'tokenizer_metrics_custom_labels_header': 'x-custom-labels', 'tokenizer_metrics_allowed_custom_labels': None, 'extra_metric_labels': None, 'bucket_time_to_first_token': None, 'bucket_inter_token_latency': None, 'bucket_e2e_request_latency': None, 'prompt_tokens_buckets': None, 'generation_tokens_buckets': None, 'gc_warning_threshold_secs': 0.0, 'decode_log_interval': 40, 'enable_request_time_stats_logging': False, 'kv_events_config': None, 'load_publish_endpoint': None, 'enable_forward_pass_metrics': False, 'forward_pass_metrics_worker_id': '', 'forward_pass_metrics_ipc_name': None, 'enable_trace': False, 'trace_modules': 'request', 'otlp_traces_endpoint': 'localhost:4317', 'export_metrics_to_file': False, 'export_metrics_to_file_dir': None, 'stat_loggers': None, 'constrained_json_whitespace_pattern': None, 'constrained_json_disable_any_whitespace': False, 'constrained_json_max_whitespace_cnt': None, 'attention_backend': 'flashinfer', 'decode_attention_backend': None, 'enable_lean_attention': None, 'prefill_attention_backend': None, 'sampling_backend': 'pytorch', 'grammar_backend': 'xgrammar', 'radix_cache_backend': None, 'mm_attention_backend': None, 'fp8_gemm_runner_backend': 'auto', 'fp4_gemm_runner_backend': 'auto', 'bf16_gemm_backend': 'auto', 'dsa_prefill_backend': None, 'dsv4_prefill_backend': 'auto', 'dsa_decode_backend': None, 'dsa_paged_mqa_logits_backend': 'auto', 'dsa_topk_backend': 'sgl-kernel', 'disable_flashinfer_autotune': False, 'flashinfer_autotune_skip_ops': None, 'mamba_backend': 'triton', 'cuda_graph_config': {'decode': {'backend': 'full', 'max_bs': 64, 'bs': [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}, 'prefill': {'backend': 'breakable', 'max_bs': 4096, 'bs': [4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3328, 3584, 3840, 4096], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}}, 'cuda_graph_backend_decode': None, 'cuda_graph_backend_prefill': None, 'cuda_graph_max_bs_decode': 64, 'cuda_graph_max_bs_prefill': None, 'cuda_graph_bs_decode': None, 'cuda_graph_bs_prefill': None, 'cuda_graph_prefill_max_context': None, 'disable_prefill_cuda_graph': False, 'disable_decode_cuda_graph': False, 'disable_cuda_graph': False, 'disable_cuda_graph_padding': False, 'enable_profile_cuda_graph': False, 'enable_cudagraph_gc': False, 'debug_cuda_graph': False, 'enable_layerwise_nvtx_marker': False, 'enable_nccl_nvls': False, 'enable_symm_mem': False, 'triton_attention_reduce_in_fp32': False, 'triton_attention_num_kv_splits': 8, 'triton_attention_split_tile_size': None, 'flashinfer_mla_disable_ragged': False, 'enable_fused_qk_norm_rope': None, 'enable_precise_embedding_interpolation': False, 'enable_fused_moe_sum_all_reduce': False, 'enable_deepseek_v4_fp4_indexer': False, 'disable_custom_all_reduce': False, 'enable_mscclpp': False, 'enable_torch_symm_mem': False, 'enable_scattered_sconv': False, 'pre_warm_nccl': False, 'boundary_reduction': 'ar', 'enable_quant_communications': False, 'enable_flashinfer_allreduce_fusion': False, 'enforce_disable_flashinfer_allreduce_fusion': True, 'flashinfer_allreduce_fusion_backend': None, 'enable_aiter_allreduce_fusion': False, 'enable_torch_compile': False, 'enable_torch_compile_debug_mode': False, 'torch_compile_max_bs': 32, 'speculative_algorithm': None, 'uno_lora_path': None, 'speculative_draft_model_path': None, 'speculative_draft_model_revision': None, 'speculative_draft_load_format': None, 'speculative_num_steps': None, 'speculative_eagle_topk': None, 'speculative_num_draft_tokens': None, 'speculative_dflash_block_size': None, 'speculative_dspark_block_size': None, 'speculative_dspark_sps_table_path': None, 'speculative_dspark_confidence_sts_path': None, 'speculative_dspark_align_verify_tokens_to_graph_tier': False, 'speculative_accept_threshold_single': 1.0, 'speculative_accept_threshold_acc': 1.0, 'speculative_use_rejection_sampling': False, 'speculative_token_map': None, 'speculative_attention_mode': 'prefill', 'speculative_draft_attention_backend': None, 'speculative_dsa_topk_backend': 'sgl-kernel', 'speculative_draft_kv_cache_dtype': None, 'speculative_draft_window_size': None, 'speculative_moe_runner_backend': 'auto', 'speculative_moe_a2a_backend': None, 'speculative_enable_w4a4_mxfp4_megamoe': None, 'speculative_draft_model_quantization': None, '_speculative_draft_quantization_explicitly_set': False, 'enable_multi_layer_eagle': False, 'speculative_adaptive': False, 'speculative_adaptive_config': None, 'decoupled_spec_bind_endpoint': None, 'decoupled_spec_connect_endpoints': None, 'decoupled_spec_rank': None, 'decoupled_spec_role': 'null', 'spec_trace_dir': None, 'speculative_ngram_min_bfs_breadth': 1, 'speculative_ngram_max_bfs_breadth': 10, 'speculative_ngram_match_type': 'BFS', 'speculative_ngram_max_trie_depth': 18, 'speculative_ngram_capacity': 10000000, 'speculative_ngram_external_corpus_path': None, 'speculative_ngram_external_sam_budget': 0, 'speculative_ngram_external_corpus_max_tokens': 10000000, 'ep_size': 1, 'moe_a2a_backend': 'none', 'enable_w4a4_mxfp4_megamoe': False, 'deepep_v2_mode': 'direct', 'moe_runner_backend': 'auto', 'flashinfer_mxfp4_moe_precision': 'default', 'deepep_mode': 'auto', 'fuseep_mode': 2, 'deepep_dispatcher_output_dtype': 'auto', 'ep_num_redundant_experts': 0, 'ep_dispatch_algorithm': None, 'init_expert_location': 'trivial', 'enable_eplb': False, 'eplb_algorithm': 'auto', 'eplb_rebalance_num_iterations': 1000, 'eplb_rebalance_layers_per_chunk': None, 'eplb_min_rebalancing_utilization_threshold': 1.0, 'expert_distribution_recorder_mode': None, 'expert_distribution_recorder_buffer_size': 1000, 'expert_balancedness_report_mode': 'off', 'deepep_config': None, 'moe_dense_tp_size': None, 'elastic_ep_backend': None, 'enable_elastic_expert_backup': False, 'mooncake_ib_device': None, 'enable_waterfill': False, 'ep_join_mode': None, 'ep_join_rank_offset': 0, 'elastic_ep_initial_size': None, 'max_ep_size': None, 'elastic_ep_scale_timeout': 600, 'disable_flashinfer_cutlass_moe_fp4_allgather': False, 'disable_shared_experts_fusion': False, 'enforce_shared_experts_fusion': False, 'max_mamba_cache_size': None, 'mamba_ssm_dtype': None, 'mamba_max_states_per_path': -1, 'enable_mamba_cache_stochastic_rounding': False, 'mamba_cache_philox_rounds': 0, 'mamba_full_memory_ratio': 0.9, 'mamba_radix_cache_strategy': 'auto', 'uses_mamba_radix_cache': False, 'mamba_track_interval': 256, 'enable_int8_mamba_checkpoint': False, 'int8_mamba_ckpt_size': None, 'linear_attn_backend': 'triton', 'linear_attn_decode_backend': None, 'linear_attn_prefill_backend': None, 'linear_attn_verify_backend': None, 'enable_linear_replayssm': False, 'linear_replayssm_cache_len': 16, 'enable_linear_replayssm_spec': False, 'enable_hierarchical_cache': False, 'hicache_host_memory_mode': 'cache', 'hicache_ratio': 2.0, 'hicache_size': 0, 'hicache_write_policy': 'write_through', 'hicache_io_backend': 'kernel', 'hicache_mem_layout': 'page_first', 'hicache_storage_backend': None, 'hicache_storage_prefetch_policy': 'timeout', 'hicache_storage_backend_extra_config': None, 'hicache_storage_prefetch_retry_poll_interval': 8, 'hicache_storage_prefetch_retry_max_attempts': 8, 'enable_unified_cache_external_linker': False, 'unified_cache_external_linker_backend': 'mooncake', 'enable_hisparse': False, 'hisparse_config': None, 'enable_broadcast_mm_inputs_process': False, 'enable_prefix_mm_cache': False, 'mm_enable_dp_encoder': False, 'mm_process_config': {}, 'mm_processor_worker_num': 0, 'mm_io_worker_num': 0, 'allowed_media_domains': [], 'media_url_max_file_size_mb': 64, 'mm_preprocess_cache_size_mb': None, 'trust_mm_content_hashes': False, 'limit_mm_data_per_request': None, 'enable_mm_global_cache': False, 'image_processor_backend': 'auto', 'mm_global_cache_backend': 'mooncake', 'disable_fast_image_processor': False, 'mm_feature_transport': 'cpu', 'enable_lora': True, 'enable_lora_overlap_loading': False, 'max_lora_rank': 128, 'lora_target_modules': {'v_proj', 'up_proj', 'k_proj', 'gate_proj', 'q_proj', 'o_proj', 'down_proj'}, 'lora_paths': [], 'max_loaded_loras': 9, 'max_loras_per_batch': 8, 'lora_eviction_policy': 'lru', 'lora_backend': 'csgmv', 'max_lora_chunk_size': 16, 'experts_shared_outer_loras': None, 'lora_use_virtual_experts': False, 'lora_strict_loading': False, 'lora_drain_wait_threshold': 0.0, 'enable_two_batch_overlap': False, 'enable_single_batch_overlap': False, 'tbo_token_distribution_threshold': 0.48, 'cpu_offload_gb': 0, 'offload_group_size': -1, 'offload_num_in_group': 1, 'offload_prefetch_step': 1, 'offload_mode': 'cpu', 'enable_lmcache': False, 'lmcache_config_file': None, 'enable_flexkv': False, 'flexkv_config_file': None, 'kt_weight_path': None, 'kt_method': 'AMXINT4', 'kt_cpuinfer': None, 'kt_threadpool_count': 2, 'kt_num_gpu_experts': None, 'kt_max_deferred_experts_per_token': None, 'dllm_algorithm': None, 'dllm_algorithm_config': None, 'dllm_fdfo': True, 'disaggregation_mode': 'null', 'disaggregation_transfer_backend': 'mooncake', 'disaggregation_bootstrap_port': 8998, 'disaggregation_ib_device': None, 'disaggregation_decode_enable_radix_cache': False, 'disaggregation_decode_enable_offload_kvcache': False, 'disaggregation_decode_retraction_backup': None, 'num_reserved_decode_tokens': 512, 'disaggregation_decode_extra_slots': None, 'disaggregation_decode_polling_interval': 1, 'optimistic_prefill_attempts': 0, 'encoder_only': False, 'language_only': False, 'language_model_only': False, 'encoder_transfer_backend': 'zmq_to_scheduler', 'encoder_urls': [], 'encoder_bootstrap_port': 8997, 'encoder_register_urls': [], 'enable_adaptive_dispatch_to_encoder': False, 'enable_pdmux': False, 'pdmux_config_path': None, 'sm_group_num': 8, 'startup_weight_load_mode': 'serial', 'custom_weight_loader': [], 'weight_loader_disable_mmap': False, 'weight_loader_prefetch_checkpoints': False, 'weight_loader_prefetch_num_threads': 4, 'weight_loader_drop_cache_after_load': False, 'remote_instance_weight_loader_seed_instance_ip': None, 'remote_instance_weight_loader_seed_instance_service_port': None, 'remote_instance_weight_loader_send_weights_group_ports': None, 'remote_instance_weight_loader_backend': 'nccl', 'remote_instance_weight_loader_start_seed_via_transfer_engine': False, 'engine_info_bootstrap_port': 6789, 'modelexpress_config': None, 'download_dir': None, 'model_checksum': None, 'delete_ckpt_after_loading': False, 'decrypted_config_file': None, 'decrypted_draft_config_file': None, 'checkpoint_engine_wait_weights_before_ready': False, 'enable_prefill_delayer': False, 'prefill_delayer_max_delay_passes': 30, 'prefill_delayer_token_usage_low_watermark': None, 'prefill_delayer_forward_passes_buckets': None, 'prefill_delayer_wait_seconds_buckets': None, 'prefill_delayer_queue_min_ratio': None, 'prefill_delayer_max_delay_ms': None, 'min_free_slots_delay': None, 'enable_deterministic_inference': True, 'rl_on_policy_target': None, 'kv_canary': 'none', 'kv_canary_real_data': 'none', 'kv_canary_sweep_interval': 0, 'enable_dynamic_batch_tokenizer': False, 'dynamic_batch_tokenizer_batch_size': 32, 'dynamic_batch_tokenizer_batch_timeout': 0.002, 'enable_tokenizer_batch_encode': False, 'disable_tokenizer_batch_decode': False, 'debug_tensor_dump_output_folder': None, 'debug_tensor_dump_layers': None, 'debug_tensor_dump_input_file': None, 'enable_memory_saver': False, 'enable_weights_cpu_backup': False, 'enable_draft_weights_cpu_backup': False, 'enable_custom_logit_processor': False, 'enable_return_hidden_states': False, 'return_hidden_states_mode': None, 'enable_return_routed_experts': False, 'enable_return_indexer_topk': False, 'sampling_mask_max_tokens': 4096, 'disable_outlines_disk_cache': False, 'enable_mis': False, 'weight_cache_mode': 'off', 'weight_cache_socket': None, 'weight_cache_timeout': 1800, 'forward_hooks': None, 'msprobe_dump_config': None, 'ple_offload_embedding': None, 'ple_offload_backend': 'pinned', 'ple_offload_dir': None, 'disaggregation_enable_kv_checksum': False, 'enable_pd_role_switch': False, 'speculative_domino_candidate_pool_size': 2048, 'flashinfer_a2a_dispatch_type': None, 'cuda_graph_max_seq_len_prefill': None, 'prefill_kv_cache_dequant_dtype': 'auto', 'dsv4_attn_backend': 'auto', 'otlp_service_name': None, '_radix_eviction_policy_explicitly_set': False, 'hicache_host_memory_fraction': 0.8, 'enable_linker_mla_dedup': False, '_swa_full_tokens_ratio_explicitly_set': False, 'swa_prefix_tails': None, 'enable_encoder_swa_bounded_replay': False, 'enable_decoder_swa_bounded_replay': None, 'enable_response_store': False, 'disaggregation_decode_host_receive_threshold': 1.0, 'qsa_indexer_dtype': 'auto', 'disaggregation_decode_allocation_policy': 'early', 'speculative_boundary_reduction': 'ar', 'speculative_use_block_verification': False, 'speculative_draft_sink_size': None, 'disable_aiter_allreduce_fusion_in_prefill': False, 'disable_aiter_allreduce_fusion_in_decode': False, 'enable_amd_monokernel': False, 'dsa_triton_union': 0, 'enable_dsa_fused_indexer': None, 'enable_cp_tp_group_sharing': False, 'enable_watermark': False, 'watermark_config': '<redacted>', 'watermark_key': '<redacted>', 'watermark_key_b': '<redacted>', 'watermark_context_window': 4, 'watermark_mixing_probability': 0.5, 'watermark_max_probability': 1.0, 'watermark_default_enabled': False, 'watermark_enforce_all': False, 'grpc_response_timeout_secs': 300, 'enable_paged_experts': False, 'paged_experts_num_resident': None, 'enable_nvidia_megakernel': False, 'enable_megamoe_for_layernorm_sp': False, 'enable_http_worker_reuseport': False, 'prefill_decode_interval_min_bs': 0, 'unified_cache_external_linker_config': None, 'enable_return_aux_hidden_states': False, 'aux_hidden_state_capture': None, 'return_aux_hidden_state_layer_ids': None}
+[2026-11-25 04:18:33] Using default HuggingFace chat template with detected content format: string
+[2026-11-25 04:18:33] Auto-detected template features: reasoning_config=ReasoningToggleConfig(toggle_param='enable_thinking', default_enabled=True, special_case=None, effort_kwarg=None), reasoning_parser=qwen3, tool_call_parser=qwen
+[2026-11-25 04:18:38] Init parallel begin.
+[2026-11-25 04:18:39] Init parallel ends. elapsed=0.18 s
+[2026-11-25 04:18:39] Memory baseline taken. mem usage=0.00 GB
+[2026-11-25 04:18:40] Load weight begin. avail mem=14.53 GB
+[2026-11-25 04:18:40] Found local HF snapshot for Qwen/Qwen3-1.7B at /home/rogger/multi-lora-bench/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e; skipping download.
+Multi-thread loading shards:   0% Completed | 0/2 [00:00<?, ?it/s]Multi-thread loading shards:  50% Completed | 1/2 [00:00<00:00,  4.80it/s][2026-11-25 04:18:40] Parameter lm_head.weight not found in params_dict
+Multi-thread loading shards: 100% Completed | 2/2 [00:00<00:00,  9.56it/s]
+[2026-11-25 04:18:40] Error querying CC state: Not Supported
+[2026-11-25 04:18:40] Load weight end. elapsed=0.35 s, type=Qwen3ForCausalLM, avail mem=11.25 GB, mem usage=3.28 GB.
+[2026-11-25 04:18:40] Using csgmv as backend of LoRA kernels.
+[2026-11-25 04:18:41] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 11747, K size: 0.63 GB, V size: 0.63 GB
+[2026-11-25 04:18:41] Memory pool end. avail mem=7.90 GB
+[2026-11-25 04:18:42] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3328, 3584, 3840, 4096], avail mem=5.86 GB
+  0%|          | 0/50 [00:00<?, ?it/s]Capturing prefill shape (num_tokens=4096 avail_mem=5.86 GB):   0%|          | 0/50 [00:00<?, ?it/s][2026-11-25 04:18:42] LoRA shrink (K=2048, R=128): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-25 04:18:42] LoRA expand (K=4096, R=128): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-25 04:18:42] LoRA shrink (K=2048, R=128): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-25 04:18:42] LoRA expand (K=2048, R=128): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-25 04:18:42] LoRA shrink (K=2048, R=128): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+[2026-11-25 04:18:42] LoRA expand (K=12288, R=128): no tuned config, using defaults {'BLOCK_N': 64, 'BLOCK_K': 16}
+[2026-11-25 04:18:42] LoRA shrink (K=6144, R=128): no tuned config, using defaults {'BLOCK_N': 16, 'BLOCK_K': 256}
+Capturing prefill shape (num_tokens=4096 avail_mem=5.86 GB):   2%|▏         | 1/50 [00:00<00:14,  3.32it/s]Capturing prefill shape (num_tokens=3840 avail_mem=5.14 GB):   2%|▏         | 1/50 [00:00<00:14,  3.32it/s]Capturing prefill shape (num_tokens=3840 avail_mem=5.14 GB):   4%|▍         | 2/50 [00:00<00:17,  2.78it/s]Capturing prefill shape (num_tokens=3584 avail_mem=5.09 GB):   4%|▍         | 2/50 [00:00<00:17,  2.78it/s]Capturing prefill shape (num_tokens=3584 avail_mem=5.09 GB):   6%|▌         | 3/50 [00:00<00:15,  3.09it/s]Capturing prefill shape (num_tokens=3328 avail_mem=5.08 GB):   6%|▌         | 3/50 [00:00<00:15,  3.09it/s]Capturing prefill shape (num_tokens=3328 avail_mem=5.08 GB):   8%|▊         | 4/50 [00:01<00:13,  3.36it/s]Capturing prefill shape (num_tokens=3072 avail_mem=5.07 GB):   8%|▊         | 4/50 [00:01<00:13,  3.36it/s]Capturing prefill shape (num_tokens=3072 avail_mem=5.07 GB):  10%|█         | 5/50 [00:01<00:12,  3.60it/s]Capturing prefill shape (num_tokens=2816 avail_mem=5.06 GB):  10%|█         | 5/50 [00:01<00:12,  3.60it/s]Capturing prefill shape (num_tokens=2816 avail_mem=5.06 GB):  12%|█▏        | 6/50 [00:01<00:11,  3.86it/s]Capturing prefill shape (num_tokens=2560 avail_mem=5.06 GB):  12%|█▏        | 6/50 [00:01<00:11,  3.86it/s]Capturing prefill shape (num_tokens=2560 avail_mem=5.06 GB):  14%|█▍        | 7/50 [00:01<00:10,  4.13it/s]Capturing prefill shape (num_tokens=2304 avail_mem=5.05 GB):  14%|█▍        | 7/50 [00:01<00:10,  4.13it/s]Capturing prefill shape (num_tokens=2304 avail_mem=5.05 GB):  16%|█▌        | 8/50 [00:02<00:09,  4.49it/s]Capturing prefill shape (num_tokens=2048 avail_mem=5.04 GB):  16%|█▌        | 8/50 [00:02<00:09,  4.49it/s]Capturing prefill shape (num_tokens=2048 avail_mem=5.04 GB):  18%|█▊        | 9/50 [00:02<00:08,  4.84it/s]Capturing prefill shape (num_tokens=1792 avail_mem=5.03 GB):  18%|█▊        | 9/50 [00:02<00:08,  4.84it/s]Capturing prefill shape (num_tokens=1792 avail_mem=5.03 GB):  20%|██        | 10/50 [00:02<00:07,  5.25it/s]Capturing prefill shape (num_tokens=1536 avail_mem=5.02 GB):  20%|██        | 10/50 [00:02<00:07,  5.25it/s]Capturing prefill shape (num_tokens=1536 avail_mem=5.02 GB):  22%|██▏       | 11/50 [00:02<00:06,  5.87it/s]Capturing prefill shape (num_tokens=1280 avail_mem=5.01 GB):  22%|██▏       | 11/50 [00:02<00:06,  5.87it/s]Capturing prefill shape (num_tokens=1280 avail_mem=5.01 GB):  24%|██▍       | 12/50 [00:02<00:06,  6.32it/s]Capturing prefill shape (num_tokens=1024 avail_mem=5.01 GB):  24%|██▍       | 12/50 [00:02<00:06,  6.32it/s]Capturing prefill shape (num_tokens=1024 avail_mem=5.01 GB):  26%|██▌       | 13/50 [00:02<00:05,  6.80it/s]Capturing prefill shape (num_tokens=960 avail_mem=5.00 GB):  26%|██▌       | 13/50 [00:02<00:05,  6.80it/s] Capturing prefill shape (num_tokens=960 avail_mem=5.00 GB):  28%|██▊       | 14/50 [00:02<00:04,  7.31it/s]Capturing prefill shape (num_tokens=896 avail_mem=4.99 GB):  28%|██▊       | 14/50 [00:02<00:04,  7.31it/s]Capturing prefill shape (num_tokens=896 avail_mem=4.99 GB):  30%|███       | 15/50 [00:03<00:04,  7.91it/s]Capturing prefill shape (num_tokens=832 avail_mem=4.98 GB):  30%|███       | 15/50 [00:03<00:04,  7.91it/s]Capturing prefill shape (num_tokens=832 avail_mem=4.98 GB):  32%|███▏      | 16/50 [00:03<00:04,  8.37it/s]Capturing prefill shape (num_tokens=768 avail_mem=4.97 GB):  32%|███▏      | 16/50 [00:03<00:04,  8.37it/s]Capturing prefill shape (num_tokens=768 avail_mem=4.97 GB):  34%|███▍      | 17/50 [00:03<00:03,  8.73it/s]Capturing prefill shape (num_tokens=704 avail_mem=4.97 GB):  34%|███▍      | 17/50 [00:03<00:03,  8.73it/s]Capturing prefill shape (num_tokens=640 avail_mem=4.96 GB):  34%|███▍      | 17/50 [00:03<00:03,  8.73it/s]Capturing prefill shape (num_tokens=640 avail_mem=4.96 GB):  38%|███▊      | 19/50 [00:03<00:03,  9.45it/s]Capturing prefill shape (num_tokens=576 avail_mem=4.95 GB):  38%|███▊      | 19/50 [00:03<00:03,  9.45it/s]Capturing prefill shape (num_tokens=512 avail_mem=4.94 GB):  38%|███▊      | 19/50 [00:03<00:03,  9.45it/s]Capturing prefill shape (num_tokens=512 avail_mem=4.94 GB):  42%|████▏     | 21/50 [00:03<00:02,  9.88it/s]Capturing prefill shape (num_tokens=480 avail_mem=4.93 GB):  42%|████▏     | 21/50 [00:03<00:02,  9.88it/s]Capturing prefill shape (num_tokens=448 avail_mem=4.92 GB):  42%|████▏     | 21/50 [00:03<00:02,  9.88it/s]Capturing prefill shape (num_tokens=448 avail_mem=4.92 GB):  46%|████▌     | 23/50 [00:03<00:02, 10.09it/s]Capturing prefill shape (num_tokens=416 avail_mem=4.91 GB):  46%|████▌     | 23/50 [00:03<00:02, 10.09it/s]Capturing prefill shape (num_tokens=416 avail_mem=4.91 GB):  48%|████▊     | 24/50 [00:03<00:02, 10.02it/s]Capturing prefill shape (num_tokens=384 avail_mem=4.91 GB):  48%|████▊     | 24/50 [00:03<00:02, 10.02it/s]Capturing prefill shape (num_tokens=352 avail_mem=4.90 GB):  48%|████▊     | 24/50 [00:03<00:02, 10.02it/s]Capturing prefill shape (num_tokens=352 avail_mem=4.90 GB):  52%|█████▏    | 26/50 [00:04<00:02, 10.07it/s]Capturing prefill shape (num_tokens=320 avail_mem=4.89 GB):  52%|█████▏    | 26/50 [00:04<00:02, 10.07it/s]Capturing prefill shape (num_tokens=288 avail_mem=4.88 GB):  52%|█████▏    | 26/50 [00:04<00:02, 10.07it/s]Capturing prefill shape (num_tokens=288 avail_mem=4.88 GB):  56%|█████▌    | 28/50 [00:04<00:02, 10.08it/s]Capturing prefill shape (num_tokens=256 avail_mem=4.87 GB):  56%|█████▌    | 28/50 [00:04<00:02, 10.08it/s]Capturing prefill shape (num_tokens=240 avail_mem=4.86 GB):  56%|█████▌    | 28/50 [00:04<00:02, 10.08it/s]Capturing prefill shape (num_tokens=240 avail_mem=4.86 GB):  60%|██████    | 30/50 [00:04<00:01, 10.17it/s]Capturing prefill shape (num_tokens=224 avail_mem=4.85 GB):  60%|██████    | 30/50 [00:04<00:01, 10.17it/s]Capturing prefill shape (num_tokens=208 avail_mem=4.84 GB):  60%|██████    | 30/50 [00:04<00:01, 10.17it/s]Capturing prefill shape (num_tokens=208 avail_mem=4.84 GB):  64%|██████▍   | 32/50 [00:04<00:01, 10.35it/s]Capturing prefill shape (num_tokens=192 avail_mem=4.83 GB):  64%|██████▍   | 32/50 [00:04<00:01, 10.35it/s]Capturing prefill shape (num_tokens=176 avail_mem=4.82 GB):  64%|██████▍   | 32/50 [00:04<00:01, 10.35it/s]Capturing prefill shape (num_tokens=176 avail_mem=4.82 GB):  68%|██████▊   | 34/50 [00:04<00:01, 10.52it/s]Capturing prefill shape (num_tokens=160 avail_mem=4.82 GB):  68%|██████▊   | 34/50 [00:04<00:01, 10.52it/s]Capturing prefill shape (num_tokens=144 avail_mem=4.81 GB):  68%|██████▊   | 34/50 [00:04<00:01, 10.52it/s]Capturing prefill shape (num_tokens=144 avail_mem=4.81 GB):  72%|███████▏  | 36/50 [00:05<00:01, 10.69it/s]Capturing prefill shape (num_tokens=128 avail_mem=4.80 GB):  72%|███████▏  | 36/50 [00:05<00:01, 10.69it/s]Capturing prefill shape (num_tokens=112 avail_mem=4.79 GB):  72%|███████▏  | 36/50 [00:05<00:01, 10.69it/s]Capturing prefill shape (num_tokens=112 avail_mem=4.79 GB):  76%|███████▌  | 38/50 [00:05<00:01, 10.89it/s]Capturing prefill shape (num_tokens=96 avail_mem=4.79 GB):  76%|███████▌  | 38/50 [00:05<00:01, 10.89it/s] Capturing prefill shape (num_tokens=80 avail_mem=4.78 GB):  76%|███████▌  | 38/50 [00:05<00:01, 10.89it/s]Capturing prefill shape (num_tokens=80 avail_mem=4.78 GB):  80%|████████  | 40/50 [00:05<00:00, 10.90it/s]Capturing prefill shape (num_tokens=64 avail_mem=4.77 GB):  80%|████████  | 40/50 [00:05<00:00, 10.90it/s]Capturing prefill shape (num_tokens=48 avail_mem=4.76 GB):  80%|████████  | 40/50 [00:05<00:00, 10.90it/s]Capturing prefill shape (num_tokens=48 avail_mem=4.76 GB):  84%|████████▍ | 42/50 [00:05<00:00, 10.80it/s]Capturing prefill shape (num_tokens=32 avail_mem=4.75 GB):  84%|████████▍ | 42/50 [00:05<00:00, 10.80it/s]Capturing prefill shape (num_tokens=28 avail_mem=4.74 GB):  84%|████████▍ | 42/50 [00:05<00:00, 10.80it/s]Capturing prefill shape (num_tokens=28 avail_mem=4.74 GB):  88%|████████▊ | 44/50 [00:05<00:00, 10.94it/s]Capturing prefill shape (num_tokens=24 avail_mem=4.74 GB):  88%|████████▊ | 44/50 [00:05<00:00, 10.94it/s]Capturing prefill shape (num_tokens=20 avail_mem=4.73 GB):  88%|████████▊ | 44/50 [00:05<00:00, 10.94it/s]Capturing prefill shape (num_tokens=20 avail_mem=4.73 GB):  92%|█████████▏| 46/50 [00:05<00:00, 11.04it/s]Capturing prefill shape (num_tokens=16 avail_mem=4.72 GB):  92%|█████████▏| 46/50 [00:05<00:00, 11.04it/s]Capturing prefill shape (num_tokens=12 avail_mem=4.71 GB):  92%|█████████▏| 46/50 [00:06<00:00, 11.04it/s]Capturing prefill shape (num_tokens=12 avail_mem=4.71 GB):  96%|█████████▌| 48/50 [00:06<00:00,  9.08it/s]Capturing prefill shape (num_tokens=8 avail_mem=4.70 GB):  96%|█████████▌| 48/50 [00:06<00:00,  9.08it/s] Capturing prefill shape (num_tokens=4 avail_mem=4.70 GB):  96%|█████████▌| 48/50 [00:06<00:00,  9.08it/s]Capturing prefill shape (num_tokens=4 avail_mem=4.70 GB): 100%|██████████| 50/50 [00:06<00:00,  9.52it/s]Capturing prefill shape (num_tokens=4 avail_mem=4.70 GB): 100%|██████████| 50/50 [00:06<00:00,  7.78it/s]
+[2026-11-25 04:18:49] Capture target prefill CUDA graph end. elapsed=7.08 s, mem usage=0.79 GB, avail mem=5.06 GB.
+[2026-11-25 04:18:49] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=5.06 GB
+  0%|          | 0/12 [00:00<?, ?it/s]Capturing batches (bs=64 avail_mem=5.06 GB):   0%|          | 0/12 [00:00<?, ?it/s]Capturing batches (bs=64 avail_mem=5.06 GB):   8%|▊         | 1/12 [00:00<00:01,  7.63it/s]Capturing batches (bs=56 avail_mem=5.03 GB):   8%|▊         | 1/12 [00:00<00:01,  7.63it/s]Capturing batches (bs=48 avail_mem=5.03 GB):   8%|▊         | 1/12 [00:00<00:01,  7.63it/s]Capturing batches (bs=48 avail_mem=5.03 GB):  25%|██▌       | 3/12 [00:00<00:00, 10.13it/s]Capturing batches (bs=40 avail_mem=5.01 GB):  25%|██▌       | 3/12 [00:00<00:00, 10.13it/s]Capturing batches (bs=32 avail_mem=5.00 GB):  25%|██▌       | 3/12 [00:00<00:00, 10.13it/s]Capturing batches (bs=32 avail_mem=5.00 GB):  42%|████▏     | 5/12 [00:00<00:00, 10.87it/s]Capturing batches (bs=24 avail_mem=4.98 GB):  42%|████▏     | 5/12 [00:00<00:00, 10.87it/s]Capturing batches (bs=16 avail_mem=4.97 GB):  42%|████▏     | 5/12 [00:00<00:00, 10.87it/s]Capturing batches (bs=16 avail_mem=4.97 GB):  58%|█████▊    | 7/12 [00:00<00:00, 11.30it/s]Capturing batches (bs=12 avail_mem=4.95 GB):  58%|█████▊    | 7/12 [00:00<00:00, 11.30it/s]Capturing batches (bs=8 avail_mem=4.94 GB):  58%|█████▊    | 7/12 [00:00<00:00, 11.30it/s] Capturing batches (bs=8 avail_mem=4.94 GB):  75%|███████▌  | 9/12 [00:00<00:00, 11.48it/s]Capturing batches (bs=4 avail_mem=4.92 GB):  75%|███████▌  | 9/12 [00:00<00:00, 11.48it/s]Capturing batches (bs=2 avail_mem=4.92 GB):  75%|███████▌  | 9/12 [00:00<00:00, 11.48it/s]Capturing batches (bs=2 avail_mem=4.92 GB):  92%|█████████▏| 11/12 [00:00<00:00, 11.52it/s]Capturing batches (bs=1 avail_mem=4.89 GB):  92%|█████████▏| 11/12 [00:00<00:00, 11.52it/s]Capturing batches (bs=1 avail_mem=4.89 GB): 100%|██████████| 12/12 [00:01<00:00, 11.14it/s]
+[2026-11-25 04:18:50] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64], elapsed=1.73 s, mem usage=0.18 GB, avail mem=4.88 GB.
+[2026-11-25 04:18:50] max_total_num_tokens=11747, chunked_prefill_size=4096, max_prefill_tokens=4096, max_running_requests=64, context_len=2048, available_gpu_mem=4.88 GB
+[2026-11-25 04:18:50] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>,). Tree Core: RustUnifiedTreeCore
+[2026-11-25 04:18:50] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=False hicache_attached=False
+[2026-11-25 04:18:51] Engine startup timings (s): load_weight=0.35, kv_cache_allocation=0.33, scheduler_e2e=12.30, cuda_graph={prefill=7.08, decode=1.73, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=18.01
+[2026-11-25 04:18:51] INFO:     Started server process [59445]
+[2026-11-25 04:18:51] INFO:     Waiting for application startup.
+[2026-11-25 04:18:51] Using default chat sampling params from model generation config: {'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}
+[2026-11-25 04:18:51] INFO:     Application startup complete.
+[2026-11-25 04:18:51] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[2026-11-25 04:18:51] INFO:     127.0.0.1:42362 - "GET /health HTTP/1.1" 503 Service Unavailable
+[2026-11-25 04:18:52] INFO:     127.0.0.1:42374 - "GET /model_info HTTP/1.1" 200 OK
+[2026-11-25 04:18:52] Prefill batch, #new-seq: 1, #new-token: 6, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4.39
+[2026-11-25 04:18:52] INFO:     127.0.0.1:42380 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:52] INFO:     127.0.0.1:42394 - "POST /freeze_gc HTTP/1.1" 200 OK
+[2026-11-25 04:18:52] The server is fired up and ready to roll!
+[2026-11-25 04:18:52] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 2.63
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42406 - "GET /health HTTP/1.1" 200 OK
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py:489: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  return await original_handler(ORJSONRequest(request.scope, request.receive))
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42414 - "GET /v1/models HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=lora0000, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0000
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=300d46ac26ae4ea6a615bcd6fb29c0ac, lora_name=lora0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0000, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 284.26it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=300d46ac26ae4ea6a615bcd6fb29c0ac, lora_name=lora0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0000, pinned=False). avail mem=4.88 GB
+/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/fastapi/routing.py:381: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  return await dependant.call(**values)
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42430 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=lora0001, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0001
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=479a233ee852447d89e8fd3d9f2a71e0, lora_name=lora0001, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0001, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 257.78it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=479a233ee852447d89e8fd3d9f2a71e0, lora_name=lora0001, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0001, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42436 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=lora0002, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0002
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=7a9aaf6257164806985854f035f7328c, lora_name=lora0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0002, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 277.62it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=7a9aaf6257164806985854f035f7328c, lora_name=lora0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0002, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42446 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=lora0003, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0003
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=c6eae48c13424759946743ddfce2a577, lora_name=lora0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0003, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 243.22it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=c6eae48c13424759946743ddfce2a577, lora_name=lora0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-8/lora0003, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42450 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=m0000, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0000
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=a44f790f51ba4513bd8fd23af9cd067d, lora_name=m0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0000, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 278.19it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=a44f790f51ba4513bd8fd23af9cd067d, lora_name=m0000, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0000, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42454 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=m0002, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0002
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=c75a85798ac04aea93563a4f90be51d4, lora_name=m0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0002, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 256.20it/s]
+[2026-11-25 04:18:53] LoRA adapter loading completes: LoRARef(lora_id=c75a85798ac04aea93563a4f90be51d4, lora_name=m0002, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0002, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:53] INFO:     127.0.0.1:42460 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:53] Start load Lora adapter. Lora name=m0003, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0003
+[2026-11-25 04:18:53] LoRA adapter loading starts: LoRARef(lora_id=c14d2cff8cd74e3ca2d771917847ebc2, lora_name=m0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0003, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 269.26it/s]
+[2026-11-25 04:18:54] LoRA adapter loading completes: LoRARef(lora_id=c14d2cff8cd74e3ca2d771917847ebc2, lora_name=m0003, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0003, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42472 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] Start load Lora adapter. Lora name=m0015, path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0015
+[2026-11-25 04:18:54] LoRA adapter loading starts: LoRARef(lora_id=5b7ef9c6fed74710b7c35396986485c6, lora_name=m0015, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0015, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 254.35it/s]
+[2026-11-25 04:18:54] LoRA adapter loading completes: LoRARef(lora_id=5b7ef9c6fed74710b7c35396986485c6, lora_name=m0015, lora_path=/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-mixed-20/m0015, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42480 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] Start load Lora adapter. Lora name=neg-alpha2-lora0000, path=/home/rogger/multi-lora-bench/adapters/negative/neg-alpha2-lora0000
+[2026-11-25 04:18:54] LoRA adapter loading starts: LoRARef(lora_id=d59009f0ea674728bd47318b79058222, lora_name=neg-alpha2-lora0000, lora_path=/home/rogger/multi-lora-bench/adapters/negative/neg-alpha2-lora0000, pinned=False). avail mem=4.88 GB
+Multi-thread loading shards:   0% Completed | 0/1 [00:00<?, ?it/s]Multi-thread loading shards: 100% Completed | 1/1 [00:00<00:00, 251.97it/s]
+[2026-11-25 04:18:54] LoRA adapter loading completes: LoRARef(lora_id=d59009f0ea674728bd47318b79058222, lora_name=neg-alpha2-lora0000, lora_path=/home/rogger/multi-lora-bench/adapters/negative/neg-alpha2-lora0000, pinned=False). avail mem=4.88 GB
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42484 - "POST /load_lora_adapter HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42488 - "GET /get_server_info HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 30.47
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1179.12
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1354.07
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1330.68
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1371.37
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 903.04
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1721.39
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 843.24
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 681.28
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4498.08
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1888.16
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:54] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1835.95
+[2026-11-25 04:18:54] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:54] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1894.33
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1881.13
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1749.19
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2394.57
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1436.83
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1170.62
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 3986.92
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1496.66
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1477.08
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1354.37
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1483.15
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1394.37
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1791.08
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1228.80
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 831.02
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 5754.20
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2444.78
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2338.93
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2355.59
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2343.43
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2189.59
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 3024.10
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1877.64
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1420.93
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4029.09
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1610.32
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1587.91
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:55] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1580.53
+[2026-11-25 04:18:55] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:55] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1572.65
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1477.79
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2018.39
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1318.71
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 959.03
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4786.95
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1947.19
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1901.91
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1874.75
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1858.09
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1789.95
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2275.04
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1530.37
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1147.69
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4037.53
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1509.29
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1491.86
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1482.76
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1476.70
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1323.16
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1942.91
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1234.05
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 909.88
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 5957.80
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2440.43
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2309.70
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2349.44
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:56] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2398.50
+[2026-11-25 04:18:56] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:56] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 2064.27
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 3030.04
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1926.37
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1425.76
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter 'd59009f0ea674728bd47318b79058222': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1491.88
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4706.39
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 4110.59
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 6261.35
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.34, #running-req: 0, #queue-req: 8, #pending-token: 0, cuda graph: True, input throughput (token/s): 525.10
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42522 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 63, #new-token: 4012, #cached-token: 0, token usage: 0.00, #running-req: 1, #queue-req: 8, #pending-token: 512, cuda graph: True, input throughput (token/s): 22070.89
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42524 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42534 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42536 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42546 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42548 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42554 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42570 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42578 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42590 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42594 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42616 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42630 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42646 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42648 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42658 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42668 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42674 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42684 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42696 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42702 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42706 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42716 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42730 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42744 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42760 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42776 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42780 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42786 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42792 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42802 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42806 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42810 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42812 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42828 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42834 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42848 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42874 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42876 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42888 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42892 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42896 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42904 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42920 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42924 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42934 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42944 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42954 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42966 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42992 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43002 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43014 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43030 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43040 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43044 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43054 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43070 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43094 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43098 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43108 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43114 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43136 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43144 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 8, #new-token: 512, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 15372.62
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42604 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42612 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42784 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42794 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42948 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:42976 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43080 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43130 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 468.67
+[2026-11-25 04:18:57] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:57] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:57] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 98.40
+[2026-11-25 04:18:57] Decode batch, #running-req: 1, #token: 27, token usage: 0.00, cuda graph: True, gen throughput (token/s): 5.77, #queue-req: 0
+[2026-11-25 04:18:58] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:58] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:58] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.52
+[2026-11-25 04:18:58] Decode batch, #running-req: 1, #token: 36, token usage: 0.00, cuda graph: True, gen throughput (token/s): 121.89, #queue-req: 0
+[2026-11-25 04:18:58] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:58] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 100.19
+[2026-11-25 04:18:58] Decode batch, #running-req: 1, #token: 45, token usage: 0.00, cuda graph: True, gen throughput (token/s): 131.00, #queue-req: 0
+[2026-11-25 04:18:58] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:58] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 100.23
+[2026-11-25 04:18:58] Decode batch, #running-req: 1, #token: 54, token usage: 0.00, cuda graph: True, gen throughput (token/s): 131.13, #queue-req: 0
+[2026-11-25 04:18:58] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:58] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 100.44
+[2026-11-25 04:18:59] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:59] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 99.60
+[2026-11-25 04:18:59] Decode batch, #running-req: 1, #token: 32, token usage: 0.00, cuda graph: True, gen throughput (token/s): 125.41, #queue-req: 0
+[2026-11-25 04:18:59] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:59] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 100.59
+[2026-11-25 04:18:59] Decode batch, #running-req: 1, #token: 41, token usage: 0.00, cuda graph: True, gen throughput (token/s): 130.23, #queue-req: 0
+[2026-11-25 04:18:59] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:59] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:18:59] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 83.59
+[2026-11-25 04:18:59] Decode batch, #running-req: 1, #token: 50, token usage: 0.00, cuda graph: True, gen throughput (token/s): 111.21, #queue-req: 0
+[2026-11-25 04:18:59] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:18:59] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 95.78
+[2026-11-25 04:19:00] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:00] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:00] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 98.25
+[2026-11-25 04:19:00] Decode batch, #running-req: 1, #token: 28, token usage: 0.00, cuda graph: True, gen throughput (token/s): 123.15, #queue-req: 0
+[2026-11-25 04:19:00] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:00] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:00] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.98
+[2026-11-25 04:19:00] Decode batch, #running-req: 1, #token: 37, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.46, #queue-req: 0
+[2026-11-25 04:19:00] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:00] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:00] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.90
+[2026-11-25 04:19:00] Decode batch, #running-req: 1, #token: 46, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.37, #queue-req: 0
+[2026-11-25 04:19:00] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:00] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:00] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.68
+[2026-11-25 04:19:01] Decode batch, #running-req: 1, #token: 55, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.06, #queue-req: 0
+[2026-11-25 04:19:01] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:01] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:01] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.44
+[2026-11-25 04:19:01] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:01] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:01] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 94.28
+[2026-11-25 04:19:01] Decode batch, #running-req: 1, #token: 33, token usage: 0.00, cuda graph: True, gen throughput (token/s): 112.29, #queue-req: 0
+[2026-11-25 04:19:01] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:01] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:01] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 89.82
+[2026-11-25 04:19:01] Decode batch, #running-req: 1, #token: 42, token usage: 0.00, cuda graph: True, gen throughput (token/s): 119.35, #queue-req: 0
+[2026-11-25 04:19:01] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:01] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:01] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 84.26
+[2026-11-25 04:19:02] Decode batch, #running-req: 1, #token: 51, token usage: 0.00, cuda graph: True, gen throughput (token/s): 111.97, #queue-req: 0
+[2026-11-25 04:19:02] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:02] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 96.22
+[2026-11-25 04:19:02] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:02] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:02] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 97.83
+[2026-11-25 04:19:02] Decode batch, #running-req: 1, #token: 29, token usage: 0.00, cuda graph: True, gen throughput (token/s): 123.07, #queue-req: 0
+[2026-11-25 04:19:02] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:02] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:02] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.96
+[2026-11-25 04:19:02] Decode batch, #running-req: 1, #token: 38, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.38, #queue-req: 0
+[2026-11-25 04:19:02] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:02] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:03] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.91
+[2026-11-25 04:19:03] Decode batch, #running-req: 1, #token: 47, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.50, #queue-req: 0
+[2026-11-25 04:19:03] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:03] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:03] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.89
+[2026-11-25 04:19:03] Decode batch, #running-req: 1, #token: 0, token usage: 0.00, cuda graph: True, gen throughput (token/s): 121.84, #queue-req: 0
+[2026-11-25 04:19:03] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:03] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:03] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 90.72
+[2026-11-25 04:19:03] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:03] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:03] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 94.21
+[2026-11-25 04:19:03] Decode batch, #running-req: 1, #token: 34, token usage: 0.00, cuda graph: True, gen throughput (token/s): 111.88, #queue-req: 0
+[2026-11-25 04:19:04] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:04] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:04] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 89.33
+[2026-11-25 04:19:04] Decode batch, #running-req: 1, #token: 43, token usage: 0.00, cuda graph: True, gen throughput (token/s): 118.67, #queue-req: 0
+[2026-11-25 04:19:04] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:04] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:04] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 84.38
+[2026-11-25 04:19:04] Decode batch, #running-req: 1, #token: 52, token usage: 0.00, cuda graph: True, gen throughput (token/s): 111.67, #queue-req: 0
+[2026-11-25 04:19:04] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:04] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 95.44
+[2026-11-25 04:19:04] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:04] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:04] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 98.31
+[2026-11-25 04:19:04] Decode batch, #running-req: 1, #token: 30, token usage: 0.00, cuda graph: True, gen throughput (token/s): 123.38, #queue-req: 0
+[2026-11-25 04:19:05] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:05] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:05] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.39
+[2026-11-25 04:19:05] Decode batch, #running-req: 1, #token: 39, token usage: 0.00, cuda graph: True, gen throughput (token/s): 121.70, #queue-req: 0
+[2026-11-25 04:19:05] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:05] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:05] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.97
+[2026-11-25 04:19:05] Decode batch, #running-req: 1, #token: 48, token usage: 0.00, cuda graph: True, gen throughput (token/s): 122.50, #queue-req: 0
+[2026-11-25 04:19:05] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:05] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:05] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 92.24
+[2026-11-25 04:19:05] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:05] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:05] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 91.17
+[2026-11-25 04:19:05] Decode batch, #running-req: 1, #token: 26, token usage: 0.00, cuda graph: True, gen throughput (token/s): 110.32, #queue-req: 0
+[2026-11-25 04:19:06] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:06] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:06] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 94.33
+[2026-11-25 04:19:06] Decode batch, #running-req: 1, #token: 35, token usage: 0.00, cuda graph: True, gen throughput (token/s): 125.10, #queue-req: 0
+[2026-11-25 04:19:06] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:06] LoRA adapter 'c14d2cff8cd74e3ca2d771917847ebc2': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:06] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 89.28
+[2026-11-25 04:19:06] Decode batch, #running-req: 1, #token: 44, token usage: 0.00, cuda graph: True, gen throughput (token/s): 118.52, #queue-req: 0
+[2026-11-25 04:19:06] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:06] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:06] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 83.73
+[2026-11-25 04:19:06] Decode batch, #running-req: 1, #token: 53, token usage: 0.00, cuda graph: True, gen throughput (token/s): 110.76, #queue-req: 0
+[2026-11-25 04:19:06] INFO:     127.0.0.1:43146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:06] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:06] Prefill batch, #new-seq: 1, #new-token: 24, #cached-token: 0, token usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 82.38
+[2026-11-25 04:19:07] Prefill batch, #new-seq: 15, #new-token: 360, #cached-token: 0, token usage: 0.13, #running-req: 1, #queue-req: 8, #pending-token: 0, cuda graph: True, input throughput (token/s): 16921.61
+[2026-11-25 04:19:07] Triton kernel '_small_copy_kernel' device-loaded after serving started (free device mem: 0.93 GiB). Pre-load it during engine init to avoid CUDA OOM.
+[2026-11-25 04:19:07] Prefill batch, #new-seq: 48, #new-token: 1152, #cached-token: 0, token usage: 0.14, #running-req: 16, #queue-req: 8, #pending-token: 192, cuda graph: True, input throughput (token/s): 24251.66
+[2026-11-25 04:19:07] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45274 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45286 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45300 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45312 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45320 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45330 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45338 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45354 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45362 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45364 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45366 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45376 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45382 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45386 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45400 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45406 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45410 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45414 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45418 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45424 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45450 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45460 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45464 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45480 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45486 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45492 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45498 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45506 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45520 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45524 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45532 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45534 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45536 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45546 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45552 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45562 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45572 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45584 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45590 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45598 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45610 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45622 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45624 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45628 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45642 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45652 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45658 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45674 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45710 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45716 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45726 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45730 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45736 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45742 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45754 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45758 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45762 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45764 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45768 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45784 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45788 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45792 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45808 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] Triton kernel '_small_copy_kernel' device-loaded after serving started (free device mem: 0.93 GiB). Pre-load it during engine init to avoid CUDA OOM.
+[2026-11-25 04:19:07] Prefill batch, #new-seq: 8, #new-token: 192, #cached-token: 0, token usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 620.53
+[2026-11-25 04:19:07] Decode batch, #running-req: 8, #token: 248, token usage: 0.02, cuda graph: True, gen throughput (token/s): 4090.74, #queue-req: 0
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45408 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45438 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45452 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45576 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45680 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45682 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45694 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45746 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:07] Prefill batch, #new-seq: 1, #new-token: 84, #cached-token: 0, token usage: 0.17, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 291.08
+[2026-11-25 04:19:07] INFO:     127.0.0.1:45824 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:07] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 15, #new-token: 1949, #cached-token: 0, token usage: 0.34, #running-req: 1, #queue-req: 23, #pending-token: 0, cuda graph: True, input throughput (token/s): 14622.66
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45834 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45846 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45854 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45856 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45866 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45870 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45874 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45886 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45902 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45914 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45922 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45928 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45932 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45944 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 29, #new-token: 3987, #cached-token: 0, token usage: 0.18, #running-req: 15, #queue-req: 6, #pending-token: 2866, cuda graph: True, input throughput (token/s): 19569.22
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45950 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45966 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45982 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:45996 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46004 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46012 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46024 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46026 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46038 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46052 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46062 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46078 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46090 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46102 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46104 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46108 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46114 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46130 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46142 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46154 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46166 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46176 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46180 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46194 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46208 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46222 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46230 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46246 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46260 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 17, #new-token: 2108, #cached-token: 0, token usage: 0.00, #running-req: 29, #queue-req: 6, #pending-token: 758, cuda graph: True, input throughput (token/s): 20095.46
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46264 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46274 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46286 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46294 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46310 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46326 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46342 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46358 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46368 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46372 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46378 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46382 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46396 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46408 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46434 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46442 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46460 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 6, #new-token: 758, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 18072.25
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46152 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46316 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46352 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46420 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46422 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46458 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] Triton kernel 'write_req_to_token_pool_triton' device-loaded after serving started (free device mem: 0.93 GiB). Pre-load it during engine init to avoid CUDA OOM.
+[2026-11-25 04:19:08] Triton kernel '_small_copy_kernel' device-loaded after serving started (free device mem: 0.93 GiB). Pre-load it during engine init to avoid CUDA OOM.
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.19, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1529.24
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46462 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] Prefill batch, #new-seq: 15, #new-token: 2263, #cached-token: 0, token usage: 0.35, #running-req: 1, #queue-req: 20, #pending-token: 0, cuda graph: True, input throughput (token/s): 19773.77
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46478 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46494 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46504 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46512 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46530 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46540 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46552 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46562 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46566 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46570 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46576 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46580 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46582 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:08] INFO:     127.0.0.1:46592 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 30, #new-token: 4062, #cached-token: 0, token usage: 0.20, #running-req: 15, #queue-req: 2, #pending-token: 2204, cuda graph: True, input throughput (token/s): 17574.03
+[2026-11-25 04:19:09] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46604 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46618 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46634 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46650 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46666 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46668 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46680 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46696 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46708 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46714 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46716 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46724 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46738 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46744 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46758 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46764 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46780 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46796 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46800 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46814 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46824 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46828 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46832 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46840 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46854 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46868 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46880 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46892 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46896 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46912 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 20, #new-token: 2359, #cached-token: 0, token usage: 0.01, #running-req: 30, #queue-req: 0, #pending-token: 151, cuda graph: True, input throughput (token/s): 17456.30
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46688 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46694 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46810 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46920 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46934 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46944 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46946 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46962 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46972 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46978 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46980 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46982 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46992 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47002 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47018 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47034 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47044 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47050 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47054 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47060 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 2, #new-token: 151, #cached-token: 0, token usage: 0.00, #running-req: 20, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 13952.28
+[2026-11-25 04:19:09] INFO:     127.0.0.1:46976 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47016 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] LoRA adapter 'c6eae48c13424759946743ddfce2a577': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.17, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 974.57
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47076 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 17, #new-token: 1951, #cached-token: 0, token usage: 0.34, #running-req: 1, #queue-req: 21, #pending-token: 0, cuda graph: True, input throughput (token/s): 19265.93
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47086 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47098 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47108 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47112 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47128 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47140 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47152 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47168 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47176 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47180 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47190 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47192 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47198 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47200 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47212 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47220 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 29, #new-token: 3943, #cached-token: 0, token usage: 0.19, #running-req: 17, #queue-req: 6, #pending-token: 2941, cuda graph: True, input throughput (token/s): 19673.23
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47224 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47240 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47254 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47270 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47274 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47290 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47300 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47316 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47332 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47340 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47352 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47358 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47364 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47374 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47380 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47390 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47408 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47410 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47412 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47418 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47422 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47438 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47446 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47450 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47462 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47476 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47486 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47498 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47502 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 15, #new-token: 2195, #cached-token: 0, token usage: 0.06, #running-req: 29, #queue-req: 0, #pending-token: 746, cuda graph: True, input throughput (token/s): 16434.99
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47516 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47524 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47540 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47556 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47566 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47568 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47594 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47604 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47614 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47628 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47644 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47660 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47676 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47684 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47686 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 6, #new-token: 746, #cached-token: 0, token usage: 0.00, #running-req: 15, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 20730.99
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47396 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47426 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47482 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47504 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47580 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47596 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 1, #new-token: 256, #cached-token: 0, token usage: 0.12, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 3832.76
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47702 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:09] Prefill batch, #new-seq: 11, #new-token: 1396, #cached-token: 0, token usage: 0.34, #running-req: 1, #queue-req: 29, #pending-token: 0, cuda graph: True, input throughput (token/s): 12164.96
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47708 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47716 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47728 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47744 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47750 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47766 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47774 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47776 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47790 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47798 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:09] INFO:     127.0.0.1:47802 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 27, #new-token: 4028, #cached-token: 0, token usage: 0.25, #running-req: 11, #queue-req: 4, #pending-token: 3206, cuda graph: True, input throughput (token/s): 19124.93
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47818 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47834 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47846 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47852 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47866 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47874 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47890 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47892 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47902 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47906 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47912 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47922 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47928 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47944 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47946 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47962 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47978 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47990 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47992 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:47996 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48010 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48018 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48026 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48064 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48074 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48088 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48098 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 25, #new-token: 2950, #cached-token: 0, token usage: 0.02, #running-req: 27, #queue-req: 0, #pending-token: 256, cuda graph: True, input throughput (token/s): 18609.21
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48104 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48114 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48130 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48132 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48144 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48160 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48166 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48172 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48182 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48188 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48192 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48208 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48224 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48230 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48244 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48246 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48262 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48276 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48282 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48286 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48298 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48308 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48316 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48320 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48334 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 4, #new-token: 256, #cached-token: 0, token usage: 0.00, #running-req: 25, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 23605.06
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48040 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48048 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48156 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48348 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.13, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 917.48
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48358 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 12, #new-token: 1516, #cached-token: 0, token usage: 0.35, #running-req: 1, #queue-req: 20, #pending-token: 0, cuda graph: True, input throughput (token/s): 18950.16
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48370 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48376 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48390 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48404 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48414 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48422 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48428 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48440 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48448 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48454 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48460 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48476 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 35, #new-token: 4064, #cached-token: 0, token usage: 0.16, #running-req: 12, #queue-req: 9, #pending-token: 3255, cuda graph: True, input throughput (token/s): 19476.92
+[2026-11-25 04:19:10] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48488 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48504 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48512 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48524 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48540 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48542 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48554 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48560 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48568 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48590 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48598 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48602 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48616 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48618 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48626 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48630 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48640 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48650 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48664 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48718 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48728 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48734 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48748 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48752 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48766 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48778 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48780 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48792 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48820 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48836 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48848 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48852 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48858 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48876 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 11, #new-token: 1866, #cached-token: 0, token usage: 0.12, #running-req: 35, #queue-req: 0, #pending-token: 1389, cuda graph: True, input throughput (token/s): 15660.35
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48890 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48918 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48932 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48950 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48952 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48968 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48972 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48976 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:49000 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:49004 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:49024 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 9, #new-token: 1389, #cached-token: 0, token usage: 0.00, #running-req: 11, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 20180.11
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48580 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48680 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48694 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48706 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48806 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48906 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48948 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:48986 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] INFO:     127.0.0.1:49008 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:10] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:10] Triton kernel '_small_copy_kernel' device-loaded after serving started (free device mem: 0.93 GiB). Pre-load it during engine init to avoid CUDA OOM.
+[2026-11-25 04:19:10] Prefill batch, #new-seq: 1, #new-token: 51, #cached-token: 0, token usage: 0.17, #running-req: 0, #queue-req: 1, #pending-token: 0, cuda graph: True, input throughput (token/s): 912.01
+[2026-11-25 04:19:10] INFO:     127.0.0.1:49038 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 17, #new-token: 1984, #cached-token: 0, token usage: 0.34, #running-req: 1, #queue-req: 23, #pending-token: 256, cuda graph: True, input throughput (token/s): 18871.31
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49050 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49064 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49078 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49080 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49094 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49096 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49100 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49108 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49116 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49118 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49130 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49142 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49146 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49158 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49174 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49188 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49190 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 27, #new-token: 3949, #cached-token: 0, token usage: 0.15, #running-req: 17, #queue-req: 8, #pending-token: 2902, cuda graph: True, input throughput (token/s): 19749.94
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49198 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49210 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49222 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49230 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49244 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49258 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49260 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49270 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49272 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49288 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49300 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49306 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49312 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49320 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49334 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49340 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49364 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49372 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49386 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49394 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49406 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49414 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49418 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49424 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49432 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49438 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49444 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 15, #new-token: 1712, #cached-token: 0, token usage: 0.00, #running-req: 27, #queue-req: 8, #pending-token: 1190, cuda graph: True, input throughput (token/s): 21494.76
+[2026-11-25 04:19:11] LoRA adapter '479a233ee852447d89e8fd3d9f2a71e0': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49460 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49464 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49472 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49488 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49494 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49496 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49524 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49532 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49546 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49548 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49552 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49556 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49578 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49606 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49610 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 8, #new-token: 1190, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 14114.88
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49172 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49204 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49352 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49436 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49512 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49514 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49564 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:49594 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.15, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 984.20
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40578 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 12, #new-token: 1707, #cached-token: 0, token usage: 0.33, #running-req: 1, #queue-req: 24, #pending-token: 0, cuda graph: True, input throughput (token/s): 19899.69
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40584 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40586 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40600 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40616 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40632 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40636 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40638 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40642 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40646 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40652 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40662 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40674 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 31, #new-token: 3884, #cached-token: 0, token usage: 0.16, #running-req: 12, #queue-req: 9, #pending-token: 3241, cuda graph: True, input throughput (token/s): 20081.31
+[2026-11-25 04:19:11] LoRA adapter '5b7ef9c6fed74710b7c35396986485c6': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40678 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40680 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40686 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40694 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40706 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40720 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40752 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40758 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40790 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40800 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40814 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40816 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40828 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40840 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40848 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40878 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40892 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40898 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40914 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40922 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40928 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40940 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40954 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40962 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40968 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40972 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40988 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41002 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41016 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41028 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 15, #new-token: 1855, #cached-token: 0, token usage: 0.12, #running-req: 31, #queue-req: 0, #pending-token: 1386, cuda graph: True, input throughput (token/s): 13383.30
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41032 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41036 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41046 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41050 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41064 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41066 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41070 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41086 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41090 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41104 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41114 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41132 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41142 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41156 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41158 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] Prefill batch, #new-seq: 9, #new-token: 1386, #cached-token: 0, token usage: 0.00, #running-req: 15, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 16717.56
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40736 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40770 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40778 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40808 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40832 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:40872 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41072 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41084 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] INFO:     127.0.0.1:41130 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:11] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 1, #new-token: 54, #cached-token: 0, token usage: 0.22, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 1167.14
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41172 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 18, #new-token: 2526, #cached-token: 0, token usage: 0.35, #running-req: 1, #queue-req: 14, #pending-token: 0, cuda graph: True, input throughput (token/s): 20458.27
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41176 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41188 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41192 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41200 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41210 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41218 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41224 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41232 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41236 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41242 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41250 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41252 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41260 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41266 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41276 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41290 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41296 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41306 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 35, #new-token: 4071, #cached-token: 0, token usage: 0.11, #running-req: 18, #queue-req: 7, #pending-token: 2235, cuda graph: True, input throughput (token/s): 20529.48
+[2026-11-25 04:19:12] LoRA adapter '7a9aaf6257164806985854f035f7328c': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41316 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41332 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41340 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41360 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41362 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41376 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41422 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41430 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41442 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41448 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41460 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41474 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41494 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41498 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41526 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41532 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41534 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41542 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41552 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41556 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41568 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41578 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41586 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41588 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41598 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41614 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41640 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41656 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41670 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41680 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41696 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41710 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41716 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41726 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 7, #new-token: 1263, #cached-token: 0, token usage: 0.08, #running-req: 35, #queue-req: 0, #pending-token: 972, cuda graph: True, input throughput (token/s): 14220.63
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41742 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41748 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41758 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41760 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41762 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41774 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41784 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 7, #new-token: 972, #cached-token: 0, token usage: 0.00, #running-req: 7, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 20271.19
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41350 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41390 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41406 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41480 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41628 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41650 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41694 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 1, #new-token: 256, #cached-token: 0, token usage: 0.34, #running-req: 0, #queue-req: 37, #pending-token: 0, cuda graph: True, input throughput (token/s): 4057.91
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41788 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 30, #new-token: 4012, #cached-token: 0, token usage: 0.35, #running-req: 1, #queue-req: 6, #pending-token: 4618, cuda graph: True, input throughput (token/s): 20338.96
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41798 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41808 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41812 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41820 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41828 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41834 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41848 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41878 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41888 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41896 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41900 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41914 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41930 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41938 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41952 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41960 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41974 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:41988 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42002 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42016 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42026 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42056 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42066 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42082 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42098 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42102 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42104 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42112 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42118 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 31, #new-token: 4079, #cached-token: 0, token usage: 0.01, #running-req: 30, #queue-req: 5, #pending-token: 539, cuda graph: True, input throughput (token/s): 20030.66
+[2026-11-25 04:19:12] LoRA adapter 'a44f790f51ba4513bd8fd23af9cd067d': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42120 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42132 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42142 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42148 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42164 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42180 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42188 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42192 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42206 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42216 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42228 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42260 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42268 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42284 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42288 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42304 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42320 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42334 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42348 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42362 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42366 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42380 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42394 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42396 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42416 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42430 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42438 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42440 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42444 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42450 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42458 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.04, #running-req: 31, #queue-req: 0, #pending-token: 472, cuda graph: True, input throughput (token/s): 1862.21
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42468 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] Prefill batch, #new-seq: 5, #new-token: 472, #cached-token: 0, token usage: 0.00, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 19798.58
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42042 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42126 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42244 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42264 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:12] INFO:     127.0.0.1:42402 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] LoRA adapter '300d46ac26ae4ea6a615bcd6fb29c0ac': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:13] Prefill batch, #new-seq: 1, #new-token: 67, #cached-token: 0, token usage: 0.17, #running-req: 0, #queue-req: 1, #pending-token: 0, cuda graph: True, input throughput (token/s): 1236.26
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42484 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] Prefill batch, #new-seq: 16, #new-token: 1970, #cached-token: 0, token usage: 0.35, #running-req: 1, #queue-req: 20, #pending-token: 51, cuda graph: True, input throughput (token/s): 18565.69
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42500 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42504 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42506 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42510 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42514 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42526 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42542 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42558 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42564 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42572 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42586 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42604 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42608 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42614 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42622 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42638 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] Prefill batch, #new-seq: 31, #new-token: 4086, #cached-token: 0, token usage: 0.17, #running-req: 16, #queue-req: 6, #pending-token: 2763, cuda graph: True, input throughput (token/s): 20058.63
+[2026-11-25 04:19:13] LoRA adapter 'c75a85798ac04aea93563a4f90be51d4': loaded weights for target modules ['down_proj', 'gate_up_proj', 'o_proj', 'qkv_proj'].
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42654 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42670 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42682 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42686 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42690 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42696 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42702 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42714 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42718 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42734 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42740 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42748 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42762 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42778 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42784 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42798 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42822 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42836 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42842 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42864 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42880 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42890 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42892 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42902 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42906 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42908 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42910 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42912 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42934 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42936 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42950 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] Prefill batch, #new-seq: 14, #new-token: 2035, #cached-token: 0, token usage: 0.06, #running-req: 31, #queue-req: 0, #pending-token: 728, cuda graph: True, input throughput (token/s): 17120.21
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42960 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42968 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42976 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42990 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42998 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43010 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43016 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43024 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43028 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43044 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43046 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43052 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43066 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:43074 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] Prefill batch, #new-seq: 6, #new-token: 728, #cached-token: 0, token usage: 0.00, #running-req: 14, #queue-req: 0, #pending-token: 0, cuda graph: True, input throughput (token/s): 20624.28
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42598 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42806 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42852 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42928 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42994 - "POST /generate HTTP/1.1" 200 OK
+[2026-11-25 04:19:13] INFO:     127.0.0.1:42996 - "POST /generate HTTP/1.1" 200 OK
+Process Process-1:
+Process Process-2:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/detokenizer_manager.py", line 561, in run_detokenizer_process
+    manager.event_loop()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/detokenizer_manager.py", line 188, in event_loop
+    recv_obj = sock_recv(self.recv_from_scheduler)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/io_struct.py", line 2742, in sock_recv
+    return socket.recv_pyobj(flags=flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/zmq/sugar/socket.py", line 1033, in recv_pyobj
+    msg = self.recv(flags)
+          ^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1218, in zmq.backend.cython._zmq.Socket.recv
+    def recv(self, flags=0, copy: bint = True, track: bint = False):
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1253, in zmq.backend.cython._zmq.Socket.recv
+    return _recv_copy(self.handle, flags)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1408, in zmq.backend.cython._zmq._recv_copy
+    _check_rc(rc)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+    PyErr_CheckSignals()
+    ^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6368, in run_scheduler_process
+    scheduler.run_event_loop()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2010, in run_event_loop
+    dispatch_event_loop(self)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6215, in dispatch_event_loop
+    return _dispatch_event_loop_once(scheduler)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6231, in _dispatch_event_loop_once
+    scheduler.event_loop_overlap()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2078, in event_loop_overlap
+    self.ingest_requests()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 2205, in ingest_requests
+    self.request_receiver.recv_requests(local_reqs=local_reqs)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/observability/scheduler_stage_metrics.py", line 186, in wrapper
+    return profiled_func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/utils/nvtx_utils.py", line 109, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler_components/request_receiver.py", line 96, in recv_requests
+    recv_reqs = self._pull_raw_reqs()
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler_components/request_receiver.py", line 139, in _pull_raw_reqs
+    recv_rpc = sock_recv(self.recv_from_rpc, zmq.NOBLOCK)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/managers/io_struct.py", line 2742, in sock_recv
+    return socket.recv_pyobj(flags=flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/zmq/sugar/socket.py", line 1033, in recv_pyobj
+    msg = self.recv(flags)
+          ^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1218, in zmq.backend.cython._zmq.Socket.recv
+    def recv(self, flags=0, copy: bint = True, track: bint = False):
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1253, in zmq.backend.cython._zmq.Socket.recv
+    return _recv_copy(self.handle, flags)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1403, in zmq.backend.cython._zmq._recv_copy
+    _check_rc(rc)
+    ^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+    PyErr_CheckSignals()
+    ^^^^^^^^^^^
+KeyboardInterrupt
+[2026-11-25 04:19:13] INFO:     Shutting down
+[2026-11-25 04:19:13] INFO:     Waiting for application shutdown.
+[2026-11-25 04:19:13] INFO:     Application shutdown complete.
+[2026-11-25 04:19:13] INFO:     Finished server process [59445]
+[2026-11-25 04:19:13] kill_process_tree called: parent_pid=59445, include_parent=False, pid=59445
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py", line 84, in <module>
+    run_server(server_args)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/launch_server.py", line 67, in run_server
+    launch_server(server_args)
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py", line 3179, in launch_server
+    _setup_and_run_http_server(
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/sglang/srt/entrypoints/http_server.py", line 3010, in _setup_and_run_http_server
+    server.run()
+  File "/home/rogger/multi-lora-bench/.venv-sglang/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+[2026-11-25 04:19:13] Subprocess detokenizer (pid=59515) crashed with exit code 1. Triggering SIGQUIT for cleanup...
