@@ -9,9 +9,15 @@ Unlike PEFT's default init (lora_B = 0, i.e. a no-op adapter), both A and B
 are random, so every adapter actually perturbs the model and different seeds
 give different adapters.
 
-Example:
+Defaults follow the HF adapter census (docs/DESIGN.md): all-linear targets,
+float32 on disk. A heterogeneous catalog uses --rank-mix, e.g. the census mix
+    --rank-mix census        (= 8:0.12,16:0.42,32:0.21,64:0.20,128:0.05)
+
+Examples:
     python scripts/make_synthetic_adapters.py --base-model Qwen/Qwen3-1.7B \
-        --num-adapters 8 --rank 16 --targets qv --out-dir adapters
+        -n 128 --rank 16 --targets all-linear --out-dir adapters/qwen3-1.7b-r16-all-128
+    python scripts/make_synthetic_adapters.py --base-model Qwen/Qwen3-1.7B \
+        -n 64 --rank-mix census --out-dir adapters/qwen3-1.7b-mixed-64
 """
 
 from __future__ import annotations
@@ -21,15 +27,18 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import torch
 from peft import LoraConfig
 from safetensors.torch import save_file
 from transformers import AutoConfig, AutoModelForCausalLM
 
+RANKS = (8, 16, 32, 64, 128)
 TARGET_PRESETS = {
     "qv": ["q_proj", "v_proj"],
     "all-linear": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
 }
+RANK_MIX_PRESETS = {"census": "8:0.12,16:0.42,32:0.21,64:0.20,128:0.05"}
 
 
 def find_targets(base_model: str, target_names: list[str]) -> dict[str, tuple[int, int]]:
@@ -47,7 +56,34 @@ def find_targets(base_model: str, target_names: list[str]) -> dict[str, tuple[in
     return found
 
 
-def make_adapter(targets, rank, alpha, b_std, seed, dtype) -> dict[str, torch.Tensor]:
+def parse_rank_mix(spec: str) -> tuple[list[int], list[float]]:
+    spec = RANK_MIX_PRESETS.get(spec, spec)
+    ranks, probs = [], []
+    for part in spec.split(","):
+        r, p = part.split(":")
+        if int(r) not in RANKS:
+            raise SystemExit(f"rank {r} not in {RANKS}")
+        ranks.append(int(r))
+        probs.append(float(p))
+    if abs(sum(probs) - 1.0) > 1e-6:
+        raise SystemExit(f"rank mix probabilities sum to {sum(probs)}, not 1")
+    return ranks, probs
+
+
+def assign_ranks(n: int, ranks: list[int], probs: list[float], seed: int) -> list[int]:
+    """Deterministic rank per adapter whose counts match the mix as closely as possible
+    (largest-remainder rounding), then shuffled by seed so rank is not tied to index."""
+    exact = [p * n for p in probs]
+    counts = [math.floor(x) for x in exact]
+    for i in sorted(range(len(ranks)), key=lambda i: exact[i] - counts[i], reverse=True)[: n - sum(counts)]:
+        counts[i] += 1
+    out = [r for r, c in zip(ranks, counts) for _ in range(c)]
+    rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence([seed, 0x52414E4B])))  # "RANK"
+    rng.shuffle(out)
+    return out
+
+
+def make_adapter(targets, rank, b_std, seed, dtype) -> dict[str, torch.Tensor]:
     g = torch.Generator().manual_seed(seed)
     tensors = {}
     for name, (fan_in, fan_out) in targets.items():
@@ -64,47 +100,54 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--base-model", required=True)
     p.add_argument("--num-adapters", "-n", type=int, default=8)
-    p.add_argument("--rank", "-r", type=int, default=16, choices=[8, 16, 64])
-    p.add_argument("--alpha", type=float, default=None, help="lora_alpha (default: 2*rank)")
-    p.add_argument("--targets", default="qv", help="preset (qv, all-linear) or comma-separated module names")
-    p.add_argument("--b-std", type=float, default=0.02, help="std of lora_B entries (adapter strength)")
-    p.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--rank", "-r", type=int, default=16, choices=RANKS)
+    g.add_argument("--rank-mix", help="'census' or 'r:p,r:p,...' for a heterogeneous catalog")
+    p.add_argument("--alpha-ratio", type=float, default=2.0, help="lora_alpha = alpha_ratio * rank")
+    p.add_argument("--targets", default="all-linear", help="preset (qv, all-linear) or comma-separated module names")
+    p.add_argument("--b-std", type=float, default=0.02,
+                   help="std of lora_B entries at rank 16; scaled by sqrt(16/rank) so the update "
+                        "magnitude (alpha/r * B@A) is comparable across ranks")
+    p.add_argument("--dtype", default="float32", choices=["float32", "bfloat16", "float16"],
+                   help="on-disk dtype (Hub adapters are usually float32)")
     p.add_argument("--seed", type=int, default=0, help="adapter i uses seed+i")
     p.add_argument("--out-dir", type=Path, default=Path("adapters"))
     p.add_argument("--prefix", default="lora", help="adapter dir name prefix")
     args = p.parse_args()
 
     target_names = TARGET_PRESETS.get(args.targets) or [t.strip() for t in args.targets.split(",") if t.strip()]
-    alpha = args.alpha if args.alpha is not None else 2 * args.rank
     dtype = getattr(torch, args.dtype)
+    if args.rank_mix:
+        ranks = assign_ranks(args.num_adapters, *parse_rank_mix(args.rank_mix), seed=args.seed)
+    else:
+        ranks = [args.rank] * args.num_adapters
 
     targets = find_targets(args.base_model, target_names)
-    print(f"{args.base_model}: {len(targets)} target layers ({','.join(target_names)}), rank {args.rank}")
-
-    lora_cfg = LoraConfig(
-        r=args.rank,
-        lora_alpha=alpha,
-        target_modules=target_names,
-        lora_dropout=0.0,
-        bias="none",
-        task_type="CAUSAL_LM",
-        base_model_name_or_path=args.base_model,
-    )
+    width = max(4, len(str(args.num_adapters - 1)))
+    names = [f"{args.prefix}{i:0{width}d}" for i in range(args.num_adapters)]
+    print(f"{args.base_model}: {len(targets)} target layers ({','.join(target_names)}), "
+          f"ranks {dict(zip(*np.unique(ranks, return_counts=True)))}, dtype {args.dtype}")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    for i in range(args.num_adapters):
-        d = args.out_dir / f"{args.prefix}{i}"
+    entries = []
+    for i, (name, r) in enumerate(zip(names, ranks)):
+        d = args.out_dir / name
         d.mkdir(parents=True, exist_ok=True)
-        tensors = make_adapter(targets, args.rank, alpha, args.b_std, args.seed + i, dtype)
+        b_std = args.b_std * math.sqrt(16 / r)
+        tensors = make_adapter(targets, r, b_std, args.seed + i, dtype)
         save_file(tensors, str(d / "adapter_model.safetensors"), metadata={"format": "pt"})
-        lora_cfg.save_pretrained(str(d))
+        LoraConfig(r=r, lora_alpha=args.alpha_ratio * r, target_modules=target_names, lora_dropout=0.0,
+                   bias="none", task_type="CAUSAL_LM", base_model_name_or_path=args.base_model).save_pretrained(str(d))
         nbytes = sum(t.numel() * t.element_size() for t in tensors.values())
-        print(f"  wrote {d}  ({len(tensors)} tensors, {nbytes / 2**20:.1f} MiB, seed {args.seed + i})")
+        entries.append({"name": name, "rank": r, "seed": args.seed + i, "b_std": b_std, "bytes": nbytes})
+        if i < 3 or i == args.num_adapters - 1:
+            print(f"  wrote {d}  (rank {r}, {len(tensors)} tensors, {nbytes / 2**20:.1f} MiB)")
 
     (args.out_dir / "manifest.json").write_text(json.dumps({
-        "base_model": args.base_model, "rank": args.rank, "alpha": alpha,
-        "target_modules": target_names, "b_std": args.b_std, "dtype": args.dtype,
-        "seed": args.seed, "adapters": [f"{args.prefix}{i}" for i in range(args.num_adapters)],
+        "base_model": args.base_model, "target_modules": target_names, "dtype": args.dtype,
+        "alpha_ratio": args.alpha_ratio, "rank_mix": args.rank_mix, "seed": args.seed,
+        "max_rank": max(ranks), "rank": ranks[0] if len(set(ranks)) == 1 else None,
+        "adapters": [e["name"] for e in entries], "entries": entries,
     }, indent=2) + "\n")
 
 
