@@ -1,0 +1,33 @@
+name: stage0b-dense
+description: 'Task 3 item 6: dense goodput design on the Zipf 1.2 cell, equal_kv arm.'
+defaults:
+  adapters: adapters/qwen3-1.7b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 0
+  sampler: zipf:1.2
+  engine_config:
+    memory_arm: equal_kv
+    kv_tokens: 30720
+    max_loras: 16
+    max_cpu_loras: 128
+cells:
+- id: vllm-dense-z1.2
+  engine: vllm
+  dense: &id001
+    coarse:
+      lo: 8
+      hi: 12
+      duration: 90
+      rel_precision: 0.1
+      max_probes: 8
+    grid_points: 5
+    step: 0.03
+    repeats: 3
+    duration: 300
+    exclude_first: 60
+    order_seed: 11
+    n_boot: 1000
+- id: sglang-dense-z1.2
+  engine: sglang
+  dense: *id001

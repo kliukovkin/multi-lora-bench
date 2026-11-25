@@ -1,0 +1,53 @@
+{
+  "matrix": "stage0b-binding",
+  "cell": {
+    "adapters": "adapters/qwen3-1.7b-r16-all-128",
+    "input_len": 512,
+    "output_len": 128,
+    "seed": 0,
+    "sampler": "zipf:1.2",
+    "engine_config": {
+      "memory_arm": "equal_kv",
+      "kv_tokens": 30720,
+      "max_loras": 8,
+      "max_cpu_loras": 128
+    },
+    "id": "sglang-kv-s8",
+    "engine": "sglang",
+    "probes": [
+      {
+        "id": "cell-zipf1.2-128",
+        "rate": 13.0,
+        "duration": 60
+      }
+    ]
+  },
+  "engine_config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 8,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_kv",
+    "kv_tokens": 30720,
+    "extra_args": [],
+    "extra_env": {}
+  },
+  "catalog_size": 128
+}

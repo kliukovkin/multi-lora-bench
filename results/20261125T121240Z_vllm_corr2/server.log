@@ -1,0 +1,24 @@
+W1125 04:12:42.114000 57552 .venv-vllm/lib/python3.12/site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1125 04:12:42.115000 57552 .venv-vllm/lib/python3.12/site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1125 04:12:42.115000 57552 .venv-vllm/lib/python3.12/site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:24: DeprecationWarning: `vllm.entrypoints.openai.api_server` is deprecated and will likely be unsupported in a future version. Use the corresponding function from `vllm.entrypoints.launchers` instead.
+  warnings.warn(
+/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:51: DeprecationWarning: The `python -m vllm.entrypoints.openai.api_server` command is deprecated and may be removed in a future release. Please use `vllm serve` instead.
+  warnings.warn(
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38] 
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.34.0
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38]   █▄█▀ █     █     █     █  model   Qwen/Qwen3-1.7B
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:38] 
+(APIServer pid=57552) INFO 11-25 04:12:46 [startup.py:96] non-default args: {'model': 'Qwen/Qwen3-1.7B', 'dtype': 'bfloat16', 'max_model_len': 2048, 'gpu_memory_utilization': 0.6281, 'enable_prefix_caching': False, 'enable_lora': True, 'max_loras': 8, 'max_lora_rank': 128, 'max_cpu_loras': 9, 'max_num_batched_tokens': 2048, 'max_num_seqs': 64, 'max_cudagraph_capture_size': 64}
+(APIServer pid=57552) INFO 11-25 04:12:46 [arg_utils.py:948] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen3-1.7B] to model_path [/home/rogger/multi-lora-bench/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e]
+(APIServer pid=57552) INFO 11-25 04:12:46 [model.py:761] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=57552) INFO 11-25 04:12:46 [model.py:2214] Using max model len 2048
+(APIServer pid=57552) INFO 11-25 04:12:46 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=57552) WARNING 11-25 04:12:46 [flashinfer.py:107] FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(APIServer pid=57552) WARNING 11-25 04:12:47 [vllm.py:2588] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+(APIServer pid=57552) INFO 11-25 04:12:49 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+W1125 04:12:50.434000 57610 .venv-vllm/lib/python3.12/site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1125 04:12:50.435000 57610 .venv-vllm/lib/python3.12/site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1125 04:12:50.435000 57610 .venv-vllm/lib/python3.12/site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead

@@ -1,0 +1,64 @@
+name: stage0b-firstprobe
+description: 'Task 3 item 8: SGLang first-probe slow TTFT tail; order swap, touch
+  all adapters, batch-size warmup; vLLM baseline as contrast. Fresh launch per cell.'
+defaults:
+  adapters: adapters/qwen3-1.7b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 0
+  sampler: zipf:1.2
+  engine_config:
+    memory_arm: equal_kv
+    kv_tokens: 30720
+    max_loras: 16
+    max_cpu_loras: 128
+cells:
+- id: sglang-fp-baseline-2then4
+  engine: sglang
+  probes:
+  - id: rate2
+    rate: 2.0
+    duration: 90
+  - id: rate4
+    rate: 4.0
+    duration: 90
+- id: sglang-fp-swapped-4then2
+  engine: sglang
+  probes:
+  - id: rate4
+    rate: 4.0
+    duration: 90
+  - id: rate2
+    rate: 2.0
+    duration: 90
+- id: sglang-fp-touchall-2then4
+  engine: sglang
+  prep:
+    touch_all_adapters: true
+  probes:
+  - id: rate2
+    rate: 2.0
+    duration: 90
+  - id: rate4
+    rate: 4.0
+    duration: 90
+- id: sglang-fp-batchsweep-2then4
+  engine: sglang
+  prep:
+    batch_sweep_warmup: true
+  probes:
+  - id: rate2
+    rate: 2.0
+    duration: 90
+  - id: rate4
+    rate: 4.0
+    duration: 90
+- id: vllm-fp-baseline-2then4
+  engine: vllm
+  probes:
+  - id: rate2
+    rate: 2.0
+    duration: 90
+  - id: rate4
+    rate: 4.0
+    duration: 90
