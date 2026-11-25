@@ -31,14 +31,17 @@ Rationale: the comparison is meant to give both engines the same memory while th
 Rejected: forking inference-perf and replacing its timer, payload, routing and reporting.
 Rationale: about 150 of its 45k lines would survive, so we'd be maintaining a heavy fork for little reuse.
 
-**C2. High-water burst design.** 2026-11-24.
-128 concurrent requests (2 × max batch), 1,024 input / 64 output tokens, adapters uniform over the
-catalog. Peak = the maximum NVML total during the burst and the 3 s idle window after it.
-Calibration tolerance is 0.35 GiB, with at most 2 relaunches.
-Rejected: using the cell's own workload as the burst (it depends on the cell, so calibration
-would differ per cell); a fixed engine-specific offset (it would hide drift).
-Rationale: prompts 2× the cell's, twice the batch limit and the most distinct adapters per batch
-should bring each allocator to its working peak; the guard margin still catches anything beyond that.
+**C2. High-water procedure (revised the same night).** 2026-11-24.
+Phase 1: 128 concurrent requests (2 × max batch), 1,024 input / 64 output tokens, adapters uniform.
+Phase 2: **the cell's own workload** (its lengths and sampler) open-loop at 32 req/s for 12 s,
+drained to completion. Peak = the maximum NVML total over both phases and the idle windows after them.
+Tolerance 0.35 GiB, at most 2 relaunches.
+First version (burst only) rejected after a guard check: the burst raised SGLang only +174 MiB,
+then steady cell traffic added +974 MiB within 4 s (`results/*_sglang_guardcheck5-r16`). Mixed
+chunked-prefill + decode steps allocate memory that a pure burst doesn't.
+Also rejected: a fixed engine-specific offset (it would hide drift).
+Rationale: a cell launches its own engine anyway, so calibrating under that cell's own traffic is
+exact for it. The guard margin catches anything beyond.
 
 **C3. The post-run guard check uses the window minimum.** 2026-11-24.
 Rejected: the window maximum (a single compositor spike would trip it).

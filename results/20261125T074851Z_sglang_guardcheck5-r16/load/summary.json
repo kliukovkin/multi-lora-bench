@@ -1,0 +1,99 @@
+{
+  "valid": false,
+  "invalid_reasons": [
+    "foreign-load guard: GPU memory in use grew 974 MiB above the post-warmup reference (11848 MiB) > limit 256 MiB (desktop swing 0 + margin 256)"
+  ],
+  "n_planned": 463,
+  "n_errors": 0,
+  "n_completion_mismatch": 0,
+  "n_prompt_mismatch": 0,
+  "offered_rate": 16.0,
+  "achieved_send_rate": 15.439132782126341,
+  "slo": {
+    "ttft_s": 1.0,
+    "tpot_s": 0.05
+  },
+  "slo_attainment": 0.714902807775378,
+  "send_lag_s": {
+    "p50": 2.4516368057447835e-05,
+    "p90": 7.388717931746668e-05,
+    "p95": 0.000294543557707882,
+    "p99": 0.0008492857469377432,
+    "mean": 6.239560357351521e-05,
+    "max": 0.0014328929052744854,
+    "n": 463
+  },
+  "ttft_s": {
+    "p50": 0.09964037900135736,
+    "p90": 1.8861804421983837,
+    "p95": 2.3957179138978963,
+    "p99": 3.154361906300255,
+    "mean": 0.6421639427991376,
+    "max": 3.2569396780017996,
+    "n": 463
+  },
+  "tpot_s": {
+    "p50": 0.01669159500000198,
+    "p90": 0.018741075951173143,
+    "p95": 0.01916979156537316,
+    "p99": 0.020734381173857886,
+    "mean": 0.01649363837006226,
+    "max": 0.023259802401585112,
+    "n": 463
+  },
+  "e2e_s": {
+    "p50": 2.3919844739975815,
+    "p90": 3.8677876917972753,
+    "p95": 4.623030070098684,
+    "p99": 5.257812630179978,
+    "mean": 2.7368560157970445,
+    "max": 5.395727765000629,
+    "n": 463
+  },
+  "output_tok_per_s": 1833.8307312500808,
+  "distinct_adapters": 82,
+  "meta": {
+    "t_start_wall": 1795593186.3299892,
+    "dispatch_end_s": 29.988731008001196,
+    "run_end_s": 32.31705030900048,
+    "drain_pending": 0
+  },
+  "guard": {
+    "tripped": true,
+    "reasons": [
+      "GPU memory in use grew 974 MiB above the post-warmup reference (11848 MiB) > limit 256 MiB (desktop swing 0 + margin 256)"
+    ],
+    "mem_growth_over_ref_mib": 974,
+    "idle_util_max_pct": [
+      0,
+      0
+    ]
+  },
+  "host_cpu": {
+    "host_busy_cores": {
+      "mean": 1.38,
+      "max": 1.625
+    },
+    "engine_cores": {
+      "mean": 1.191,
+      "max": 1.317
+    },
+    "client_cores": {
+      "mean": 0.082,
+      "max": 0.13
+    },
+    "foreign_cores": {
+      "mean": 0.12,
+      "max": 0.249
+    },
+    "steal_pct": {
+      "mean": 0.0,
+      "max": 0.0
+    }
+  },
+  "kv_after_run": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 36452,
+    "kv_gib": 3.893
+  }
+}

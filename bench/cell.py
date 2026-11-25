@@ -82,31 +82,38 @@ def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: 
     return s
 
 
-def high_water(engine: Engine, adapters: dict, vocab, out: Path) -> int:
-    """Register the catalog, then a burst sized to push the engine's allocator to its working peak:
-    2 x max_batch_size requests at once, 1024 input / 64 output tokens, adapters uniform over the
-    catalog (as many distinct adapters per batch as allowed). Returns peak total GPU MiB in use
-    (during the burst and the idle window after it). Records are kept in `out`; never scored."""
+def high_water(engine: Engine, adapters: dict, vocab, out: Path, cell: dict) -> int:
+    """Register the catalog, then push the engine's allocator to its working peak (DECISIONS.md C2):
+      phase 1: burst of 2 x max_batch_size requests at once, 1024 in / 64 out, adapters uniform;
+      phase 2: the cell's own workload (its lengths and sampler) open-loop at an overload rate for
+               12 s, drained to completion - mixed chunked-prefill + decode steps allocate memory
+               that a pure burst does not (SGLang +974 MiB on stage 0).
+    Returns peak total GPU MiB in use over both phases and the idle window after. Kept, never scored."""
     out.mkdir(parents=False, exist_ok=False)
     engine.info["kv_before_register"] = engine.kv_cache_info()
     engine.register_adapters(adapters)
     n = 2 * engine.cfg.max_batch_size
-    spec = LoadSpec(rate=4000.0, duration_s=n / 4000.0, input_len=min(1024, engine.cfg.max_model_len - 128),
-                    output_len=64, sampler="uniform", seed=777)
-    plan = build_plan(spec, list(adapters), vocab)
-    mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None, period_s=0.25)
-    mon.start()
-    try:
-        recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
-    finally:
-        mon.stop()
-    idle = G.idle_window(GUARD)
-    peak = max(x["used_mib"] for x in mon.gpu + idle)
-    write_jsonl(out / "requests.jsonl", recs)
-    write_json(out / "high_water.json", {"spec": asdict(spec), "n_requests": len(plan),
-                                         "errors": sum(1 for r in recs if r.error), "peak_used_mib": peak,
-                                         "kv_after_register": engine.info.get("kv_after_register"),
-                                         "gpu": mon.gpu, "idle_after": idle})
+    phases = [("burst", LoadSpec(rate=4000.0, duration_s=n / 4000.0, input_len=min(1024, engine.cfg.max_model_len - 128),
+                                 output_len=64, sampler="uniform", seed=777)),
+              ("cell_overload", LoadSpec(rate=32.0, duration_s=12.0, input_len=cell["input_len"],
+                                         output_len=cell["output_len"], sampler=cell["sampler"], seed=778))]
+    report, peak = {}, 0
+    for name, spec in phases:
+        plan = build_plan(spec, list(adapters), vocab)
+        mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None, period_s=0.25)
+        mon.start()
+        try:
+            recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
+        finally:
+            mon.stop()
+        idle = G.idle_window(GUARD)
+        p = max(x["used_mib"] for x in mon.gpu + idle)
+        peak = max(peak, p)
+        write_jsonl(out / f"{name}_requests.jsonl", recs)
+        report[name] = {"spec": asdict(spec), "n_requests": len(plan), "errors": sum(1 for r in recs if r.error),
+                        "peak_used_mib": p, "gpu": mon.gpu, "idle_after": idle}
+    write_json(out / "high_water.json", {"peak_used_mib": peak, "kv_after_register": engine.info.get("kv_after_register"),
+                                         "phases": report})
     return peak
 
 
@@ -179,7 +186,8 @@ def main(argv=None):
               f"limit {pre['mem_limit_mib']} MiB, util max {pre['util_pct_max']}%", flush=True)
         if pre["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(pre["reasons"]))
-        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}"))
+        cell_wl = {"input_len": args.input_len, "output_len": args.output_len, "sampler": args.sampler}
+        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", cell_wl))
         cal = engine.info["calibration"][-1]
         print(f"ready in {engine.info['startup_s']}s; registered {len(adapters)} adapters; "
               f"KV {engine.info['kv_after_register']}; loaded peak {cal['loaded_peak_footprint_gib']} GiB "
