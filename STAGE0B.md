@@ -66,7 +66,7 @@ SLO TTFT ≤ 1 s and TPOT ≤ 50 ms, both **measured from the scheduled send tim
 | reviewer request | implementation | stage-0b observation |
 |---|---|---|
 | which SLO term failed | `slo_fail` per request: `ttft` / `tpot` / `both` / `error` / `length`; counts in `slo_fail_terms` | every failure tonight was TTFT; 0 TPOT failures in any probe |
-| latency from the scheduled send time | `ttft_s` and `e2e_s` are measured from the scheduled time; `ttft_from_send_s` kept | p99 send lag ≤ 1.2 ms, so the two agree within ~1 ms |
+| latency from the scheduled send time | `ttft_s` and `e2e_s` are measured from the scheduled time; `ttft_from_send_s` kept | in every valid probe p99 send lag ≤ 1.6 ms, so the two agree within ~1–2 ms; 4 dense probes before the C26 scraper fix had p99 7–16 ms and were rejected |
 | p99 and max inter-token gap | per request, from chunk arrival times; probe-level distributions | cell at 13 req/s, p99 over requests of each request's largest gap: **vLLM 0.118 s, SGLang 0.256 s** (single worst 0.527 s). Base model only: 0.044 vs 0.125 s. See the finding below |
 | TTFT is the first token | `continuous_usage_stats` on every chunk; invalid if any first content chunk reports ≠ 1 completion token; `n_chunks_equal_L` | **every request on both engines: first chunk = 1 token and exactly 128 chunks for 128 tokens** |
 | engine metrics during the probe | 1 s scrape of `/metrics`: KV usage, running, waiting, preemptions, LoRA running set | vLLM: `kv_cache_usage_perc`, `num_requests_{running,waiting}`, `num_preemptions_total`, `lora_requests_info`; SGLang: `token_usage`, `num_running_reqs`, `num_queue_reqs`. **0 preemptions in every probe** |
