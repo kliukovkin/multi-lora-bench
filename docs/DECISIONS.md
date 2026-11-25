@@ -153,3 +153,11 @@ Rejected: vLLM's 46k, which SGLang can't fit within 10 GiB.
 uniform over 128, and the cell (Zipf 1.2 over 128). Slot sweep 4 / 8 / 32 / 64 with the cell workload.
 Rejected: a goodput search per configuration, which there is no time for tonight.
 Rationale: at a fixed rate near the knee, the attainment and failing SLO term show which constraint binds.
+
+**C21. Stationarity also compares against the first window.** 2026-11-25.
+Added: non-stationary if the last-third TTFT p50 is more than 1.5× *and* more than 0.2 s above the
+**first 10 s window**. The first-third rule missed SGLang's uniform-128 probe, which saturated within
+about 2 s (TTFT windows 1.92 → 3.24 … 3.11 s; first third vs last third only 1.31×). Applied post hoc,
+uniformly, to every stage-0b probe (`scripts/analysis/stage0b_report.py`); the binding matrix ran
+with the old rule.
+Rejected: an absolute queue threshold (it depends on max batch size and rate).

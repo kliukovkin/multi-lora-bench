@@ -53,3 +53,12 @@ def test_popularity_buckets():
     b = popularity_buckets(LoadSpec(rate=1, duration_s=1, input_len=1, output_len=1, sampler="zipf:1.2"), cat)
     n = {k: sum(1 for v in b.values() if v == k) for k in ("head", "middle", "tail")}
     assert sum(n.values()) == 128 and n["head"] < 10 and n["tail"] > n["head"]
+
+
+# A probe that saturates within its first 10 s (TTFT 1.9 s in window 0, ~3.5 s afterwards; stage-0 SGLang
+# uniform-128) is non-stationary even though first third vs last third rises only 1.3x.
+def test_stationarity_early_saturation():
+    ttft = [1.92, 3.24, 3.07, 3.92, 3.63, 3.11]
+    recs = [rec(10 * w + i, v) for w, v in enumerate(ttft) for i in range(10)]
+    st = stationarity(recs)
+    assert st["stationary"] is False and "first window" in st["reasons"][0]

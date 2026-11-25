@@ -236,6 +236,11 @@ def stationarity(recs: list[Record], window_s: float = 10.0, engine_waiting: lis
         a, b = float(np.median(vals[:k])), float(np.median(vals[-k:]))
         if b > 1.5 * a and b - a > 0.2:
             reasons.append(f"TTFT p50 rose from {a:.3f}s (first third) to {b:.3f}s (last third)")
+        # A probe can saturate within its first windows; then the first third already looks bad. Also
+        # compare with the first window alone (the queue starts empty). DECISIONS.md C21.
+        w0 = vals[0]
+        if not reasons and b > 1.5 * w0 and b - w0 > 0.2:
+            reasons.append(f"TTFT p50 rose from {w0:.3f}s (first window) to {b:.3f}s (last third)")
     q = None
     if engine_waiting:
         ws = [(t, v) for t, v in engine_waiting if t >= t_from]
