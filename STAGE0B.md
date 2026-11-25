@@ -3,8 +3,8 @@
 **Nothing here is a paper number** (debug box: RTX 5080 16 GB under WSL2, shared with a Windows desktop).
 This file answers the two stage-0 reviews. The harness changes are in docs/DESIGN.md, and every
 methodology choice made tonight is in docs/DECISIONS.md (C15–C21, owner to review). Tables come from
-`scripts/analysis/stage0b_report.py` and the `verdict.json` files. GPU work ran 02:54–07:45 PST on
-2026-11-25. The foreign-load guard did not trip in any run.
+`scripts/analysis/stage0b_report.py` and the `verdict.json` files. GPU work ran 02:54–07:44 PST on
+2026-11-25 and stopped at the deadline. The foreign-load guard did not trip in any run.
 
 Unless stated otherwise, cells use: Qwen/Qwen3-1.7B, 128 all-linear rank-16 float32 adapters,
 512 in / 128 out tokens, Poisson arrivals, max batch 64, prefill chunk 2048, decode CUDA graphs ≤ 64,
@@ -18,14 +18,26 @@ SLO TTFT ≤ 1 s and TPOT ≤ 50 ms, both **measured from the scheduled send tim
    of which fit in the 16 slots, passes at 100 %. A slot sweep on the cell (Zipf 1.2 over 128) gives
    4 → 8 → 16 → 32 slots = 24 / 48 / 99 / 100 % (vLLM) and 17 / 44 / 99 / 100 % (SGLang). TPOT never
    fails. KV only starts to approach full at 32–64 slots (vLLM peak 95–98 %).
-2. **At equal KV capacity the two engines are indistinguishable on this cell.** At 13 req/s the cell
-   gives 99.1 % (vLLM) vs 99.3 % (SGLang), with the same failure term and the same tail penalty. The
-   memory definition (three arms) moves attainment by at most 1.7 points.
+2. **At equal KV capacity the two engines are close on this cell.** In 60 s probes at 13 req/s they
+   can't be told apart (99.1 % vs 99.3 %, same failure term, same tail penalty). In 300 s probes near
+   the knee SGLang is ~2 points higher (12.88 req/s: 0.987 vs 0.967 over 3 repeats each), and its
+   goodput is ≥ 13.27 req/s against vLLM's 13.21. The memory definition (three arms) moves
+   attainment by at most 1.7 points.
 3. **Correctness passes on all four arms with separation 4.4–5.9×.** The reviewers' "0.237 vs 0.184"
    compared a per-token maximum with a per-item mean. Measured properly, the per-token deviation under
    adversarial batches is up to 1.67 (vLLM) and 1.89 (SGLang) nats, while the per-item mean deviation is
    ≤ 0.11. The 0.237 case would pass.
-4. **Dense goodput and the SGLang first-probe tail**: see the sections below (items 6 and 8).
+4. **Goodput (dense design, vLLM): 13.21 req/s, 95 % CI [13.01, 13.55]**, against 13.45 from the coarse
+   search. 90 s probes overstate goodput by about 1.5–2 % because the queue keeps growing past 90 s.
+   The attainment sd between repeats is 0.5–1.6 points at fixed rates below the knee, so 3 repeats × 5
+   rates resolve goodput to about ±1.5 %. SGLang's dense run was cut short by the deadline (item 6).
+5. **SGLang's first-probe TTFT tail is first use of each adapter, not low rate.** It follows probe
+   position, almost disappears when every adapter is touched once beforehand, and is absent on vLLM (item 8).
+6. **Two harness bugs that would have corrupted paper numbers were found and fixed tonight.**
+   - vLLM's `/metrics` label-cardinality blow-up (2.8 MB per scrape) made the in-process scraper stall
+     the load generator for ~27 ms every second.
+   - The stationarity rule had a blind spot for probes that saturate within seconds.
+   Both are fixed, with tests (C21, C26).
 
 ## Item 1. Matrix runner
 
@@ -240,7 +252,20 @@ which collects every probe through the event log across resumes.
   for 1.0–2.0 % of requests near the knee, against 0.2 % at 13.09 req/s. That makes the 1 % rule
   borderline at saturation (C23); hence the sensitivity row above.
 
-**SGLang:** <!-- SGLANG_DENSE -->
+**SGLang: cut short by the 07:45 deadline.** The coarse bracket is the same as vLLM's (13.09–14.27).
+Only 4 of 15 dense probes ran, all in the randomized order's first slots:
+
+| rate | SGLang attainment (300 s, first 60 s excluded) | vLLM, same rate |
+|---|---|---|
+| 12.881 | 0.994, 0.980, 0.987 (mean **0.987**, sd 0.007) | 0.958, 0.966, 0.978 (mean **0.967**, sd 0.010) |
+| 13.267 | 0.969 (1 repeat) | 0.946, 0.948 (and 0.954, excluded under C23) |
+
+- Both tested rates are above 95 %, so the crossing lies **above the tested grid**. **SGLang's goodput
+  is ≥ 13.27 req/s, a lower bound**, against vLLM's 13.21 [13.01, 13.55]. At 12.88 req/s SGLang is
+  ~2 points higher, more than twice either engine's repeat sd. That is one cell on a debug box, not a
+  ranking. The remaining 11 probes can be resumed (`bench.matrix matrices/stage0b-dense.yaml`
+  reuses the 4).
+- The run's `dense.json` (computed in-process) and the event-log analysis agree for vLLM: 13.205 req/s.
 
 
 ## Bugs and surprises found tonight
@@ -278,6 +303,11 @@ which collects every probe through the event log across resumes.
 
 ## Open items
 
+- **Finish SGLang's dense design** (11 of 15 probes left; resume reuses the 4 done). Then run both
+  engines' dense design with the first-chunk rule decided (C23: 1 % is borderline near the knee) and
+  with adapters pre-touched (C22).
+- The client-side send lag was entirely explained by the scraper (C26). C25 (GC kept on) stays,
+  but it fixed nothing.
 - **O1** (from STAGE0) is still open: is a Windows game visible from WSL2's NVML? It needs the owner.
 - A slot-load counter would need engine instrumentation (neither engine exposes one). Simulated LRU
   misses are the proxy.

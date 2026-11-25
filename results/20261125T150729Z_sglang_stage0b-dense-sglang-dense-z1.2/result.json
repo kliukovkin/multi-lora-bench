@@ -1,0 +1,74 @@
+{
+  "cell": "sglang-dense-z1.2",
+  "kv": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "mem_fraction_static": 0.6884,
+      "max_total_tokens": 30720
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 8.636,
+    "loaded_peak_footprint_gib": 9.367,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 9.367,
+    "error_gib": -0.633,
+    "startup_s": 45.0,
+    "kv": {
+      "source": "/get_server_info max_total_num_tokens",
+      "kv_tokens": 30720,
+      "kv_gib": 3.281
+    }
+  },
+  "prep": {},
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0064",
+      "a0127"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "Qwen/Qwen3-1.7B:a0000",
+        "want": "Qwen/Qwen3-1.7B:a0000"
+      },
+      "a0064": {
+        "got": "Qwen/Qwen3-1.7B:a0064",
+        "want": "Qwen/Qwen3-1.7B:a0064"
+      },
+      "a0127": {
+        "got": "Qwen/Qwen3-1.7B:a0127",
+        "want": "Qwen/Qwen3-1.7B:a0127"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.4824806376745296,
+      "a0064": 0.7725614833124949,
+      "a0127": 0.8223774740881536
+    },
+    "min_pairwise": 0.7469988411859684,
+    "failures": [],
+    "ok": true
+  },
+  "stopped": "deadline: not enough time for a 420 s step before the deadline",
+  "kv_final": {
+    "source": "/get_server_info max_total_num_tokens",
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 17,
+    "mem_limit_mib": 256
+  }
+}
