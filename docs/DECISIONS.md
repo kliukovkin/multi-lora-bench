@@ -168,3 +168,14 @@ almost disappears when every adapter gets one request first. vLLM shows nothing 
 Rejected: excluding the first probe from goodput searches (it wastes a probe and hides the effect).
 Rationale: first-use costs are real, but they belong in a cold-start measurement, not mixed into
 steady-state probes. Not applied tonight, so tonight's runs stay comparable with each other.
+
+**C23. Multi-token first chunks: up to 1 % of a probe's requests is tolerated.** 2026-11-25.
+vLLM occasionally coalesces two tokens into one stream chunk: 2 of 1,149 requests at 13.09 req/s
+(`results/20261125T130113Z_vllm_stage0b-dense-…/probes/*13.0861*`). Under the strict rule that
+invalidated the whole probe, and the search's single retry would very likely have hit it again,
+ending the dense search as undetermined. For such requests TTFT is measured at their 2nd token, so
+it is overstated, which is conservative. They are counted (`n_first_chunk_not_one_token`) and keep
+their measured TTFT. Above 1 % the probe is invalid.
+Rejected: strict invalidation (statistically certain to fire at high rates); ignoring the case (the
+proof that TTFT is the first token must stay explicit).
+Rationale: a 0.2 % measurement wrinkle that can only hurt the engine shouldn't void a probe.

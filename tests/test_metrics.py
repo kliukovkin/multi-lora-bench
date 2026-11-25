@@ -62,3 +62,22 @@ def test_stationarity_early_saturation():
     recs = [rec(10 * w + i, v) for w, v in enumerate(ttft) for i in range(10)]
     st = stationarity(recs)
     assert st["stationary"] is False and "first window" in st["reasons"][0]
+
+
+# C23: 2 of 1149 requests with a 2-token first chunk keep the probe valid (counted); 2 of 100 do not.
+def test_first_chunk_tolerance():
+    from bench.loadgen.runner import SLO, summarize
+    spec = LoadSpec(rate=1, duration_s=1, input_len=4, output_len=8, sampler="uniform")
+
+    def recs(n, bad):
+        out = []
+        for i in range(n):
+            out.append(Record(id=i, adapter=None, scheduled_s=float(i), send_s=float(i), send_lag_s=0.0, ttft_s=0.1,
+                              tpot_s=0.01, prompt_tokens=4, completion_tokens=8, n_chunks=8,
+                              first_chunk_tokens=2 if i < bad else 1, end_s=float(i) + 1))
+        return out
+    meta = {"run_end_s": 10.0, "dispatch_end_s": 10.0}
+    a = summarize(recs(1149, 2), spec, SLO(), meta)
+    assert a["valid"] and a["n_first_chunk_not_one_token"] == 2
+    b = summarize(recs(100, 2), spec, SLO(), meta)
+    assert not b["valid"]

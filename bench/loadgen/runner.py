@@ -299,9 +299,12 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
         reasons.append(f"{len(bad_in)} requests with prompt_tokens != {I} (e.g. id {bad_in[0].id}: {bad_in[0].prompt_tokens})")
     if errors:
         reasons.append(f"{len(errors)} requests errored (e.g. id {errors[0].id}: {errors[0].error})")
-    if bad_first:
-        reasons.append(f"{len(bad_first)} requests whose first content chunk held {bad_first[0].first_chunk_tokens} tokens "
-                       "(TTFT would not be the first token)")
+    # Engines occasionally coalesce tokens into one chunk (vLLM: 2 of 1149 requests at 13 req/s). Such a
+    # request's TTFT is measured at its 2nd+ token, i.e. overstated (conservative). Up to 1 % of requests
+    # is tolerated and reported; above that the probe is invalid (DECISIONS.md C23).
+    if bad_first and len(bad_first) > 0.01 * max(1, len(recs)):
+        reasons.append(f"{len(bad_first)} requests ({len(bad_first) / len(recs):.1%}) whose first content chunk held "
+                       f"{bad_first[0].first_chunk_tokens} tokens (> 1 % tolerated; TTFT would not be the first token)")
     if bad_model:
         reasons.append(f"{len(bad_model)} responses with an unexpected model name (e.g. id {bad_model[0].id}: "
                        f"{bad_model[0].resp_model!r} for adapter {bad_model[0].adapter!r})")
