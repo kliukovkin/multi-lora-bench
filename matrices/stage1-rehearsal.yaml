@@ -1,0 +1,442 @@
+name: stage1-rehearsal
+description: Write matrices/stage1-smoke.yaml and matrices/stage1-rehearsal.yaml (Task
+  4, item 2; DECISIONS C27/C28).
+full_design_cells: 480
+seed: 0
+shuffle_cells: true
+defaults:
+  seed: 0
+  engine_config:
+    memory_arm: equal_kv
+    kv_tokens: 98304
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 128
+    max_model_len: 4096
+    max_batched_tokens: 2048
+    gpu_budget_gib: 40.0
+cells:
+- id: vllm-qwen3-8b-r16-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: &id001
+    coarse:
+      lo: 2
+      hi: 4
+      duration: 90
+      rel_precision: 0.1
+      max_probes: 10
+    grid_points: 5
+    step: 0.03
+    repeats: 3
+    duration: 300
+    exclude_first: 60
+    order_seed: 11
+- id: vllm-qwen3-8b-census-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-census-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 128
+  dense: *id001
+- id: vllm-qwen3-8b-r8-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r8-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 8
+  dense: *id001
+- id: vllm-qwen3-8b-r32-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r32-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 32
+  dense: *id001
+- id: vllm-qwen3-8b-r64-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r64-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 64
+  dense: *id001
+- id: vllm-qwen3-8b-r16-uniform-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: uniform
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-qwen3-8b-r16-zipf1.2-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:1.2
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-qwen3-8b-r16-drift-poisson-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: drift:zipf:0.8:hot=16:frac=0.25:period=60
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-qwen3-8b-r16-zipf0.8-gamma2-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 2.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-qwen3-8b-r16-zipf0.8-gamma4-512-128
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 4.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-qwen3-8b-r16-zipf0.8-poisson-2048-256
+  engine: vllm
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  input_len: 2048
+  output_len: 256
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-census-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-census-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 128
+  dense: *id001
+- id: sglang-qwen3-8b-r8-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r8-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 8
+  dense: *id001
+- id: sglang-qwen3-8b-r32-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r32-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 32
+  dense: *id001
+- id: sglang-qwen3-8b-r64-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r64-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 64
+  dense: *id001
+- id: sglang-qwen3-8b-r16-uniform-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: uniform
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-zipf1.2-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:1.2
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-drift-poisson-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: drift:zipf:0.8:hot=16:frac=0.25:period=60
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-zipf0.8-gamma2-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 2.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-zipf0.8-gamma4-512-128
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 4.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-qwen3-8b-r16-zipf0.8-poisson-2048-256
+  engine: sglang
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  sampler: zipf:0.8
+  input_len: 2048
+  output_len: 256
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-census-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-census-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 128
+  dense: *id001
+- id: vllm-llama31-8b-r8-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r8-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 8
+  dense: *id001
+- id: vllm-llama31-8b-r32-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r32-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 32
+  dense: *id001
+- id: vllm-llama31-8b-r64-zipf0.8-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r64-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 64
+  dense: *id001
+- id: vllm-llama31-8b-r16-uniform-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: uniform
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-zipf1.2-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:1.2
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-drift-poisson-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: drift:zipf:0.8:hot=16:frac=0.25:period=60
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-zipf0.8-gamma2-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 2.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-zipf0.8-gamma4-512-128
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 4.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: vllm-llama31-8b-r16-zipf0.8-poisson-2048-256
+  engine: vllm
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  input_len: 2048
+  output_len: 256
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-census-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-census-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 128
+  dense: *id001
+- id: sglang-llama31-8b-r8-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r8-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 8
+  dense: *id001
+- id: sglang-llama31-8b-r32-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r32-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 32
+  dense: *id001
+- id: sglang-llama31-8b-r64-zipf0.8-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r64-all-128
+  sampler: zipf:0.8
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 64
+  dense: *id001
+- id: sglang-llama31-8b-r16-uniform-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: uniform
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-zipf1.2-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:1.2
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-drift-poisson-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: drift:zipf:0.8:hot=16:frac=0.25:period=60
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-zipf0.8-gamma2-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 2.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-zipf0.8-gamma4-512-128
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  arrival: gamma
+  cv: 4.0
+  input_len: 512
+  output_len: 128
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001
+- id: sglang-llama31-8b-r16-zipf0.8-poisson-2048-256
+  engine: sglang
+  adapters: adapters/meta-llama_llama-3.1-8b-instruct-r16-all-128
+  sampler: zipf:0.8
+  input_len: 2048
+  output_len: 256
+  engine_config:
+    max_lora_rank: 16
+  dense: *id001

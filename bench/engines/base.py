@@ -154,7 +154,7 @@ class Engine(ABC):
         raise EngineError(f"{self.name} not ready after {timeout}s")
 
     def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 4, timeout: float = 1200,
-                          after_ready=None) -> None:
+                          after_ready=None, cache_workload: dict | None = None) -> None:
         """Launch so that the engine's footprint is within tol of cfg.gpu_budget_gib, shifting the knob
         by the error and relaunching if needed (every attempt's log is kept).
 
@@ -167,6 +167,14 @@ class Engine(ABC):
             raise EngineError(f"unknown memory arm {self.cfg.memory_arm}")
         if self.cfg.memory_arm != "equal_loaded":
             max_relaunch = 0     # equal_kv / equal_knob: one launch, footprint measured and recorded, no calibration
+        ckey = None
+        if self.cfg.memory_arm == "equal_loaded":
+            from . import calib_cache
+            ckey = calib_cache.key(self, cache_workload)
+            hit = calib_cache.lookup(ckey)
+            self.info["calibration_cache"] = {"key": ckey, "hit": bool(hit), "entry": hit}
+            if hit:
+                self.budget_adjust_gib = float(hit["budget_adjust_gib"])
         for attempt in range(max_relaunch + 1):
             self.log_name = "server.log" if attempt == 0 else f"server.calib{attempt}.log"
             self.launch()
@@ -193,6 +201,11 @@ class Engine(ABC):
                 return
             if abs(err) <= tol_gib:
                 self.info["budget_calibrated"] = True
+                if ckey:
+                    from . import calib_cache
+                    calib_cache.store(ckey, {"budget_adjust_gib": self.budget_adjust_gib, "knobs": rec["knobs"],
+                                             "footprint_gib": rec["footprint_gib"], "attempts": attempt + 1,
+                                             "run_dir": str(self.run_dir)})
                 return
             if attempt == max_relaunch:
                 self.info["budget_calibrated"] = False   # recorded, run continues, flagged in results

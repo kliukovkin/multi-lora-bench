@@ -224,3 +224,20 @@ runs one untouched **cold-catalog probe** (90 s at the cell's first rate, key `c
 16 warmup adapters have been used), reported separately in `result.json["cold_catalog"]` and never
 used by a search or fit. It then sends one request to every catalog adapter, then runs the scored
 probes. Disable with `prep: {touch_all_adapters: false}` or `cold_probe: false`.
+
+**C27. Draft full design and a ~10 % rehearsal (owner to review).** 2026-11-25.
+Full design: 2 engines × 2 models (Qwen3-8B, Llama-3.1-8B-Instruct) × 5 catalogs (r8, r16, r32, r64
+all-linear, census mix; 128 adapters each) × 4 popularity settings (uniform, Zipf 0.8, Zipf 1.2,
+drift) × 3 arrival processes (Poisson, Gamma CV 2 and 4) × 2 length pairs (512/128, 2048/256) =
+480 cells. Rehearsal: one factor at a time around the centre point (r16, Zipf 0.8, Poisson, 512/128)
+= 11 conditions × 4 engine/model pairs = 44 cells (9.2 %), each with the dense design, cells shuffled.
+Estimate (`scripts/stage1/estimate.py`): ~100 min per cell, **73.5 h for the rehearsal and ~800 h for
+the full design on one L40S**.
+Rejected: a random 10 % fractional factorial (main effects would be confounded, and a rehearsal should
+check each factor once).
+
+**C28. Stage-1 L40S config: equal_kv = 98,304 tokens; budget 40 GiB; max batch 128; max length 4096.** 2026-11-25.
+KV is 13.5 GiB on Qwen3-8B (147,456 B/token) and 12 GiB on Llama-3.1-8B (131,072 B/token). It is
+the same for every catalog, so the census mix's rank-128 GPU slots (16 × ~0.7 GiB) still fit next to
+~15 GiB of weights on 48 GB.
+Rejected: a per-catalog KV target (it would confound catalog with KV capacity).

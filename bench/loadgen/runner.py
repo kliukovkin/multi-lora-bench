@@ -48,7 +48,7 @@ class Planned:
     id: int
     scheduled_s: float
     adapter: str | None
-    prompt: list[int]
+    prompt: "list[int] | np.ndarray"
 
 
 @dataclass
@@ -91,10 +91,23 @@ def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray) -> list[Pl
         is_base = stream(spec.seed, "base-mask").random(len(times)) < spec.base_fraction
         names = [None if b else n for b, n in zip(is_base, names)]
     prompts = make_prompts(len(times), spec.input_len, vocab, seed=spec.seed)
-    return [Planned(i, float(t), n, prompts[i].tolist()) for i, (t, n) in enumerate(zip(times, names))]
+    return [Planned(i, float(t), n, prompts[i]) for i, (t, n) in enumerate(zip(times, names))]
 
 
-async def _one(session: aiohttp.ClientSession, url: str, body: dict, rec: Record, t0: float, L: int) -> None:
+class _LazyBody:
+    """Request body built inside the request task (keeps large plans' memory small)."""
+    __slots__ = ("p", "model", "L", "extra")
+
+    def __init__(self, p, model, L, extra):
+        self.p, self.model, self.L, self.extra = p, model, L, extra
+
+    def build(self) -> dict:
+        return _body(self.p, self.model, self.L, self.extra)
+
+
+async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: float, L: int) -> None:
+    if isinstance(body, _LazyBody):
+        body = body.build()
     rec.send_s = time.perf_counter() - t0          # immediately before the request is issued
     rec.send_lag_s = rec.send_s - rec.scheduled_s
     try:
@@ -150,15 +163,21 @@ async def _one(session: aiohttp.ClientSession, url: str, body: dict, rec: Record
         rec.error = f"{type(e).__name__}: {e}"[:300]
 
 
+def _body(p: Planned, model: str, L: int, extra_fields: dict | None) -> dict:
+    prompt = p.prompt.tolist() if hasattr(p.prompt, "tolist") else p.prompt
+    return {"model": model, "prompt": prompt, "max_tokens": L, "min_tokens": L, "ignore_eos": True, "temperature": 0.0,
+            "stream": True, "stream_options": {"include_usage": True, "continuous_usage_stats": True}, **(extra_fields or {})}
+
+
 async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_field, extra_fields: dict | None = None,
-                   progress=None) -> tuple[list[Record], dict]:
+                   progress=None, t0_abs: float | None = None) -> tuple[list[Record], dict]:
+    """model_field: callable adapter -> model string, or a dict (picklable, for shards).
+    t0_abs: absolute perf_counter() time of t=0, shared across shard processes (CLOCK_MONOTONIC is
+    system-wide on Linux); default: 1 s from now."""
     url = f"{base_url}/v1/completions"
     L = spec.output_len
-    bodies = []
-    for p in plan:
-        bodies.append({"model": model_field(p.adapter), "prompt": p.prompt, "max_tokens": L, "min_tokens": L,
-                       "ignore_eos": True, "temperature": 0.0, "stream": True,
-                       "stream_options": {"include_usage": True, "continuous_usage_stats": True}, **(extra_fields or {})})
+    mf = model_field.get if isinstance(model_field, dict) else model_field
+    bodies = [_LazyBody(p, mf(p.adapter), L, extra_fields) for p in plan]
     recs = [Record(p.id, p.adapter, p.scheduled_s) for p in plan]
     timeout = aiohttp.ClientTimeout(total=spec.request_timeout_s)
     conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
@@ -173,8 +192,9 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     tasks = []
     try:
         async with aiohttp.ClientSession(timeout=timeout, connector=conn) as session:
-            t0 = time.perf_counter() + 1.0
-            t_start_wall = time.time() + 1.0
+            now = time.perf_counter()
+            t0 = t0_abs if t0_abs is not None else now + 1.0
+            t_start_wall = time.time() + (t0 - now)
             for p, body, rec in zip(plan, bodies, recs):
                 target = t0 + p.scheduled_s
                 delay = target - time.perf_counter()

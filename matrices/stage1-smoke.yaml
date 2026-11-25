@@ -1,0 +1,33 @@
+name: stage1-smoke
+description: one short guarded cell per engine on Qwen3-8B (provisioning check)
+defaults:
+  seed: 0
+  input_len: 512
+  output_len: 128
+  sampler: zipf:0.8
+  n_adapters: 32
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  cold_probe: false
+  engine_config:
+    memory_arm: equal_kv
+    kv_tokens: 98304
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 128
+    max_model_len: 4096
+    max_batched_tokens: 2048
+    gpu_budget_gib: 40.0
+    max_lora_rank: 16
+cells:
+- id: vllm-smoke
+  engine: vllm
+  probes:
+  - id: r1
+    rate: 1.0
+    duration: 30
+- id: sglang-smoke
+  engine: sglang
+  probes:
+  - id: r1
+    rate: 1.0
+    duration: 30

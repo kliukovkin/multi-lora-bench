@@ -211,7 +211,8 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         if cal["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(cal["reasons"]))
         wl = {"input_len": c["input_len"], "output_len": c["output_len"], "sampler": c.get("sampler", "zipf:1.2")}
-        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", wl))
+        engine.launch_calibrated(after_ready=lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", wl),
+                                 cache_workload={**wl, "catalog": c["adapters"], "n_adapters": len(catalog)})
         kv = engine.info["kv_after_register"]
         if ec.memory_arm == "equal_kv" and abs(kv["kv_tokens"] - ec.kv_tokens) > 0.01 * ec.kv_tokens:
             raise RuntimeError(f"equal_kv: engine reports {kv['kv_tokens']} KV tokens, wanted {ec.kv_tokens}")
