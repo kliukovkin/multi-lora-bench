@@ -22,4 +22,9 @@ uv venv --python "$PY" .venv-sglang
 uv pip install --python .venv-sglang/bin/python --torch-backend=auto \
     "sglang[all]==0.5.23" "cuda-toolkit[nvcc]==13.2.2"
 
-# Exact lockfiles:  uv pip install --python .venv-X/bin/python -r env/X.lock.txt --torch-backend=auto
+# Exact lockfiles:  uv pip install --python .venv-X/bin/python -r env/X.lock.txt --torch-backend=auto  (X = vllm, sglang, bench)
+
+# Client side: load generator, tests, HF/PEFT reference, NVML guard. Never imports an engine.
+uv venv --python "$PY" .venv-bench
+uv pip install --python .venv-bench/bin/python --torch-backend=auto \
+    "torch==2.14.0" "transformers==5.22.2" "peft==0.22.0" "safetensors==0.8.0" aiohttp numpy pytest accelerate nvidia-ml-py
