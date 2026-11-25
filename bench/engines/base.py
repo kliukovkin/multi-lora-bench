@@ -34,6 +34,7 @@ class EngineConfig:
     port: int = 8000
     deterministic: bool = False          # SGLang reference mode only; never for performance
     extra_args: list[str] = field(default_factory=list)
+    extra_env: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -90,6 +91,7 @@ class Engine(ABC):
         env = dict(os.environ)
         env["PATH"] = f"{self.python.parent}:{env['PATH']}"
         env.setdefault("HF_HUB_OFFLINE", "1")
+        env.update(self.cfg.extra_env)
         return env
 
     @abstractmethod
@@ -117,7 +119,7 @@ class Engine(ABC):
         env = self.build_env()
         self.info["cmd"] = cmd
         self.info["env_overrides"] = {k: env[k] for k in ("CUDA_HOME", "VLLM_ALLOW_RUNTIME_LORA_UPDATING",
-                                                          "SGLANG_ENABLE_JIT_DEEPGEMM") if k in env}
+                                                          "SGLANG_ENABLE_JIT_DEEPGEMM", *self.cfg.extra_env) if k in env}
         log = open(self.run_dir / self.log_name, "x")
         self.t_launch = time.time()
         self.proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=REPO,
