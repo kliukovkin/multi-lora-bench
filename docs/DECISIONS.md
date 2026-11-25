@@ -179,3 +179,13 @@ their measured TTFT. Above 1 % the probe is invalid.
 Rejected: strict invalidation (statistically certain to fire at high rates); ignoring the case (the
 proof that TTFT is the first token must stay explicit).
 Rationale: a 0.2 % measurement wrinkle that can only hurt the engine shouldn't void a probe.
+
+**C24. Client send-lag failures in 300 s probes: continue, exclude, investigate afterwards.** 2026-11-25.
+vLLM's dense probe at 12.88 req/s (repeat 1) failed the send-lag gate: p99 7.1 ms. Spikes over 5 ms
+grow through the probe (1 per 30 s window early, 15 in the last), maximum 42 ms. The guard saw no
+foreign load (≤ 0.49 foreign cores, 0 % steal, 0 MiB growth, 0 % idle utilization) and the client
+used 0.07 cores. It never appeared in 90 s probes.
+Rejected: stopping (this isn't foreign load per the guard); restarting the client mid-run with a
+guessed fix (it costs a relaunch, and the cause is unknown).
+Rationale: the gate already excludes these probes from the fit. Their count is reported, and the
+cause (GC disabled for 300 s? host scheduling invisible inside WSL?) is an open item.
