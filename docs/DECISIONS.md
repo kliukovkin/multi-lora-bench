@@ -98,3 +98,17 @@ of the update doesn't depend on rank. 2026-11-24.
 Rejected: PEFT's default init (B = 0, a no-op adapter); the same b_std at every rank (rank-64
 adapters would be 2× stronger).
 Rationale: text stays coherent but changes measurably at every rank in the census mix.
+
+**C13. The calibration step is a secant, with up to 4 relaunches.** 2026-11-25.
+After the first miss: shift the knob by −error. After that: a secant through the last two attempts,
+with the slope clamped to [0.5, 3].
+Rejected: the original slope-1 step with 2 relaunches. On SGLang at Zipf 0.8 it failed to converge
+(13.70 → 9.03 → 10.55 GiB; `results/20261125T085612Z_*`, which is kept and flagged
+`calibrated=False`). Also rejected: widening the 0.35 GiB tolerance.
+Rationale: SGLang's loaded peak rises 1.3–1.6 GiB per knob GiB and is noisy; a secant follows the
+measured slope.
+
+**C14. Reproducibility is reported at the search's own resolution.** 2026-11-25.
+Old and new searches are compared at the same rates, by SLO attainment, and by goodput.
+Rejected: claiming exact reproducibility because the goodput values match. The search visits the
+same fixed set of rates, so equal goodput only means the two runs agree to within one 10 % bracket.

@@ -151,7 +151,7 @@ class Engine(ABC):
             time.sleep(1)
         raise EngineError(f"{self.name} not ready after {timeout}s")
 
-    def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 2, timeout: float = 1200,
+    def launch_calibrated(self, tol_gib: float = 0.35, max_relaunch: int = 4, timeout: float = 1200,
                           after_ready=None) -> None:
         """Launch so that the engine's footprint is within tol of cfg.gpu_budget_gib, shifting the knob
         by the error and relaunching if needed (every attempt's log is kept).
@@ -190,7 +190,7 @@ class Engine(ABC):
                 return
             rec["shutdown"] = self.shutdown()
             self.proc = None
-            self.budget_adjust_gib -= err
+            self.budget_adjust_gib = next_adjust(self.info["calibration"])
 
     def register_adapters(self, adapters: dict[str, Path]) -> dict[str, float]:
         """Register every adapter through the runtime API. Returns per-adapter wall ms."""
@@ -245,6 +245,21 @@ class Engine(ABC):
 
     def __exit__(self, *exc):
         self.shutdown()
+
+
+def next_adjust(history: list[dict]) -> float:
+    """Next knob adjustment (GiB) from calibration attempts [{budget_adjust_gib, error_gib}, ...].
+    One attempt: shift by -error (slope 1). Two or more: secant through the last two attempts, slope
+    clamped to [0.5, 3] footprint-GiB per knob-GiB (the loaded peak is noisy and not linear in the knob;
+    stage 0 SGLang: 1.3-1.6). DECISIONS.md C13."""
+    a = history[-1]
+    if len(history) < 2:
+        return a["budget_adjust_gib"] - a["error_gib"]
+    b = history[-2]
+    dk = a["budget_adjust_gib"] - b["budget_adjust_gib"]
+    slope = (a["error_gib"] - b["error_gib"]) / dk if dk else 1.0
+    slope = min(3.0, max(0.5, slope))
+    return a["budget_adjust_gib"] - a["error_gib"] / slope
 
 
 def make_engine(name: str, cfg: EngineConfig, run_dir: Path) -> Engine:
