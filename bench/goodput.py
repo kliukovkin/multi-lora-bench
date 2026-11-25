@@ -64,6 +64,14 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
                     upper = mid
     except _Budget:
         status = f"probe budget ({max_probes}) exhausted"
+    except Exception as e:
+        if type(e).__name__ != "GuardTripped":
+            raise
+        res = {"goodput_rps": None, "upper_bound_rps": upper, "status": f"aborted: foreign-load guard tripped ({e})",
+               "best_valid_rps_before_abort": best, "target_attainment": target, "rel_precision": rel_precision,
+               "probes": history}
+        write_json(run_dir / "goodput.json", res)
+        raise
     res = {"goodput_rps": best, "upper_bound_rps": upper, "status": status, "target_attainment": target,
            "rel_precision": rel_precision, "probes": history}
     write_json(run_dir / "goodput.json", res)

@@ -17,6 +17,7 @@ import traceback
 from dataclasses import asdict, fields
 from pathlib import Path
 
+from . import guard as G
 from .engines.base import Engine, EngineConfig, make_engine
 from .loadgen.prompts import ordinary_token_ids
 from .loadgen.runner import SLO, LoadSpec, build_plan, run_plan, summarize, write_jsonl
@@ -40,18 +41,43 @@ def engine_config_from(args, manifest: dict) -> EngineConfig:
     return cfg
 
 
+GUARD = G.GuardThresholds()
+
+
 def run_load(engine: Engine, catalog: list[str], spec: LoadSpec, slo: SLO, out: Path, vocab) -> dict:
-    """One open-loop run. Writes requests.jsonl, plan.json, summary.json into `out` (new dir)."""
+    """One open-loop run. Writes requests.jsonl, plan.json, guard.json, summary.json into `out` (new dir).
+    Raises GuardTripped (after writing everything) if foreign load was detected."""
     out.mkdir(parents=False, exist_ok=False)
     plan = build_plan(spec, catalog, vocab)
     write_json(out / "plan.json", {"spec": asdict(spec), "n": len(plan),
                                    "requests": [{"id": p.id, "scheduled_s": p.scheduled_s, "adapter": p.adapter}
                                                 for p in plan]})
-    recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
+    pre_idle = G.idle_window(GUARD)
+    mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None)
+    mon.start()
+    try:
+        recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
+    finally:
+        mon.stop()
+    post_idle = G.idle_window(GUARD)
+    used_ready = engine.info["gpu_after_ready_mib"]["used"]
+    baseline = engine.info["gpu_before_launch_mib"]["used"]
+    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, baseline_foreign_mib=baseline,
+                         engine_footprint_mib=used_ready - baseline, th=GUARD, idle_windows=[pre_idle, post_idle])
+    write_json(out / "guard.json", {"verdict": verdict, "thresholds": asdict(GUARD), "cpu_summary": G.cpu_summary(mon.cpu),
+                                    "pre_idle": pre_idle, "post_idle": post_idle, "gpu": mon.gpu, "cpu": mon.cpu,
+                                    "engine_footprint_mib": used_ready - baseline, "baseline_foreign_mib": baseline})
     write_jsonl(out / "requests.jsonl", recs)
     s = summarize(recs, spec, slo, meta)
+    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "foreign_mem_growth_max_mib", "idle_util_max_pct")}
+    s["host_cpu"] = G.cpu_summary(mon.cpu)
+    if verdict["tripped"]:
+        s["valid"] = False
+        s["invalid_reasons"] = s["invalid_reasons"] + ["foreign-load guard: " + r for r in verdict["reasons"]]
     s["kv_after_run"] = engine.kv_cache_info()
     write_json(out / "summary.json", s)
+    if verdict["tripped"]:
+        raise G.GuardTripped(f"{out}: " + "; ".join(verdict["reasons"]))
     return s
 
 
@@ -115,6 +141,10 @@ def main(argv=None):
     engine = make_engine(args.engine, cfg, run_dir)
     result: dict = {"mode": args.mode}
     try:
+        pre = G.prelaunch_check(GUARD)
+        write_json(run_dir / "guard_prelaunch.json", pre)
+        if pre["tripped"]:
+            raise G.GuardTripped("pre-launch: " + "; ".join(pre["reasons"]))
         engine.launch_calibrated()
         engine.info["kv_before_register"] = engine.kv_cache_info()
         engine.register_adapters(adapters)
@@ -133,6 +163,10 @@ def main(argv=None):
             result["goodput"] = search(lambda rate, d: run_load(engine, catalog, LoadSpec(rate=rate, **base), slo, d, vocab),
                                        run_dir, lo=args.rate_lo, hi=args.rate_hi, target=args.attainment,
                                        rel_precision=args.rel_precision, max_probes=args.max_probes)
+    except G.GuardTripped as e:
+        result["error"] = f"GuardTripped: {e}"
+        result["guard_tripped"] = True
+        print(f"FOREIGN-LOAD GUARD TRIPPED, stopping (no retry): {e}", flush=True)
     except Exception as e:
         result["error"] = f"{type(e).__name__}: {e}"
         result["traceback"] = traceback.format_exc()
@@ -149,6 +183,8 @@ def main(argv=None):
         result["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         write_json(run_dir / "result.json", result)
         print(f"shutdown: {engine.info.get('shutdown')}; wrote {run_dir}", flush=True)
+    if result.get("guard_tripped"):
+        raise SystemExit(3)
     return result
 
 

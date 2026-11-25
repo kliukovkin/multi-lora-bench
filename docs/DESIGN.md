@@ -276,6 +276,34 @@ gives the exact definitions.
 - The server stays up across the probes of one search, so adapter caches carry
   over between probes. This is stated in the results.
 
+## Foreign-load guard (`bench/guard.py`), added after the 2026-11-24 incident
+
+The stage-0 GPU is shared with a Windows host. On 2026-11-24 a game ran during the goodput
+searches (see `results/SUSPECT_RUNS.md` and STAGE0.md). On WSL2, NVML lists no processes, so
+the guard **infers** foreign load:
+
+- **Engine memory** = the footprint at ready: the `nvidia-smi` used delta from before launch.
+  Both engines preallocate, so it stays constant afterwards. **foreign memory(t) = total used(t) −
+  engine footprint.** The guard records total used, so an engine that grew would also show up
+  as "foreign". That is a false positive, but a visible one.
+- **Pre-launch check** (3 s of NVML samples, with no engine of ours running): refuse to launch if
+  more than 2,560 MiB is in use (the desktop alone is 1.5–1.7 GiB), or if GPU utilization is above 5 %.
+- **Per probe:** a 3 s idle window before and after the probe (our engine idle, nothing in flight),
+  and 1 s sampling during it. The probe is **invalid** if foreign memory rises more than
+  **256 MiB** above the pre-launch baseline at any sample, or if utilization goes above **5 %** in
+  an idle window. Utilization can't be attributed while our engine is busy, which is why it is
+  checked only in idle windows.
+- **Host CPU** not attributable to the engine's process group or the load generator is recorded
+  every second, from `/proc` plus `/proc/stat` steal time, in `guard.json` and `summary.json`.
+  It does not gate validity. A Windows process's CPU use is not visible inside the WSL VM
+  except, possibly, as steal.
+- **On a trip, the run stops. It is never retried.** The probe is marked invalid with the reason,
+  the goodput search is aborted (`goodput.json` status `aborted: foreign-load guard tripped`),
+  and `bench.cell` exits with code 3. Heavy GPU runs start only when the owner says the machine
+  is free.
+- Not yet validated: whether a Windows game's memory and utilization show up in WSL2's NVML
+  totals. The owner could check this once by starting a game during a short guarded run.
+
 ## Seeds
 
 There is one master seed per run. Every stream (arrivals, adapter sampler, rank
