@@ -17,13 +17,20 @@ Stage-0 output exists to find bugs. It goes in `SMOKE.md`, `STAGE0.md` and
 ## Repository layout
 
 ```
-bench/loadgen/      open-loop generator: arrivals, adapter sampler, prompts, client, run validation
-bench/engines/      engine abstraction (launch / health / register adapters / shutdown) + normalized config
-bench/correctness/  teacher-forced logprob checks against HF PEFT
-bench/goodput.py    goodput search over request rate
-scripts/            adapter generator, env setup, Task-1 smoke test
+bench/loadgen/      arrivals, sampler, prompts, runner (asyncio client), sharded (multi-process client),
+                    nullserver (CPU stub engine for client tests)
+bench/engines/      Engine abstraction + vLLM/SGLang adapters, normalized config, memory arms, calibration
+                    (+ calib_cache), /metrics scraper (separate process), adapter-applied assertion (checks)
+bench/matrix.py     YAML matrix runner: checkpoint/resume, probe reuse, deadline, guard, adapter checks
+bench/goodput.py    coarse search + dense design;  bench/stats.py  isotonic fit, crossing, block bootstrap
+bench/guard.py      foreign-load guard;  bench/correctness/  teacher-forced check vs HF PEFT
+bench/cell.py       older single-cell CLI (load | goodput)
+scripts/            adapter generator, env setup, repro/ (engine behaviour), analysis/ (reports, client
+                    capacity), stage1/ (provision, preflight, catalogs, matrices, estimate)
 tests/              unit tests (pytest; no GPU and no server needed)
-docs/DESIGN.md      this file
+matrices/           cell lists (*.yaml) and append-only checkpoint logs (*.events.jsonl)
+calib/cache.jsonl   calibration cache (append-only)
+docs/               DESIGN.md (this file), DECISIONS.md, HANDOFF.md, upstream/ (issue drafts, not filed)
 results/            immutable run outputs (see "Results")
 ```
 
@@ -102,6 +109,24 @@ seconds from t0. It never samples at runtime.
   before the HTTP request is issued. **send lag = send time − scheduled time.**
 - **If p99 send lag is over 5 ms, the run is invalid.** The client was the
   bottleneck, so the measured latencies aren't the server's.
+- Request bodies are built inside the request task, so large plans stay small in memory. Python GC
+  stays enabled, with `gc.freeze()` before dispatch (C25).
+- **Nothing CPU-heavy may run in the load-generator process.** The engine `/metrics` scraper runs in
+  a separate process (C26). Parsing vLLM's 2.8 MB `/metrics` in-process held the GIL ~27 ms per
+  second and caused the long-probe send-lag failures.
+
+### Sharded client (`bench/loadgen/sharded.py`)
+
+- `run_sharded(spec, catalog, vocab, url, model_field, n_shards)`. Every shard process rebuilds the
+  same full plan from the seed and keeps requests with `id % n_shards == shard`, so the shards share
+  one timeline and each is a thinned copy of the same arrival process. They share one absolute t0
+  (`perf_counter()` is CLOCK_MONOTONIC, system-wide on Linux). Records are merged by id.
+- **Send-lag gate per shard**: the run is invalid if *any* shard's p99 send lag exceeds 5 ms, as well
+  as globally.
+- **Measured client capacity** (null server: 8 processes, TTFT 50 ms, 10 ms per token, 128 output
+  tokens, 512-token prompts, Zipf over 128 adapters; 24-vCPU WSL2 box;
+  `scripts/analysis/client_capacity.py`): see `results/*_null_client-capacity/capacity.json` and
+  HANDOFF.md. A single asyncio process sustains ~250 req/s inside the gate.
 
 ### Adapter sampler
 
@@ -134,6 +159,9 @@ defined over *ranks*. A seeded random permutation maps ranks to adapters, so
 - **Validity gate:** for every request, the server-reported
   `usage.completion_tokens` must equal L, and `usage.prompt_tokens` must equal the
   input length. **One mismatch makes the whole run invalid.**
+- **First token:** every chunk carries `continuous_usage_stats`. A request whose first content chunk
+  reports more than one token is counted, and its TTFT is overstated (conservative). A probe is
+  invalid if more than 1 % of its requests do (C23). vLLM coalesces 0.2–2 % of requests near the knee.
 
 ### Metrics
 
@@ -213,7 +241,10 @@ engine's flags:
   SGLang used 11.95 GiB against a 10 GiB budget. vLLM's utilization cap lands
   within 0.25 GiB. `Engine.launch_calibrated()` measures the footprint at ready
   (the `nvidia-smi` used delta from before launch). If it misses B by more than
-  0.35 GiB, it sets `B' ← B' − error` and relaunches, at most twice. Every
+  0.35 GiB, it shifts the knob (first step `−error`, then a secant with the slope clamped to [0.5, 3];
+  C13) and relaunches, at most four times. A hit in `calib/cache.jsonl` (keyed by engine version,
+  GPU, model, arm, slots, rank, batch, length, budget and workload) starts from the cached
+  adjustment, so a known configuration usually needs one launch. Every
   attempt is recorded in `engine.json["calibration"]` with its own server log.
   Adapter registration doesn't change GPU memory on either engine, because LoRA
   slots are preallocated. The delta is still checked after registration.
@@ -308,6 +339,11 @@ gives the exact definitions.
   engine's common-mode bf16 error on the base model. Without it, that error
   (≈0.06 nats) swamps weak adapters, and the first version of the check let
   9/64 negative controls through.
+- **Primary criterion (C16): separation** = closest decided wrong / worst correct ≥ 2, and every
+  correct item is closest to its own reference. The tolerance below is secondary but must also hold.
+- **Adversarial noise:** 10 rounds in which every target is in flight with 32 random filler
+  requests, giving 10 repeats per target. Its maximum enters the noise floor.
+- **Control arms:** vLLM `VLLM_BATCH_INVARIANT=1`, and SGLang `--enable-deterministic-inference`.
 - **Per-engine tolerance** = `max(k × max(engine repeat noise of δ, engine
   base-model error vs HF fp32), abs_min)`, with k = 3 and abs_min = 0.005.
 - **Pass criteria for every correct item:** the residual is ≤ tolerance, **and**
@@ -338,11 +374,18 @@ gives the exact definitions.
 - **Goodput** = the highest request rate at which at least 95 % of scheduled
   requests meet the SLO. Found by a bracketing search (doubling until a probe
   fails), then bisection to a relative precision.
-- Each probe is a full open-loop run, 90 s in stage 0, followed by a drain.
-  Every probe must pass the validity gates. An invalid probe is reported as
-  invalid and is never counted as an SLO pass or fail.
-- The server stays up across the probes of one search, so adapter caches carry
-  over between probes. This is stated in the results.
+- Each probe is a full open-loop run followed by a drain. Every probe must pass the validity
+  gates. An invalid probe is reported as invalid and is never counted as an SLO pass or fail.
+  A valid but **non-stationary** probe counts as a fail in a search (C17, C21).
+- **Coarse search** (90 s probes) brackets the knee. **90 s probes overstate goodput by ~1.5–2 %**
+  (STAGE0B item 6), so goodput is reported from the **dense design**: 5 rates in 3 % steps around
+  the bracket, 3 repeats each in randomized order, 300 s probes with the first 60 s excluded,
+  isotonic fit, the 95 % crossing, and a 10 s-block bootstrap 95 % interval, plus the full curve
+  and the repeat spread.
+- **Cold catalog (C22, default):** after warmup, one untouched probe (90 s at the cell's first rate)
+  is reported separately as the cold-catalog number. Then every catalog adapter gets one request
+  before any scored probe.
+- The server stays up across the probes of one cell, so adapter caches carry over between probes.
 
 ## Foreign-load guard (`bench/guard.py`), added after the 2026-11-24 incident
 
@@ -380,6 +423,23 @@ the guard **infers** foreign load:
   is free.
 - Not yet validated: whether a Windows game's memory and utilization show up in WSL2's NVML
   totals. The owner could check this once by starting a game during a short guarded run.
+
+## Matrix runner (`bench/matrix.py`)
+
+A cell = engine, config overrides, memory arm (`equal_kv` is primary), preparation, and one of
+fixed-rate `probes` / coarse `goodput` / `dense`. State lives in an append-only
+`matrices/<name>.events.jsonl`: a `cell_done` cell is skipped, and a probe with a valid `probe_done`
+is reused, never rerun. The adapter-applied assertion runs at the start and end of every cell, and
+the response `model` field of every request is checked. Exit codes: 3 = guard tripped, 4 = adapter
+not applied, 0 = done or deadline.
+
+## Stage 1 (`scripts/stage1/`)
+
+`provision.sh` goes from a fresh Ubuntu 24.04 VM with an NVIDIA driver to a passing smoke matrix.
+`preflight.py` fails fast on driver, GPU memory, disk, RAM, gcc, env.sh, HF token and model access,
+ports and guard baseline. `make_catalogs.sh` builds the r8/16/32/64 and census-mix catalogs.
+`make_matrices.py` writes the smoke matrix and the 44-cell rehearsal (C27, C28), and `estimate.py`
+gives time and cost before renting.
 
 ## Seeds
 
