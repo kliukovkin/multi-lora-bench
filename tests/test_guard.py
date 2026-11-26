@@ -107,3 +107,12 @@ def test_monitor_thread(monkeypatch):
     m.stop()
     assert not m.is_alive() and len(m.gpu) >= 3 and len(m.cpu) == len(m.gpu)
     assert set(g.cpu_summary(m.cpu)) == {"host_busy_cores", "engine_cores", "client_cores", "foreign_cores", "steal_pct"}
+
+
+def test_cpu_summary_skips_empty_intervals():
+    from bench.guard import cpu_rates, cpu_summary
+    a = {"t": 10.0, "mono": 5.0, "busy": 0, "steal": 0, "all": 0, "engine": 0, "client": 0}
+    b = {**a, "t": 9.0, "mono": 6.0, "busy": 100, "all": 200}       # wall clock stepped back, monotonic did not
+    assert cpu_rates(a, b)["host_busy_cores"] > 0
+    assert cpu_summary([{"t": 1.0}, {"t": 2.0, **cpu_rates(a, b)}])["host_busy_cores"]["max"] > 0
+    assert cpu_summary([{"t": 1.0}]) == {}

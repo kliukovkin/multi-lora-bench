@@ -77,13 +77,14 @@ def cpu_sample(engine_pgid: int | None) -> dict:
     me = os.getpid()
     eng = _proc_cpu_ticks(lambda pid, pgid: engine_pgid is not None and pgid == engine_pgid)
     cli = _proc_cpu_ticks(lambda pid, pgid: pid == me)
-    return {"t": time.time(), "busy": user + nice + system + irq + softirq, "steal": steal,
+    return {"t": time.time(), "mono": time.monotonic(), "busy": user + nice + system + irq + softirq, "steal": steal,
             "all": user + nice + system + idle + iowait + irq + softirq + steal, "engine": eng, "client": cli}
 
 
 def cpu_rates(a: dict, b: dict) -> dict:
     """Cores of CPU used between two cpu_samples, split by attribution; steal as a share of all time."""
-    dt = b["t"] - a["t"]
+    # monotonic: the WSL2 wall clock can step backwards on a host resync (2026-11-26 KeyError crash)
+    dt = b.get("mono", b["t"]) - a.get("mono", a["t"])
     if dt <= 0:
         return {}
     busy = (b["busy"] - a["busy"]) / TICK / dt
@@ -210,6 +211,7 @@ class Monitor(threading.Thread):
 
 
 def cpu_summary(cpu: list[dict]) -> dict:
+    cpu = [c for c in cpu if "host_busy_cores" in c]   # drop zero-length intervals (cpu_rates returned {})
     if not cpu:
         return {}
     keys = ("host_busy_cores", "engine_cores", "client_cores", "foreign_cores", "steal_pct")
