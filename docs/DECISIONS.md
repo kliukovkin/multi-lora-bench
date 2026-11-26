@@ -303,3 +303,8 @@ sm_120 code. The versions-smoke matrix runs 0.34.0, 0.29.0 (the release Serverle
 0.9.0.1 with the default backend and with Triton attention. Releases before 0.9 (every 2023–2024 paper)
 need an A100 or L40S. Rejected: forcing an old release onto sm_120 with a newer torch (ABI mismatch;
 it would no longer be the release the paper ran).
+
+## 2026-11-25 owner change: tonight's GPU window is 00:00-08:00 PST
+Machine busy until midnight. Night chain starts 00:05 PST, engine launches stop by 07:45. Priority if the
+window is short: old-release smoke test, then pilot native/merged/base cells, swap cells last; the SGLang
+dense cell is skipped tonight. pilot.yaml reordered accordingly (cell definitions unchanged).
