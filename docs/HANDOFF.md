@@ -201,6 +201,14 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   `.venv-vllm-0.4.0.post1`, `-0.6.3.post1` and `-0.8.5.post1` exist only for the static arch inspection;
   they cannot run on sm_120.
 
+## Task 6 state (night 2026-11-26/27)
+
+- Matrices: `matrices/pilot2.yaml` (A native-best max_loras sweep, B n = 1 interleaved rounds, C merged-n2 on
+  2 copies vs native-n2, D native-n20-z1.2 re-centred at 19.5), `matrices/pilot2-v029.yaml` (E, vLLM 0.29.0).
+  Chain: `scripts/run_pilot2_night.sh` (idle wait, deadline 07:45). Report: `scripts/analysis/pilot2_report.py`
+  -> PILOT2.md. Design: DECISIONS C41; 0.29.0 toolchain fix: C42.
+- PILOT.md now has the pairwise table restricted to adapter-serving configurations.
+
 ## Open items
 
 - **Pilot cells not completed** (see PILOT.md "Not completed"): rerun them with the same command; finished

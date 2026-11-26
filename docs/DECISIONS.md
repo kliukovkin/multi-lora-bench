@@ -407,3 +407,37 @@ the harness waits until every copy has an empty queue, nothing in flight and no 
 probe's pre- and post-idle windows (recorded as guard.waited_for_quiet_engine_s). The 5 % utilization limit
 itself is unchanged. Test: tests/test_swap_proxy.py::test_abandoned_queued_request_causes_no_swap.
 Rejected: relaxing the idle-utilization limit for pool cells (that is the check that catches a game).
+
+## Task 6 (2026-11-26, owner review of the pilot): close the native-handicap and comparator-pair threats
+
+### C41: pilot2 design
+- **Native-best (group A).** max_loras ∈ {32, 64, 128} at 128 adapters and {32} at 20 adapters, Zipf 1.2 and 0.8,
+  same equal_knob 12 GiB budget (more GPU adapter slots come out of the KV cache; KV tokens recorded per cell),
+  max_cpu_loras 128. **native-default (max_loras 16) is the pilot's cell, not re-run**: re-running the four
+  16-slot cells costs ~1.8 GPU-h that the night does not have alongside groups B-F. Night-to-night drift is
+  checked instead by group D (native-n20-z1.2 at 16 slots, re-measured) and group B (native-n1, merged-n1, base
+  re-measured). native-best = the max_loras with the highest goodput, including 16. Rejected: re-running 16
+  (time); fewer slot values (the owner's sweep).
+- **Interleaved rounds (group B).** native-n1, merged-n1 and base each run 3 times as separate cells (one engine
+  launch each), in a Latin order (r1: native, merged, base; r2: merged, base, native; r3: base, native, merged),
+  each with a 5-point grid at 2 % steps centred on the pilot knee (21.8 and 25.8 req/s), one repeat per round,
+  a different seed per round. The goodput and its CI come from pooling all rounds' dense probes (isotonic fit,
+  10 s block bootstrap; scripts/analysis/pilot2_report.py), and ratio CIs from independent bootstrap replicates.
+  Interleaving spreads slow drift (thermal, page cache, desktop) across configurations. Rejected: one long cell
+  per configuration (drift is confounded with configuration).
+- **`dense.grid_centre`** (bench/goodput.py): skip the coarse search and centre the grid on a known knee. Used by
+  groups B and D (D: 19.5 req/s, 5 points at 2.5 % steps, 3 repeats, replacing the pilot's above-grid bound).
+- **Clean merged-packed (group C).** merged with 2 adapters on 2 copies (each copy holds one merged model, the
+  initial load is the only reload) vs native-n2, both uniform over the 2 adapters. The swap-transient measurement
+  now also forces the single initial load on a copy that owns one adapter.
+- **wall_cap_min 40** on every pilot2 cell (none should need it; it bounds a surprise).
+- **Swap-heavy cells are not re-run**; PILOT2 reports them as bounds set by disk and page cache on this box.
+- **Night chain** (scripts/run_pilot2_night.sh): refuses outside 22:00-08:00; waits for 10 min of idle GPU
+  (memory < 3 GiB, utilization <= 5 %) before the first launch; pilot2 (A-D), then the 0.29.0 smoke cell and,
+  only if it completes, pilot2-v029 (group E), then the SGLang dense cell (F) if >= 75 min remain; deadline 07:45.
+
+### C42: vLLM 0.29.0 venv toolchain
+The PTX 9.5 error came from `nvidia-nvvm` 13.5.37 (cicc), with `nvidia-cuda-crt` and `nvidia-cuda-nvdisasm`
+also at 13.5.37, against nvcc 13.2.78 / cuda-toolkit 13.2.1 / torch cu132. Pinned all three to 13.2.78, as in the
+main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's sampling op now builds on the CPU
+(ninja, sm_120f). Lockfile env/vllm-0.29.0.lock.txt regenerated. The runtime test is the first cell of group E.

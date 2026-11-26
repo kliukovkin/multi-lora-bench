@@ -360,12 +360,12 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
                 lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(rate=rate, duration_s=g.get("duration", 90), **base)),
                 run_dir, lo=g.get("lo", 2), hi=g.get("hi", 4), target=g.get("target", 0.95),
                 rel_precision=g.get("rel_precision", 0.10), max_probes=g.get("max_probes", 12), mkdir=False)
-        if cap_min and "throughput" in c:
+        if cap_min and c.get("throughput"):
             result["throughput"] = closed_probe(ctx, c, base)
-        if "dense" in c:
+        if c.get("dense"):
             from .goodput import dense
             result["dense"] = dense(ctx, base, c["dense"], run_dir)
-        if "throughput" in c and not cap_min:
+        if c.get("throughput") and not cap_min:
             result["throughput"] = closed_probe(ctx, c, base)
         result["adapter_check_end"] = check_adapters(engine, catalog, tok)
         result["ok"] = True

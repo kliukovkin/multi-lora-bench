@@ -4,7 +4,15 @@
 GPU work ran 00:37–07:49 PST on 2026-11-26 (last engine launch 07:33). Tables come from `scripts/analysis/pilot_report.py`. Methodology
 changes made during the night are C35–C40 in docs/DECISIONS.md, for the owner to review.
 
-## Verdict: **GO**
+## Verdict: **GO** (review, Task 6: GO in principle, two threats open)
+
+> **Review, 2026-11-26.**
+> 1. **Native may be handicapped.** It ran with max_loras = 16 at 20 and 128 adapters, so the 1.28–2.73×
+>    base ÷ native gaps mix the native path's cost with adapter-slot paging (the CLIMB residency effect).
+> 2. **Bare base serves no adapter.** The claim must rest on explicitly stated comparator pairs.
+>
+> See "Pairwise table restricted to configurations that serve the adapters" below, and PILOT2.md.
+> The numbers in this file are unchanged.
 
 The spread between configurations is ≥ 1.3× on many workloads, and this holds in all three ways the owner asked
 to count it:
@@ -264,6 +272,40 @@ Configurations (docs/BASELINES.md):
   In every trip utilization was 0 % in the idle windows, except the last one, whose 9 % was those proxy swaps.
   Memory came back to its pre-launch level once our engine had exited. The pre-launch idle memory limit was
   raised to 3 GiB (C35) after the owner confirmed the machine was free at 2.6 GiB static desktop use.
+
+## Pairwise table restricted to configurations that serve the adapters (added 2026-11-26, Task 6 review)
+
+The review pointed out that bare base serves no adapter. Its numbers measure what a paper *reports* when it
+calls the base model "vLLM", not a serving system that answers adapter requests. This table therefore keeps
+only configurations that return each adapter's output: native, merged and swap.
+
+Goodput is in req/s at 95 % attainment, with the 95 % CI where the dense design produced one.
+
+| n | Zipf | native (max_loras 16) | merged | swap | adapter-serving comparison |
+|---|---|---|---|---|---|
+| 1 | — | 21.78 [21.72–21.98] | 25.76 [25.36–25.87] (1 copy) | = merged (nothing to swap) | **merged ÷ native = 1.18×** |
+| 20 | 1.2 | 19.07–20.18 (bracket) | < 0.5 (2 copies; truncated) | < 0.25 (truncated) | bound only |
+| 20 | 0.8 | 17.87 [17.55–18.23] | failed (CUDA error in a reload) | < 0.5 (truncated) | bound only |
+| 128 | 1.2 | 12.66 [12.25–13.21] | < 0.125 (2 copies; search floor) | < 0.125 (search floor) | bound only |
+| 128 | 0.8 | 9.45 [9.16–10.02] | < 0.25 (truncated) | not run | bound only |
+
+How to read it:
+
+- **The only adapter-serving pair without weight reloads is merged vs native at n = 1: 1.18×.** That is
+  below the 1.3× criterion.
+- **Merged with more adapters than copies, and swap, are reported as absolute bounds, not as ratios.**
+  - Each reload reads a 3.4 GB merged checkpoint from disk.
+  - The checkpoints take 68 GB for 20 adapters and 435 GB for 128, against a 21 GB page cache, so a reload
+    took 2–20 s.
+  - Their goodput on this box is set by disk and page-cache throughput (and by WSL2 VM stalls). That is a
+    property of this machine, not of the baseline choice.
+  - On a server whose RAM holds the checkpoints, the same configurations would reload far faster. They need
+    their own measurement there before any ratio is claimed.
+- **The bare-base spreads above (1.18–2.73×) are a different claim.**
+  - They measure how much a paper overstates the baseline when "vLLM" means the bare base model.
+  - At 20 and 128 adapters they also include native's adapter-slot paging at max_loras = 16. That is the
+    residency effect (CLIMB), not a baseline-choice effect.
+  - Task 6 separates the two with a max_loras sweep (native-best). See PILOT2.md.
 
 ## Not completed
 

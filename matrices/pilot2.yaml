@@ -1,0 +1,81 @@
+name: pilot2
+description: >-
+  Task 6 (stage 0, RTX 5080, NOT paper numbers): close the two review threats on the pilot GO.
+  A) native-best: sweep max_loras (GPU adapter slots) at 20 and 128 adapters, Zipf 1.2 and 0.8, same 12 GiB
+  budget (more slots -> less KV); native-default (max_loras 16) is the pilot's cell, re-measured once in D.
+  B) native-n1 / merged-n1 / base, interleaved in 3 rounds (Latin order), finer grid at the knee, so the 1.18x
+  ratio gets a pooled CI. C) merged with 2 adapters on 2 copies (no reloads) vs native-n2. D) native-n20-z1.2
+  (max_loras 16) with the grid re-centred at 19.5 req/s. Cells run in this order (not shuffled). Group E (vLLM
+  0.29.0) is matrices/pilot2-v029.yaml; group F is the SGLang cell of stage0b-dense.yaml.
+defaults:
+  adapters: adapters/qwen3-1.7b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 0
+  ttft_slo: 1.0
+  tpot_slo: 0.05
+  drain_timeout_s: 120
+  engine_config:
+    memory_arm: equal_knob
+    gpu_budget_gib: 12.0
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 64
+  throughput:
+    concurrency: [8, 32]
+    duration: 60
+    warm: 10
+  dense:
+    coarse: {lo: 8, hi: 12, duration: 45, rel_precision: 0.15, max_probes: 8}
+    grid_points: 4
+    step: 0.05
+    repeats: 3
+    duration: 60
+    exclude_first: 15
+    order_seed: 11
+    n_boot: 1000
+    min_requests: 30
+  wall_cap_min: 40
+cells:
+# --- A: native-best, max_loras sweep (128 adapters first: that is where the pilot's 2.04-2.73x gaps are) ---
+- {id: native-n128-z1.2-ml128, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", engine_config: {max_loras: 128}}
+- {id: native-n128-z0.8-ml128, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 128}}
+- {id: native-n128-z1.2-ml64, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", engine_config: {max_loras: 64}}
+- {id: native-n128-z0.8-ml64, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 64}}
+- {id: native-n128-z1.2-ml32, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", engine_config: {max_loras: 32}}
+- {id: native-n128-z0.8-ml32, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 32}}
+- {id: native-n20-z1.2-ml32, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", engine_config: {max_loras: 32}}
+- {id: native-n20-z0.8-ml32, engine: vllm, n_adapters: 20, sampler: "zipf:0.8", engine_config: {max_loras: 32}}
+# --- B: n = 1, interleaved rounds (Latin order), grid of 5 at 2 % steps around the pilot knees, 1 repeat per
+#     round, a different seed per round; pooled across rounds in scripts/analysis/pilot2_report.py ---
+- {id: native-n1-r1, engine: vllm, n_adapters: 1, sampler: uniform, seed: 101, cold_probe: false, throughput: null,
+   dense: {grid_centre: 21.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 101}}
+- {id: merged-n1-r1, engine: vllm, n_adapters: 1, sampler: uniform, seed: 101, cold_probe: false, throughput: null,
+   high_water: false, engine_config: {baseline: merged},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 101}}
+- {id: base-r1, engine: vllm, n_adapters: 1, sampler: uniform, seed: 101, cold_probe: false, throughput: null,
+   engine_config: {baseline: base},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 101}}
+- {id: merged-n1-r2, engine: vllm, n_adapters: 1, sampler: uniform, seed: 102, cold_probe: false, throughput: null,
+   high_water: false, engine_config: {baseline: merged},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 102}}
+- {id: base-r2, engine: vllm, n_adapters: 1, sampler: uniform, seed: 102, cold_probe: false, throughput: null,
+   engine_config: {baseline: base},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 102}}
+- {id: native-n1-r2, engine: vllm, n_adapters: 1, sampler: uniform, seed: 102, cold_probe: false, throughput: null,
+   dense: {grid_centre: 21.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 102}}
+- {id: base-r3, engine: vllm, n_adapters: 1, sampler: uniform, seed: 103, cold_probe: false, throughput: null,
+   engine_config: {baseline: base},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 103}}
+- {id: native-n1-r3, engine: vllm, n_adapters: 1, sampler: uniform, seed: 103, cold_probe: false, throughput: null,
+   dense: {grid_centre: 21.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 103}}
+- {id: merged-n1-r3, engine: vllm, n_adapters: 1, sampler: uniform, seed: 103, cold_probe: false, throughput: null,
+   high_water: false, engine_config: {baseline: merged},
+   dense: {grid_centre: 25.8, grid_points: 5, step: 0.02, repeats: 1, order_seed: 103}}
+# --- C: clean merged-packed: 2 adapters on 2 copies (each copy holds one merged model; nothing reloads) ---
+- {id: native-n2, engine: vllm, n_adapters: 2, sampler: uniform}
+- {id: merged-n2-k2, engine: vllm, n_adapters: 2, sampler: uniform, high_water: false,
+   engine_config: {baseline: merged, copies: 2}}
+# --- D: pilot native-n20-z1.2 (max_loras 16) re-measured with the grid centred at 19.5 req/s ---
+- {id: native-n20-z1.2-recentred, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", cold_probe: false, throughput: null,
+   dense: {grid_centre: 19.5, grid_points: 5, step: 0.025, repeats: 3, order_seed: 12}}

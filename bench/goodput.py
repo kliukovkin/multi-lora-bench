@@ -120,16 +120,24 @@ def dense(ctx, base: dict, cfg: dict, run_dir: Path) -> dict:
     # min_requests: a probe at a low rate runs long enough to hold that many requests (Task 5: model swap
     # sustains < 1 req/s); min_rate: the downward search stops there ("goodput below min_rate").
     mreq = cfg.get("min_requests", 0)
-    coarse = search(lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(
+    if cfg.get("grid_centre"):
+        # C41: a known knee (e.g. from an earlier night) -> skip the coarse search and centre the grid there
+        coarse = {"status": f"skipped: grid_centre {cfg['grid_centre']} given", "goodput_rps": None,
+                  "upper_bound_rps": None, "probes": []}
+        centre = float(cfg["grid_centre"])
+    else:
+        coarse = None
+    if coarse is None:
+        coarse = search(lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(
                         rate=rate, duration_s=max(co.get("duration", 90), mreq / rate), **base)),
                     run_dir, lo=co.get("lo", 2), hi=co.get("hi", 4), target=target,
                     rel_precision=co.get("rel_precision", 0.10), max_probes=co.get("max_probes", 10), mkdir=False,
                     min_rate=co.get("min_rate"))
-    if coarse["goodput_rps"] is None or coarse["upper_bound_rps"] is None:
-        res = {"status": f"coarse search did not bracket: {coarse['status']}", "coarse": coarse}
-        write_json(run_dir / "dense.json", res)
-        return res
-    centre = float(np.sqrt(coarse["goodput_rps"] * coarse["upper_bound_rps"]))
+        if coarse["goodput_rps"] is None or coarse["upper_bound_rps"] is None:
+            res = {"status": f"coarse search did not bracket: {coarse['status']}", "coarse": coarse}
+            write_json(run_dir / "dense.json", res)
+            return res
+        centre = float(np.sqrt(coarse["goodput_rps"] * coarse["upper_bound_rps"]))
     k = cfg.get("grid_points", 5)
     step = cfg.get("step", 0.03)
     rates = [round(centre * (1 + step) ** (i - (k - 1) / 2), 4) for i in range(k)]

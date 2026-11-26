@@ -152,7 +152,7 @@ class PoolEngine(VLLMEngine):
         t0, n_req = time.time(), 0
         try:
             for owned in per:
-                if len(owned) < 2:
+                if not owned:      # a copy that owns one adapter still loads it once (base -> a): measure that
                     continue
                 for name in owned + owned:
                     code, body = http("POST", f"{self.base_url}/v1/completions",

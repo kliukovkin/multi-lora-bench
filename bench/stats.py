@@ -44,7 +44,7 @@ def crossing(xs: np.ndarray, fit: np.ndarray, target: float) -> tuple[float | No
 
 
 def block_bootstrap_crossing(probes: list[dict], target: float, block_s: float = 10.0, n_boot: int = 1000,
-                             seed: int = 0) -> dict:
+                             seed: int = 0, return_samples: bool = False) -> dict:
     """probes: [{"rate": r, "t": [scheduled times], "ok": [bool met SLO]}]. Within each probe, requests
     are grouped into contiguous blocks of block_s seconds and blocks are resampled with replacement
     (keeps short-range correlation, e.g. queue bursts). Refit + crossing per replicate."""
@@ -58,6 +58,9 @@ def block_bootstrap_crossing(probes: list[dict], target: float, block_s: float =
         b = ((t - t.min()) // block_s).astype(int)
         blocks = [ok[b == k] for k in np.unique(b)]
         prepared.append((p["rate"], blocks))
+    if not prepared:
+        return {"n_boot": 0, "block_s": block_s, "statuses": {}, "ci95": None, "median": None,
+                **({"samples": []} if return_samples else {})}
     vals, statuses = [], {"ok": 0, "above_grid": 0, "below_grid": 0}
     for _ in range(n_boot):
         rates, att, wts = [], [], []
@@ -75,4 +78,5 @@ def block_bootstrap_crossing(probes: list[dict], target: float, block_s: float =
     vals = np.array(vals)
     return {"n_boot": n_boot, "block_s": block_s, "statuses": statuses,
             "ci95": [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))] if len(vals) else None,
-            "median": float(np.median(vals)) if len(vals) else None}
+            "median": float(np.median(vals)) if len(vals) else None,
+            **({"samples": vals.tolist()} if return_samples else {})}

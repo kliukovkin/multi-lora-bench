@@ -50,3 +50,24 @@ def test_search_without_dirs(tmp_path):
     r = search(probe, tmp_path, lo=1, hi=2, mkdir=False, max_probes=20)
     assert r["status"] == "ok" and r["goodput_rps"] <= 5 < r["upper_bound_rps"]
     assert not (tmp_path / "probes").exists()
+
+
+# C41: dense with grid_centre skips the coarse search and centres the grid on the given rate.
+def test_dense_grid_centre_skips_coarse(tmp_path):
+    from bench.goodput import dense
+
+    class Ctx:
+        run_dir = tmp_path
+        keys = []
+
+        def probe(self, key, spec):
+            self.keys.append(key)
+            a = 1.0 if spec.rate < 20 else 0.5
+            return {"valid": True, "stationary": True, "slo_attainment": a, "n_scored": 100,
+                    "slo_fail_terms": {}, "engine_metrics": {}, "ttft_s": {}, "tpot_s": {}}
+    (tmp_path / "probes").mkdir()
+    c = Ctx()
+    r = dense(c, {"input_len": 4, "output_len": 4, "sampler": "uniform"},
+              {"grid_centre": 20.0, "grid_points": 3, "step": 0.05, "repeats": 1, "duration": 10, "exclude_first": 0}, tmp_path)
+    assert not any(k.startswith("coarse") for k in c.keys)
+    assert r["grid"] == [round(20 / 1.05, 4), 20.0, 21.0] and r["coarse"]["status"].startswith("skipped")
