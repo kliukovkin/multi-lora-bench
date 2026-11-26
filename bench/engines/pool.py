@@ -118,6 +118,19 @@ class PoolEngine(VLLMEngine):
                 "swap_s": [s["s"] for s in swaps], "errors": [e for b in st["backends"] for e in b["errors"]],
                 "active": [b["active"] for b in st["backends"]]}
 
+    def wait_quiet(self, timeout_s: float = 120.0) -> float:
+        """Block until every copy has an empty queue, nothing in flight and no swap running, so the guard's
+        post-probe idle window sees an idle engine (not a reload still finishing). Returns seconds waited."""
+        t0 = time.time()
+        while time.time() - t0 < timeout_s:
+            status, raw = http("GET", f"{self.base_url}/proxy/stats", timeout=10)
+            if status == 200:
+                st = json.loads(raw)["backends"]
+                if all(b["queue"] == 0 and b["inflight"] <= 0 and not b.get("swapping") for b in st):
+                    return round(time.time() - t0, 2)
+            time.sleep(0.5)
+        return round(time.time() - t0, 2)
+
     def measure_swap_transient(self, period_s: float = 0.05) -> dict:
         """C38: force swaps on every copy (adapters a, b, a, b owned by that copy, 1 token each) while sampling
         GPU memory; the transient = peak during the swaps - level before them. reload_weights stages weights

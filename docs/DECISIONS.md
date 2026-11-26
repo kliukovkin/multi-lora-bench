@@ -395,3 +395,15 @@ its own guard evaluation without the C38 transient allowance (fixed: same allowa
 residual -18 MiB. merged-n20-z1.2 was then 27 of its 30 min in; its goodput search had already ended (all of
 4/2/1/0.5 req/s failed; 0.25 invalid twice), so it is recorded as truncated without closed-loop throughput, and
 the pilot restarts in the owner order.
+
+## C40 (2026-11-26, 05:35 PST): the swap proxy drops requests whose client left; probes wait for a quiet engine
+05:26: swap-n20-z1.2's cold probe tripped the guard on idle-window utilization (9 % > 5 %). Memory was within
+the allowance and the post-run residual was 0. Cause, ours: 9 requests hit the client's drain timeout while
+queued in the proxy; aiohttp >= 3.9 does not cancel a handler when its client disconnects, so the proxy kept
+those requests queued and swapped models for them after the probe ended, inside the post-probe idle window.
+Fixes: (1) the proxy's AppRunner uses handler_cancellation=True, so a disconnect cancels the handler and its
+queued request; (2) the dispatcher purges cancelled requests before deciding to swap; (3) for pool engines,
+the harness waits until every copy has an empty queue, nothing in flight and no swap running before each
+probe's pre- and post-idle windows (recorded as guard.waited_for_quiet_engine_s). The 5 % utilization limit
+itself is unchanged. Test: tests/test_swap_proxy.py::test_abandoned_queued_request_causes_no_swap.
+Rejected: relaxing the idle-utilization limit for pool cells (that is the check that catches a game).

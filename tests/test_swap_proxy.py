@@ -114,3 +114,21 @@ def test_unknown_model_404_and_metrics(backends):
     assert 'vllm:num_requests_waiting{backend="0",model_name="null"} 0' in m
     assert "proxy:swaps_total 1" in m
     assert m.count("vllm:kv_cache_usage_perc ") == 1
+
+
+# 2026-11-26: a client that gives up while its request is queued must not cause a swap afterwards. a0 is
+# in flight (long), a1 queued behind it; the a1 client times out; once a0 finishes no swap to a1 happens.
+def test_abandoned_queued_request_causes_no_swap(backends):
+    async def sc(s, url, px):
+        long_a0 = asyncio.ensure_future(_req(s, url, "a0", L=60))
+        await asyncio.sleep(0.2)                    # a0 loaded and generating
+        try:
+            await asyncio.wait_for(_req(s, url, "a1"), timeout=0.1)
+        except asyncio.TimeoutError:
+            pass
+        await long_a0
+        await asyncio.sleep(0.5)
+        return [b.swapping for b in px.backends]
+    swapping, px = run(backends, 1, ["a0", "a1"], sc, swap_s=0.05)
+    assert [(x["from"], x["to"]) for x in px.backends[0].swaps] == [(BASE, "a0")]
+    assert swapping == [False] and len(px.backends[0].queue) == 0

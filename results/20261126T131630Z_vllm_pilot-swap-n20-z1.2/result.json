@@ -1,0 +1,105 @@
+{
+  "cell": "swap-n20-z1.2",
+  "kv": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "copies": 1,
+      "gpu_memory_utilization_per_copy": 0.7537,
+      "gpu_memory_utilization_total": 0.7537
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 11.979,
+    "loaded_peak_footprint_gib": 11.979,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 11.979,
+    "error_gib": -0.021,
+    "startup_s": 69.2,
+    "kv": {
+      "source": "sum over copies of /metrics vllm:cache_config_info",
+      "copies": 1,
+      "kv_tokens": 75776,
+      "kv_gib": 8.094,
+      "per_copy": [
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 1184,
+          "block_size": 64,
+          "kv_tokens": 75776,
+          "kv_gib": 8.094
+        }
+      ]
+    }
+  },
+  "prep": {},
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0010",
+      "a0019"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0010": {
+        "got": "a0010",
+        "want": "a0010"
+      },
+      "a0019": {
+        "got": "a0019",
+        "want": "a0019"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.472428349722045,
+      "a0010": 0.9245823616490596,
+      "a0019": 0.6820040223518725
+    },
+    "min_pairwise": 0.7540147592292171,
+    "failures": [],
+    "ok": true
+  },
+  "error": "GuardTripped: /home/rogger/multi-lora-bench/results/20261126T131630Z_vllm_pilot-swap-n20-z1.2/probes/00_cold_1.0000: GPU utilization 9% while our engine was idle > 5.0%",
+  "kv_final": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 0,
+    "mem_limit_mib": 256
+  }
+}

@@ -68,6 +68,11 @@ class Backend:
             await self.wake.wait()
             self.wake.clear()
             while self.queue:
+                # drop requests whose client went away while queued: never swap for a request nobody awaits
+                # (2026-11-26: swaps for abandoned requests ran into the post-probe idle window)
+                if any(p.go.done() for p in self.queue):
+                    self.queue = collections.deque(p for p in self.queue if not p.go.done())
+                    continue
                 head = self.queue[0]
                 if head.adapter == self.active:
                     keep = collections.deque()
@@ -220,7 +225,7 @@ class Proxy:
 
     async def handle_stats(self, request):
         return web.json_response({"backends": [{"idx": b.idx, "url": b.url, "owned": len(b.owned), "active": b.active,
-                                                "queue": len(b.queue), "inflight": b.inflight, "swaps": b.swaps,
+                                                "queue": len(b.queue), "inflight": b.inflight, "swapping": b.swapping, "swaps": b.swaps,
                                                 "errors": b.errors} for b in self.backends]})
 
     async def start(self):
@@ -234,7 +239,7 @@ class Proxy:
         app.router.add_get("/v1/models", self.handle_models)
         app.router.add_get("/metrics", self.handle_metrics)
         app.router.add_get("/proxy/stats", self.handle_stats)
-        runner = web.AppRunner(app, access_log=None)
+        runner = web.AppRunner(app, access_log=None, handler_cancellation=True)  # client gone -> handler cancelled -> queued request dropped
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", self.cfg["port"])
         await site.start()

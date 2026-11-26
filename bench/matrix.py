@@ -103,6 +103,9 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     plan = build_plan(spec, catalog, vocab)
     write_json(out / "plan.json", {"spec": asdict(spec), "n": len(plan),
                                    "requests": [{"id": p.id, "scheduled_s": p.scheduled_s, "adapter": p.adapter} for p in plan]})
+    quiet = {}
+    if hasattr(engine, "wait_quiet"):          # pool engines: no queue, nothing in flight, no reload running
+        quiet["pre_s"] = engine.wait_quiet()
     pre_idle = G.idle_window(GUARD)
     mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None)
     scr = Scraper(engine.base_url)
@@ -114,6 +117,8 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     finally:
         scr.stop()
         mon.stop()
+    if hasattr(engine, "wait_quiet"):
+        quiet["post_s"] = engine.wait_quiet()
     post_idle = G.idle_window(GUARD)
     ref = engine.info.get("guard_ref_used_mib")
     swing = engine.info["guard_calibration"]["swing_mib"]
@@ -128,6 +133,8 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
                   lag_gate=getattr(engine, "send_lag_gate", "invalidate"))
     s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_growth_over_ref_mib", "idle_util_max_pct")}
     s["guard"]["swap_transient_allowance_mib"] = transient
+    if quiet:
+        s["guard"]["waited_for_quiet_engine_s"] = quiet
     s["host_cpu"] = G.cpu_summary(mon.cpu)
     if verdict["tripped"]:
         s["valid"] = False
