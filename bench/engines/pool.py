@@ -153,7 +153,11 @@ class PoolEngine(VLLMEngine):
             th.join(timeout=5)
         base = max(before)
         peak = max(samples) if samples else base
-        out = {"before_mib": base, "peak_mib": peak, "transient_mib": max(0, peak - base), "requests": n_req,
+        # Swaps were forced one copy at a time; in a probe all k copies can reload at once (seen 2026-11-26:
+        # 1340 MiB = 2 x 666 with k = 2), so the allowance is k x the single-copy transient.
+        per_copy = max(0, peak - base)
+        out = {"before_mib": base, "peak_mib": peak, "per_copy_transient_mib": per_copy, "copies": k,
+               "transient_mib": per_copy * k, "requests": n_req,
                "seconds": round(time.time() - t0, 2), "n_samples": len(samples)}
         self.info["swap_transient"] = out
         return out

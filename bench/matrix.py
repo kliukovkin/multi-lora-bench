@@ -297,7 +297,8 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
                 used = e.info["gpu_after_register_mib"]["used"]
                 if hasattr(e, "measure_swap_transient"):     # C38: our own reload_weights peak, for the guard
                     tr = e.measure_swap_transient()
-                    print(f"  swap transient: +{tr['transient_mib']} MiB over {tr['requests']} forced swaps "
+                    print(f"  swap transient: +{tr['per_copy_transient_mib']} MiB per copy x {tr['copies']} = "
+                          f"{tr['transient_mib']} MiB allowance, over {tr['requests']} forced swaps "
                           f"({tr['seconds']} s)", flush=True)
                 return used
         engine.launch_calibrated(after_ready=after,

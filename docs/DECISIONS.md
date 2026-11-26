@@ -374,3 +374,6 @@ stays valid; PILOT.md flags every such probe. Native/base keep the invalidating 
 Rejected: raising the absolute limits for all cells (would blind the guard to a game during native runs);
 treating the trip as foreign load and stopping the night (contradicted by the evidence above); pre-loading
 merged checkpoints into RAM (68 GB does not fit 27 GB); dropping merged/swap from the pilot (they are the spine).
+Addendum (01:55): the second attempt tripped at 1340 MiB > 922 in the rate-1 coarse probe (utilization 0 % in
+both idle windows, post-run residual -150 MiB). 1340 = 2 x 666: both merged copies reloaded at the same time,
+while the warmup measurement forced swaps one copy at a time. The allowance is now k x the single-copy transient.
