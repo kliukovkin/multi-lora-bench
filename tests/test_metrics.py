@@ -92,3 +92,21 @@ def test_parse_fast_lora_newest():
     assert canon(raw)["running_lora_adapters"] == ["a3"]
     assert sum(1 for k in raw if k.startswith("vllm:lora_requests_info")) == 1
     assert canon(raw)["waiting"] == 3.0 and not any(k.startswith("vllm:prompt_tokens_total") for k in raw)
+
+
+# C36: 3 late sends of 239 (the 2026-11-26 v0.34.0 smoke probe: p99 6.5 ms) pass; 6 of 239 fail; at n = 2000,
+# 25 late sends (> 1 %) fail and 15 pass -- the same as the old p99 gate at large n.
+def test_send_lag_late_count_gate():
+    from bench.loadgen.runner import SLO, summarize
+    spec = LoadSpec(rate=1, duration_s=1, input_len=4, output_len=8, sampler="uniform")
+
+    def recs(n, late):
+        return [Record(id=i, adapter=None, scheduled_s=float(i), send_s=float(i), send_lag_s=0.009 if i < late else 0.0001,
+                       ttft_s=0.1, tpot_s=0.01, prompt_tokens=4, completion_tokens=8, n_chunks=8, first_chunk_tokens=1,
+                       end_s=float(i) + 1) for i in range(n)]
+    meta = {"run_end_s": 10.0, "dispatch_end_s": 10.0}
+    assert summarize(recs(239, 3), spec, SLO(), meta)["valid"]
+    assert not summarize(recs(239, 6), spec, SLO(), meta)["valid"]
+    assert summarize(recs(2000, 15), spec, SLO(), meta)["valid"]
+    s = summarize(recs(2000, 25), spec, SLO(), meta)
+    assert not s["valid"] and s["n_late_sends"] == 25 and s["late_sends_allowed"] == 20

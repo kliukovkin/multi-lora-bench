@@ -1,0 +1,476 @@
+INFO 11-26 00:45:33 [__init__.py:243] Automatically detected platform cuda.
+WARNING 11-26 00:45:35 [api_server.py:1008] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+INFO 11-26 00:45:35 [__init__.py:31] Available plugins for group vllm.general_plugins:
+INFO 11-26 00:45:35 [__init__.py:33] - lora_filesystem_resolver -> vllm.plugins.lora_resolvers.filesystem_resolver:register_filesystem_resolver
+INFO 11-26 00:45:35 [__init__.py:36] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-26 00:45:36 [api_server.py:1289] vLLM API server version 0.9.0.1
+INFO 11-26 00:45:36 [cli_args.py:300] non-default args: {'model': 'Qwen/Qwen3-1.7B', 'dtype': 'bfloat16', 'seed': 0, 'max_model_len': 2048, 'gpu_memory_utilization': 0.6281, 'num_gpu_blocks_override': 1920, 'enable_prefix_caching': False, 'enable_lora': True, 'max_loras': 16, 'max_cpu_loras': 128, 'max_num_batched_tokens': 2048, 'max_num_seqs': 64, 'cuda_graph_sizes': [64]}
+INFO 11-26 00:45:43 [config.py:793] This model supports multiple tasks: {'score', 'reward', 'embed', 'generate', 'classify'}. Defaulting to 'generate'.
+INFO 11-26 00:45:43 [config.py:2118] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 11-26 00:45:46 [__init__.py:243] Automatically detected platform cuda.
+WARNING 11-26 00:45:48 [api_server.py:1008] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+INFO 11-26 00:45:48 [core.py:438] Waiting for init message from front-end.
+INFO 11-26 00:45:48 [__init__.py:31] Available plugins for group vllm.general_plugins:
+INFO 11-26 00:45:48 [__init__.py:33] - lora_filesystem_resolver -> vllm.plugins.lora_resolvers.filesystem_resolver:register_filesystem_resolver
+INFO 11-26 00:45:48 [__init__.py:36] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-26 00:45:48 [core.py:65] Initializing a V1 LLM engine (v0.9.0.1) with config: model='Qwen/Qwen3-1.7B', speculative_config=None, tokenizer='Qwen/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=2048, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=Qwen/Qwen3-1.7B, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=True, pooler_config=None, compilation_config={"level": 3, "custom_ops": ["none"], "splitting_ops": ["vllm.unified_attention", "vllm.unified_attention_with_output"], "compile_sizes": [], "inductor_compile_config": {"enable_auto_functionalized_v2": false}, "use_cudagraph": true, "cudagraph_num_of_warmups": 1, "cudagraph_capture_sizes": [64, 56, 48, 40, 32, 24, 16, 8, 4, 2, 1], "max_capture_size": 64}
+WARNING 11-26 00:45:49 [utils.py:2671] Methods determine_num_available_blocks,device_config,get_cache_block_size_bytes,initialize_cache not implemented in <vllm.v1.worker.gpu_worker.Worker object at 0x716ef7cafc10>
+INFO 11-26 00:45:49 [parallel_state.py:1064] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+WARNING 11-26 00:45:49 [interface.py:344] Using 'pin_memory=False' as WSL is detected. This may slow down the performance.
+WARNING 11-26 00:45:49 [topk_topp_sampler.py:58] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+INFO 11-26 00:45:50 [gpu_model_runner.py:1531] Starting to load model Qwen/Qwen3-1.7B...
+INFO 11-26 00:45:55 [cuda.py:217] Using Flash Attention backend on V1 engine.
+INFO 11-26 00:45:56 [backends.py:35] Using InductorAdaptor
+INFO 11-26 00:45:56 [backends.py:35] Using InductorAdaptor
+INFO 11-26 00:45:56 [weight_utils.py:291] Using model weights format ['*.safetensors', '*.bin', '*.pt']
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:00<00:00,  1.17it/s]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  2.34it/s]
+
+INFO 11-26 00:45:56 [default_loader.py:280] Loading weights took 2.17 seconds
+INFO 11-26 00:45:56 [punica_selector.py:18] Using PunicaWrapperGPU.
+INFO 11-26 00:45:57 [gpu_model_runner.py:1549] Model loading took 3.7485 GiB and 8.009252 seconds
+INFO 11-26 00:46:10 [backends.py:459] Using cache directory: /home/rogger/multi-lora-bench/.cache/vllm/torch_compile_cache/a8bcc5bef1/rank_0_0 for vLLM's torch.compile
+INFO 11-26 00:46:10 [backends.py:469] Dynamo bytecode transform time: 5.65 s
+INFO 11-26 00:46:14 [backends.py:158] Cache the graph of shape None for later use
+INFO 11-26 00:46:34 [backends.py:170] Compiling a graph for general shape takes 23.95 s
+python: /project/lib/Dialect/TritonGPU/Transforms/AccelerateMatmul.cpp:42: int mlir::triton::gpu::(anonymous namespace)::getMMAVersionSafe(int, DotOp): Assertion `false && "computeCapability not supported"' failed.
+module {
+  tt.func public @_lora_shrink_kernel(%arg0: !tt.ptr<bf16> {tt.divisibility = 16 : i32}, %arg1: !tt.ptr<i64> {tt.divisibility = 16 : i32}, %arg2: !tt.ptr<f32> {tt.divisibility = 16 : i32}, %arg3: i32 {tt.divisibility = 16 : i32}, %arg4: i32 {tt.divisibility = 16 : i32}, %arg5: i32 {tt.divisibility = 16 : i32}, %arg6: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg7: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg8: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg9: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg10: f32, %arg11: i32 {tt.divisibility = 16 : i32}, %arg12: i32 {tt.divisibility = 16 : i32}, %arg13: i32 {tt.divisibility = 16 : i32}, %arg14: i32 {tt.divisibility = 16 : i32}, %arg15: i32 {tt.divisibility = 16 : i32}) attributes {noinline = false} {
+    %c1_i32 = arith.constant 1 : i32
+    %c0_i32 = arith.constant 0 : i32
+    %cst = arith.constant dense<256> : tensor<32x16xi32>
+    %cst_0 = arith.constant dense<256> : tensor<32x32xi32>
+    %cst_1 = arith.constant dense<0.000000e+00> : tensor<32x16xf32>
+    %c256_i32 = arith.constant 256 : i32
+    %c255_i32 = arith.constant 255 : i32
+    %c31_i32 = arith.constant 31 : i32
+    %c32_i32 = arith.constant 32 : i32
+    %c-1_i32 = arith.constant -1 : i32
+    %c8_i32 = arith.constant 8 : i32
+    %c16_i32 = arith.constant 16 : i32
+    %c15_i32 = arith.constant 15 : i32
+    %0 = arith.addi %arg4, %c15_i32 : i32
+    %1 = arith.divsi %0, %c16_i32 : i32
+    %2 = arith.addi %arg3, %c31_i32 : i32
+    %3 = arith.divsi %2, %c32_i32 : i32
+    %4 = tt.get_program_id x : i32
+    %5 = arith.remsi %4, %c8_i32 : i32
+    %6 = arith.divsi %4, %c8_i32 : i32
+    %7 = arith.remsi %6, %3 : i32
+    %8 = arith.muli %3, %c8_i32 : i32
+    %9 = arith.divsi %4, %8 : i32
+    %10 = arith.remsi %9, %1 : i32
+    %11 = tt.get_program_id y : i32
+    %12 = tt.get_program_id z : i32
+    %13 = tt.addptr %arg9, %12 : !tt.ptr<i32>, i32
+    %14 = tt.load %13 : !tt.ptr<i32>
+    %15 = arith.cmpi eq, %14, %c-1_i32 : i32
+    cf.cond_br %15, ^bb1, ^bb2
+  ^bb1:  // 2 preds: ^bb0, ^bb2
+    tt.return
+  ^bb2:  // pred: ^bb0
+    %16 = tt.addptr %arg7, %12 : !tt.ptr<i32>, i32
+    %17 = tt.load %16 : !tt.ptr<i32>
+    %18 = arith.muli %7, %c32_i32 : i32
+    %19 = arith.cmpi sge, %18, %17 : i32
+    cf.cond_br %19, ^bb1, ^bb3
+  ^bb3:  // pred: ^bb2
+    %20 = arith.subi %17, %18 : i32
+    %21 = arith.minsi %20, %c32_i32 : i32
+    %22 = tt.addptr %arg8, %12 : !tt.ptr<i32>, i32
+    %23 = tt.load %22 : !tt.ptr<i32>
+    %24 = tt.addptr %arg6, %23 : !tt.ptr<i32>, i32
+    %25 = tt.addptr %24, %18 : !tt.ptr<i32>, i32
+    %26 = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32>
+    %27 = tt.splat %21 : i32 -> tensor<32xi32>
+    %28 = arith.remsi %26, %27 : tensor<32xi32>
+    %29 = tt.splat %25 : !tt.ptr<i32> -> tensor<32x!tt.ptr<i32>>
+    %30 = tt.addptr %29, %28 : tensor<32x!tt.ptr<i32>>, tensor<32xi32>
+    %31 = tt.load %30 : tensor<32x!tt.ptr<i32>>
+    %32 = tt.addptr %arg1, %11 : !tt.ptr<i64>, i32
+    %33 = tt.load %32 : !tt.ptr<i64>
+    %34 = tt.int_to_ptr %33 : i64 -> !tt.ptr<bf16>
+    %35 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32>
+    %36 = arith.muli %10, %c16_i32 : i32
+    %37 = tt.splat %36 : i32 -> tensor<16xi32>
+    %38 = arith.addi %35, %37 : tensor<16xi32>
+    %39 = tt.splat %arg4 : i32 -> tensor<16xi32>
+    %40 = arith.remsi %38, %39 {tt.contiguity = dense<16> : tensor<1xi32>, tt.divisibility = dense<16> : tensor<1xi32>} : tensor<16xi32>
+    %41 = arith.muli %5, %c32_i32 : i32
+    %42 = tt.splat %41 : i32 -> tensor<32xi32>
+    %43 = arith.addi %42, %26 : tensor<32xi32>
+    %44 = tt.expand_dims %31 {axis = 1 : i32} : tensor<32xi32> -> tensor<32x1xi32>
+    %45 = tt.splat %arg11 : i32 -> tensor<32x1xi32>
+    %46 = arith.muli %44, %45 : tensor<32x1xi32>
+    %47 = tt.splat %arg0 : !tt.ptr<bf16> -> tensor<32x1x!tt.ptr<bf16>>
+    %48 = tt.addptr %47, %46 : tensor<32x1x!tt.ptr<bf16>>, tensor<32x1xi32>
+    %49 = tt.expand_dims %43 {axis = 0 : i32} : tensor<32xi32> -> tensor<1x32xi32>
+    %50 = tt.broadcast %48 : tensor<32x1x!tt.ptr<bf16>> -> tensor<32x32x!tt.ptr<bf16>>
+    %51 = tt.broadcast %49 : tensor<1x32xi32> -> tensor<32x32xi32>
+    %52 = tt.addptr %50, %51 : tensor<32x32x!tt.ptr<bf16>>, tensor<32x32xi32>
+    %53 = arith.muli %arg12, %14 : i32
+    %54 = tt.addptr %34, %53 : !tt.ptr<bf16>, i32
+    %55 = tt.expand_dims %40 {axis = 0 : i32} : tensor<16xi32> -> tensor<1x16xi32>
+    %56 = tt.splat %arg13 : i32 -> tensor<1x16xi32>
+    %57 = arith.muli %55, %56 : tensor<1x16xi32>
+    %58 = tt.splat %54 : !tt.ptr<bf16> -> tensor<1x16x!tt.ptr<bf16>>
+    %59 = tt.addptr %58, %57 : tensor<1x16x!tt.ptr<bf16>>, tensor<1x16xi32>
+    %60 = tt.expand_dims %43 {axis = 1 : i32} : tensor<32xi32> -> tensor<32x1xi32>
+    %61 = tt.broadcast %59 : tensor<1x16x!tt.ptr<bf16>> -> tensor<32x16x!tt.ptr<bf16>>
+    %62 = tt.broadcast %60 : tensor<32x1xi32> -> tensor<32x16xi32>
+    %63 = tt.addptr %61, %62 : tensor<32x16x!tt.ptr<bf16>>, tensor<32x16xi32>
+    %64 = arith.addi %arg5, %c255_i32 : i32
+    %65 = arith.divsi %64, %c256_i32 : i32
+    %66:3 = scf.for %arg16 = %c0_i32 to %65 step %c1_i32 iter_args(%arg17 = %cst_1, %arg18 = %52, %arg19 = %63) -> (tensor<32x16xf32>, tensor<32x32x!tt.ptr<bf16>>, tensor<32x16x!tt.ptr<bf16>>)  : i32 {
+      %88 = tt.load %arg18 : tensor<32x32x!tt.ptr<bf16>>
+      %89 = tt.load %arg19 : tensor<32x16x!tt.ptr<bf16>>
+      %90 = tt.dot %88, %89, %arg17, inputPrecision = tf32 : tensor<32x32xbf16> * tensor<32x16xbf16> -> tensor<32x16xf32>
+      %91 = tt.addptr %arg18, %cst_0 : tensor<32x32x!tt.ptr<bf16>>, tensor<32x32xi32>
+      %92 = tt.addptr %arg19, %cst : tensor<32x16x!tt.ptr<bf16>>, tensor<32x16xi32>
+      scf.yield %90, %91, %92 : tensor<32x16xf32>, tensor<32x32x!tt.ptr<bf16>>, tensor<32x16x!tt.ptr<bf16>>
+    }
+    %67 = arith.muli %11, %arg14 : i32
+    %68 = tt.addptr %arg2, %67 : !tt.ptr<f32>, i32
+    %69 = tt.splat %arg15 : i32 -> tensor<32x1xi32>
+    %70 = arith.muli %44, %69 : tensor<32x1xi32>
+    %71 = tt.splat %68 : !tt.ptr<f32> -> tensor<32x1x!tt.ptr<f32>>
+    %72 = tt.addptr %71, %70 : tensor<32x1x!tt.ptr<f32>>, tensor<32x1xi32>
+    %73 = tt.expand_dims %38 {axis = 0 : i32} : tensor<16xi32> -> tensor<1x16xi32>
+    %74 = tt.broadcast %72 : tensor<32x1x!tt.ptr<f32>> -> tensor<32x16x!tt.ptr<f32>>
+    %75 = tt.broadcast %73 : tensor<1x16xi32> -> tensor<32x16xi32>
+    %76 = tt.addptr %74, %75 : tensor<32x16x!tt.ptr<f32>>, tensor<32x16xi32>
+    %77 = tt.expand_dims %26 {axis = 1 : i32} : tensor<32xi32> -> tensor<32x1xi32>
+    %78 = tt.splat %21 : i32 -> tensor<32x1xi32>
+    %79 = arith.cmpi slt, %77, %78 : tensor<32x1xi32>
+    %80 = tt.splat %arg4 : i32 -> tensor<1x16xi32>
+    %81 = arith.cmpi slt, %73, %80 : tensor<1x16xi32>
+    %82 = tt.broadcast %79 : tensor<32x1xi1> -> tensor<32x16xi1>
+    %83 = tt.broadcast %81 : tensor<1x16xi1> -> tensor<32x16xi1>
+    %84 = arith.andi %82, %83 : tensor<32x16xi1>
+    %85 = tt.splat %arg10 : f32 -> tensor<32x16xf32>
+    %86 = arith.mulf %66#0, %85 : tensor<32x16xf32>
+    %87 = tt.atomic_rmw fadd, acq_rel, gpu, %76, %86, %84 : (tensor<32x16x!tt.ptr<f32>>, tensor<32x16xf32>, tensor<32x16xi1>) -> tensor<32x16xf32>
+    tt.return
+  }
+}
+
+{-#
+  external_resources: {
+    mlir_reproducer: {
+      pipeline: "builtin.module(convert-triton-to-tritongpu{num-ctas=1 num-warps=4 target=cuda:120 threads-per-warp=32}, tritongpu-coalesce, tritongpu-F32DotTC, triton-nvidia-gpu-plan-cta, tritongpu-remove-layout-conversions, tritongpu-optimize-thread-locality, tritongpu-accelerate-matmul, tritongpu-remove-layout-conversions, tritongpu-optimize-dot-operands{hoist-layout-conversion=true}, cse, tritongpu-fuse-nested-loops, canonicalize{  max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, loop-invariant-code-motion, tritongpu-optimize-accumulator-init, tritongpu-warp-spec-task-partition{num-consumer-groups=0}, triton-gpu-taskid-propagate{num-consumer-groups=0}, tritongpu-warp-spec-data-partition{num-consumer-groups=0}, tritongpu-warp-spec-code-partition{consumer-reg-inc=0 num-buffers=0 num-consumer-groups=0 producer-reg-dec=0}, tritongpu-pipeline{dump-intermediate-steps=false num-stages=2}, tritongpu-combine-tensor-select-and-if, tritongpu-promote-lhs-to-tmem, tritongpu-keep-acc-in-tmem, tritongpu-warp-spec-lowering{num-consumer-groups=0}, canonicalize{  max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, tritongpu-prefetch, tritongpu-optimize-dot-operands{hoist-layout-conversion=true}, tritongpu-coalesce-async-copy, tritongpu-remove-layout-conversions, tritongpu-reduce-data-duplication, tritongpu-reorder-instructions, cse, symbol-dce, triton-nvidia-gpu-fence-insertion{compute-capability=90}, triton-nvidia-tma-lowering, canonicalize{  max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, tritongpu-warp-spec-canonicalization{num-consumer-groups=0})",
+      disable_threading: false,
+      verify_each: true
+    }
+  }
+#-}
+/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/lora/ops/triton_ops/lora_shrink_op.py:19:0: error: Failures have been detected while processing an MLIR pass pipeline
+/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/lora/ops/triton_ops/lora_shrink_op.py:19:0: note: Pipeline failed while executing [`TritonGPUAccelerateMatmul` on 'builtin.module' operation]: reproducer generated at `std::errs, please share the reproducer above with Triton project.`
+ERROR 11-26 00:46:40 [core.py:500] EngineCore failed to start.
+ERROR 11-26 00:46:40 [core.py:500] Traceback (most recent call last):
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 491, in run_engine_core
+ERROR 11-26 00:46:40 [core.py:500]     engine_core = EngineCoreProc(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 390, in __init__
+ERROR 11-26 00:46:40 [core.py:500]     super().__init__(vllm_config, executor_class, log_stats,
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 78, in __init__
+ERROR 11-26 00:46:40 [core.py:500]     self._initialize_kv_caches(vllm_config)
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 137, in _initialize_kv_caches
+ERROR 11-26 00:46:40 [core.py:500]     available_gpu_memory = self.model_executor.determine_available_memory()
+ERROR 11-26 00:46:40 [core.py:500]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 75, in determine_available_memory
+ERROR 11-26 00:46:40 [core.py:500]     output = self.collective_rpc("determine_available_memory")
+ERROR 11-26 00:46:40 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/executor/uniproc_executor.py", line 56, in collective_rpc
+ERROR 11-26 00:46:40 [core.py:500]     answer = run_method(self.driver_worker, method, args, kwargs)
+ERROR 11-26 00:46:40 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/utils.py", line 2605, in run_method
+ERROR 11-26 00:46:40 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 11-26 00:46:40 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_worker.py", line 185, in determine_available_memory
+ERROR 11-26 00:46:40 [core.py:500]     self.model_runner.profile_run()
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1897, in profile_run
+ERROR 11-26 00:46:40 [core.py:500]     hidden_states = self._dummy_run(self.max_num_tokens)
+ERROR 11-26 00:46:40 [core.py:500]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 11-26 00:46:40 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1732, in _dummy_run
+ERROR 11-26 00:46:40 [core.py:500]     outputs = model(
+ERROR 11-26 00:46:40 [core.py:500]               ^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return self._call_impl(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return forward_call(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen3.py", line 300, in forward
+ERROR 11-26 00:46:40 [core.py:500]     hidden_states = self.model(input_ids, positions, intermediate_tensors,
+ERROR 11-26 00:46:40 [core.py:500]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/decorators.py", line 238, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     output = self.compiled_callable(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+ERROR 11-26 00:46:40 [core.py:500]     return fn(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen2.py", line 340, in forward
+ERROR 11-26 00:46:40 [core.py:500]     def forward(
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return self._call_impl(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return forward_call(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 838, in _fn
+ERROR 11-26 00:46:40 [core.py:500]     return fn(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 830, in call_wrapped
+ERROR 11-26 00:46:40 [core.py:500]     return self._wrapped_call(self, *args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 406, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     raise e
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 393, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return self._call_impl(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 11-26 00:46:40 [core.py:500]     return forward_call(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "<eval_with_key>.58", line 632, in forward
+ERROR 11-26 00:46:40 [core.py:500]     submod_0 = self.submod_0(l_input_ids_, s0, l_self_modules_embed_tokens_parameters_weight_, l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_modules_base_layer_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_token_lora_mapping, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_token_indices_sorted_by_lora_ids, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_0_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_1_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_2_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_num_tokens_per_lora, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_lora_token_start_loc, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_active_lora_ids, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_no_lora_flag_cpu, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_0_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_1_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_2_, l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_, l_positions_, l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_);  l_input_ids_ = l_self_modules_embed_tokens_parameters_weight_ = l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_modules_base_layer_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_0_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_1_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_2_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_0_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_1_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_2_ = l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_ = None
+ERROR 11-26 00:46:40 [core.py:500]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/cuda_piecewise_backend.py", line 110, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     return self.compiled_graph_for_general_shape(*args)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 838, in _fn
+ERROR 11-26 00:46:40 [core.py:500]     return fn(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1201, in forward
+ERROR 11-26 00:46:40 [core.py:500]     return compiled_fn(full_args)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 328, in runtime_wrapper
+ERROR 11-26 00:46:40 [core.py:500]     all_outs = call_func_at_runtime_with_args(
+ERROR 11-26 00:46:40 [core.py:500]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 126, in call_func_at_runtime_with_args
+ERROR 11-26 00:46:40 [core.py:500]     out = normalize_as_list(f(args))
+ERROR 11-26 00:46:40 [core.py:500]                             ^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 689, in inner_fn
+ERROR 11-26 00:46:40 [core.py:500]     outs = compiled_fn(args)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 495, in wrapper
+ERROR 11-26 00:46:40 [core.py:500]     return compiled_fn(runtime_args)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 460, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     return self.current_callable(inputs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_inductor/utils.py", line 2404, in run
+ERROR 11-26 00:46:40 [core.py:500]     return model(new_inputs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.cache/vllm/torch_compile_cache/a8bcc5bef1/rank_0_0/inductor_cache/ni/cnivflcaardik2mp34qygigcxnbeq33mx4tddig4hxak3tlh4ju4.py", line 484, in call
+ERROR 11-26 00:46:40 [core.py:500]     torch.ops.vllm.lora_shrink.default(buf2, [arg7_1, arg8_1, arg9_1], buf3, reinterpret_tensor(arg5_1, (s0, ), (1, ), 0), reinterpret_tensor(arg6_1, (s0, ), (1, ), 0), arg10_1, arg11_1, arg12_1, arg13_1, 1.0)
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_ops.py", line 756, in __call__
+ERROR 11-26 00:46:40 [core.py:500]     return self._op(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 11-26 00:46:40 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/lora/ops/triton_ops/lora_shrink_op.py", line 184, in _lora_shrink
+ERROR 11-26 00:46:40 [core.py:500]     _lora_shrink_kernel[grid](
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/runtime/jit.py", line 347, in <lambda>
+ERROR 11-26 00:46:40 [core.py:500]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+ERROR 11-26 00:46:40 [core.py:500]                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/runtime/jit.py", line 569, in run
+ERROR 11-26 00:46:40 [core.py:500]     kernel = self.compile(src, target=target, options=options.__dict__)
+ERROR 11-26 00:46:40 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/compiler/compiler.py", line 284, in compile
+ERROR 11-26 00:46:40 [core.py:500]     next_module = compile_ir(module, metadata)
+ERROR 11-26 00:46:40 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/backends/nvidia/compiler.py", line 449, in <lambda>
+ERROR 11-26 00:46:40 [core.py:500]     stages["ttgir"] = lambda src, metadata: self.make_ttgir(src, metadata, options, capability)
+ERROR 11-26 00:46:40 [core.py:500]                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 00:46:40 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/backends/nvidia/compiler.py", line 312, in make_ttgir
+ERROR 11-26 00:46:40 [core.py:500]     pm.run(mod)
+ERROR 11-26 00:46:40 [core.py:500] RuntimeError: PassManager::run failed
+Process EngineCore_0:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 504, in run_engine_core
+    raise e
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 491, in run_engine_core
+    engine_core = EngineCoreProc(*args, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 390, in __init__
+    super().__init__(vllm_config, executor_class, log_stats,
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 78, in __init__
+    self._initialize_kv_caches(vllm_config)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 137, in _initialize_kv_caches
+    available_gpu_memory = self.model_executor.determine_available_memory()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 75, in determine_available_memory
+    output = self.collective_rpc("determine_available_memory")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/executor/uniproc_executor.py", line 56, in collective_rpc
+    answer = run_method(self.driver_worker, method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/utils.py", line 2605, in run_method
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_worker.py", line 185, in determine_available_memory
+    self.model_runner.profile_run()
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1897, in profile_run
+    hidden_states = self._dummy_run(self.max_num_tokens)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1732, in _dummy_run
+    outputs = model(
+              ^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen3.py", line 300, in forward
+    hidden_states = self.model(input_ids, positions, intermediate_tensors,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/decorators.py", line 238, in __call__
+    output = self.compiled_callable(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen2.py", line 340, in forward
+    def forward(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 838, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 830, in call_wrapped
+    return self._wrapped_call(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 406, in __call__
+    raise e
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/graph_module.py", line 393, in __call__
+    return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<eval_with_key>.58", line 632, in forward
+    submod_0 = self.submod_0(l_input_ids_, s0, l_self_modules_embed_tokens_parameters_weight_, l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_modules_base_layer_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_token_lora_mapping, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_token_indices_sorted_by_lora_ids, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_0_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_1_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_2_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_num_tokens_per_lora, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_lora_token_start_loc, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_active_lora_ids, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_punica_wrapper_token_mapping_meta_no_lora_flag_cpu, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_0_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_1_, l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_2_, l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_, l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_, l_positions_, l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_);  l_input_ids_ = l_self_modules_embed_tokens_parameters_weight_ = l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_modules_base_layer_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_0_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_1_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_a_stacked_2_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_0_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_1_ = l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_lora_b_stacked_2_ = l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_ = l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_ = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/cuda_piecewise_backend.py", line 110, in __call__
+    return self.compiled_graph_for_general_shape(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 838, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1201, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 328, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 126, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 689, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 495, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 460, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_inductor/utils.py", line 2404, in run
+    return model(new_inputs)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/vllm/torch_compile_cache/a8bcc5bef1/rank_0_0/inductor_cache/ni/cnivflcaardik2mp34qygigcxnbeq33mx4tddig4hxak3tlh4ju4.py", line 484, in call
+    torch.ops.vllm.lora_shrink.default(buf2, [arg7_1, arg8_1, arg9_1], buf3, reinterpret_tensor(arg5_1, (s0, ), (1, ), 0), reinterpret_tensor(arg6_1, (s0, ), (1, ), 0), arg10_1, arg11_1, arg12_1, arg13_1, 1.0)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_ops.py", line 756, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/lora/ops/triton_ops/lora_shrink_op.py", line 184, in _lora_shrink
+    _lora_shrink_kernel[grid](
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/runtime/jit.py", line 347, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/runtime/jit.py", line 569, in run
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/compiler/compiler.py", line 284, in compile
+    next_module = compile_ir(module, metadata)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/backends/nvidia/compiler.py", line 449, in <lambda>
+    stages["ttgir"] = lambda src, metadata: self.make_ttgir(src, metadata, options, capability)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/triton/backends/nvidia/compiler.py", line 312, in make_ttgir
+    pm.run(mod)
+RuntimeError: PassManager::run failed
+[rank0]:[W1126 00:46:41.317700801 ProcessGroupNCCL.cpp:1476] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 1376, in <module>
+    uvloop.run(run_server(args))
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/uvloop/__init__.py", line 92, in run
+    return runner.run(wrapper())
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 1324, in run_server
+    async with build_async_engine_client(args) as engine_client:
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 153, in build_async_engine_client
+    async with build_async_engine_client_from_engine_args(
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 185, in build_async_engine_client_from_engine_args
+    async_llm = AsyncLLM.from_vllm_config(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 157, in from_vllm_config
+    return cls(
+           ^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 123, in __init__
+    self.engine_core = core_client_class(
+                       ^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 734, in __init__
+    super().__init__(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 418, in __init__
+    self._wait_for_engine_startup(output_address, parallel_config)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 484, in _wait_for_engine_startup
+    raise RuntimeError("Engine core initialization failed. "
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

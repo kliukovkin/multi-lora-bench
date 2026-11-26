@@ -23,6 +23,10 @@ from .prompts import make_prompts
 from .sampler import AdapterSampler, SamplerSpec
 
 SEND_LAG_P99_LIMIT_S = 0.005
+# C36: the gate counts late sends (lag > 5 ms) instead of reading the p99 directly. Allowed: 1 % of sends,
+# but at least SEND_LAG_LATE_MIN, so a short low-rate probe (n of a few hundred) is not invalidated by two or
+# three ~10 ms scheduler hiccups. Identical to "p99 <= 5 ms" once n >= 100 * SEND_LAG_LATE_MIN.
+SEND_LAG_LATE_MIN = 5
 DRAIN_TIMEOUT = "not finished within drain timeout"
 SPIN_S = 0.0015          # sleep until this close to the scheduled time, then spin
 
@@ -322,8 +326,11 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
     reasons = []
     if n == 0:
         reasons.append("no requests planned")
-    if lag_p99 is not None and lag_p99 > SEND_LAG_P99_LIMIT_S:
-        reasons.append(f"p99 send lag {lag_p99 * 1000:.2f} ms > {SEND_LAG_P99_LIMIT_S * 1000:.0f} ms")
+    n_late = sum(1 for x in lags if x > SEND_LAG_P99_LIMIT_S)
+    late_allowed = max(int(np.ceil(0.01 * len(lags))), SEND_LAG_LATE_MIN)
+    if n_late > late_allowed:
+        reasons.append(f"{n_late} of {len(lags)} sends late by > {SEND_LAG_P99_LIMIT_S * 1000:.0f} ms "
+                       f"(allowed {late_allowed}; p99 send lag {lag_p99 * 1000:.2f} ms)")
     if bad_out:
         reasons.append(f"{len(bad_out)} requests with completion_tokens != {L} "
                        f"(e.g. id {bad_out[0].id}: {bad_out[0].completion_tokens})")
@@ -364,7 +371,7 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
         "slo": asdict(slo), "latency_reference": "scheduled send time",
         "slo_attainment": len(ok) / n if n else None, "slo_fail_terms": fails,
         "attainment_by_popularity": buckets,
-        "send_lag_s": _pct(lags), "ttft_s": _pct([r.ttft_s for r in good]),
+        "send_lag_s": _pct(lags), "n_late_sends": n_late, "late_sends_allowed": late_allowed, "ttft_s": _pct([r.ttft_s for r in good]),
         "ttft_from_send_s": _pct([r.ttft_from_send_s for r in good]), "tpot_s": _pct([r.tpot_s for r in good]),
         "e2e_s": _pct([r.e2e_s for r in good]), "gap_p99_s": _pct([r.gap_p99_s for r in good]),
         "gap_max_s": _pct([r.gap_max_s for r in good]),

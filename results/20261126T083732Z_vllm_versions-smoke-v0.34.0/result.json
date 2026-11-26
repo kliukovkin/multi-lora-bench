@@ -1,0 +1,82 @@
+{
+  "cell": "v0.34.0",
+  "kv": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "gpu_memory_utilization": 0.6281,
+      "kv_cache_memory_bytes": 3523215360
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 7.955,
+    "loaded_peak_footprint_gib": 8.321,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 8.321,
+    "error_gib": -1.679,
+    "startup_s": 115.2,
+    "kv": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 480,
+      "block_size": 64,
+      "kv_tokens": 30720,
+      "kv_gib": 3.281
+    }
+  },
+  "prep": {},
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0010",
+      "a0019"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0010": {
+        "got": "a0010",
+        "want": "a0010"
+      },
+      "a0019": {
+        "got": "a0019",
+        "want": "a0019"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.48189890378249267,
+      "a0010": 0.9142214714645305,
+      "a0019": 0.6854832942903982
+    },
+    "min_pairwise": 0.7662766489363935,
+    "failures": [],
+    "ok": true
+  },
+  "probes": {},
+  "error": "KeyError: 'host_busy_cores'",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 324, in run_cell\n    result[\"probes\"][p[\"id\"]] = ctx.probe(f\"probe:{p['id']}\", spec)\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 91, in probe\n    s = run_probe(self.engine, self.catalog, spec, self.slo, out, self.vocab)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 126, in run_probe\n    s[\"host_cpu\"] = G.cpu_summary(mon.cpu)\n                    ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/guard.py\", line 216, in cpu_summary\n    return {k: {\"mean\": round(sum(c[k] for c in cpu) / len(cpu), 3), \"max\": max(c[k] for c in cpu)} for k in keys}\n                              ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/guard.py\", line 216, in <genexpr>\n    return {k: {\"mean\": round(sum(c[k] for c in cpu) / len(cpu), 3), \"max\": max(c[k] for c in cpu)} for k in keys}\n                                  ~^^^\nKeyError: 'host_busy_cores'\n",
+  "kv_final": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 2,
+    "mem_limit_mib": 270
+  }
+}

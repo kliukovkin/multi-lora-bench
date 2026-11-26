@@ -320,3 +320,14 @@ Rejected: keep 2560 (blocks a free machine on static desktop memory alone); a re
 reference (the desktop level drifts between sessions, so there is no stable reference); raising the 5 % util
 limit (utilization is the signal that a game or other GPU work is actually running).
 Owner note: harness thresholds like this are mine to decide without waiting for a go.
+
+## C36 (2026-11-26, 00:55 PST): send-lag gate counts late sends instead of reading p99 directly
+The v0.34.0 smoke probe (4 req/s, 60 s, n = 239) was invalidated at p99 send lag 6.5 ms > 5 ms with p95 0.6 ms:
+at n = 239 the p99 is the 3rd-worst send, and isolated 7-13 ms event-loop hiccups appear in valid large probes
+too (stage0b max 9.7-13 ms at p99 ~1 ms). The merged and swap pilot cells probe at 0.1-2 req/s, where one hiccup
+would invalidate every probe. New rule: invalid if more than max(1 % of sends, 5) sends are late by > 5 ms.
+Identical to the old p99 gate for n >= 500. Each summary records n_late_sends and late_sends_allowed.
+Rejected: a looser fixed limit (would hide a genuinely overloaded client at high rate); a limit scaled to the
+mean inter-arrival gap (lag matters in absolute terms for TTFT, not relative to the gap); leaving it (would make
+the low-rate cells undeterminable). The v0.34.0 smoke probe stays recorded as invalid under the old rule; under
+C36 it would be valid (3 late sends of 239).

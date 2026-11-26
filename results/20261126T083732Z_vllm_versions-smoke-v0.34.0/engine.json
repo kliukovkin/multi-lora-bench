@@ -1,0 +1,173 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_kv",
+    "kv_tokens": 30720,
+    "extra_args": [],
+    "extra_env": {},
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "gpu_memory_utilization": 0.6281,
+        "kv_cache_memory_bytes": 3523215360
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 7.955,
+      "loaded_peak_footprint_gib": 8.321,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 8.321,
+      "error_gib": -1.679,
+      "startup_s": 115.2,
+      "kv": {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 480,
+        "block_size": 64,
+        "kv_tokens": 30720,
+        "kv_gib": 3.281
+      }
+    }
+  ],
+  "guard_calibration": {
+    "used_min_mib": 2833,
+    "used_max_mib": 2847,
+    "swing_mib": 14,
+    "baseline_mib": 2847,
+    "util_pct_max": 1,
+    "mem_limit_mib": 270,
+    "n_samples": 243,
+    "foreign_mem_mib": 2847,
+    "foreign_mem_abs_max_mib": 3072
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 2522,
+    "free": 13456
+  },
+  "mapped_knobs": {
+    "gpu_memory_utilization": 0.6281,
+    "kv_cache_memory_bytes": 3523215360
+  },
+  "baseline": "native",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-vllm/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--seed",
+    "0",
+    "--max-num-seqs",
+    "64",
+    "--max-model-len",
+    "2048",
+    "--max-num-batched-tokens",
+    "2048",
+    "--max-cudagraph-capture-size",
+    "64",
+    "--gpu-memory-utilization",
+    "0.6281",
+    "--no-enable-prefix-caching",
+    "--enable-lora",
+    "--max-loras",
+    "16",
+    "--max-cpu-loras",
+    "128",
+    "--max-lora-rank",
+    "16",
+    "--kv-cache-memory-bytes",
+    "3523215360"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 115.2,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 10668,
+    "free": 5310
+  },
+  "kv_before_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "adapter_register_ms": {
+    "a0000": 91.72,
+    "a0001": 102.94,
+    "a0002": 102.58,
+    "a0003": 105.81,
+    "a0004": 104.07,
+    "a0005": 103.93,
+    "a0006": 103.49,
+    "a0007": 109.56,
+    "a0008": 107.74,
+    "a0009": 105.82,
+    "a0010": 106.98,
+    "a0011": 108.06,
+    "a0012": 109.36,
+    "a0013": 109.47,
+    "a0014": 109.21,
+    "a0015": 108.89,
+    "a0016": 106.68,
+    "a0017": 121.27,
+    "a0018": 143.88,
+    "a0019": 145.56
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 10668,
+    "free": 5310
+  },
+  "footprint_gib": 7.955,
+  "budget_error_gib": -2.045,
+  "kv_after_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 480,
+    "block_size": 64,
+    "kv_tokens": 30720,
+    "kv_gib": 3.281
+  },
+  "budget_calibrated": null,
+  "guard_ref_used_mib": 11046,
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 2524,
+    "free": 13454
+  }
+}
