@@ -267,6 +267,7 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     # whole WSL2 VM (client included). Late sends are recorded and flagged, not invalidating, for these cells.
     lag_gate = c.get("send_lag_gate", "record" if ec.baseline in ("merged", "swap") else "invalidate")
     print(f"=== cell {cell_id} -> {run_dir.relative_to(REPO)}", flush=True)
+    t_cell0 = time.time()
     events.add(event="cell_start", cell=cell_id, dir=str(run_dir.relative_to(REPO)))
     snapshot_env(run_dir, ec.engine_venv or {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[c["engine"]])
     write_json(run_dir / "cell.json", {"matrix": matrix_name, "cell": c, "engine_config": ec.to_dict(),
@@ -315,7 +316,13 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         ref_w = G.idle_window(GUARD)
         engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in ref_w)
         result["adapter_check_start"] = check_adapters(engine, catalog, tok)
-        ctx = Ctx(engine, catalog, vocab, slo, events, cell_id, deadline, run_dir)
+        # Owner, 2026-11-26: swap-heavy cells get a wall-time cap (`wall_cap_min`); hitting it ends the cell as
+        # done-but-truncated (valid probes kept), and the matrix moves on. Capped cells run their closed-loop
+        # throughput probes before the goodput search so a truncated cell still reports throughput.
+        cap_min = c.get("wall_cap_min")
+        cap_deadline = t_cell0 + 60 * cap_min if cap_min else None
+        cell_deadline = min(x for x in (deadline, cap_deadline) if x) if (deadline or cap_deadline) else None
+        ctx = Ctx(engine, catalog, vocab, slo, events, cell_id, cell_deadline, run_dir)
         base = {k: c[k] for k in ("input_len", "output_len", "seed", "drain_timeout_s") if k in c}
         base["sampler"] = c.get("sampler", "zipf:1.2")
         # C22: one untouched probe first (the cold-catalog number; only the 16 warmup adapters have been
@@ -344,16 +351,23 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
                 lambda rate, d: ctx.probe(f"coarse:{rate:.4f}", LoadSpec(rate=rate, duration_s=g.get("duration", 90), **base)),
                 run_dir, lo=g.get("lo", 2), hi=g.get("hi", 4), target=g.get("target", 0.95),
                 rel_precision=g.get("rel_precision", 0.10), max_probes=g.get("max_probes", 12), mkdir=False)
+        if cap_min and "throughput" in c:
+            result["throughput"] = closed_probe(ctx, c, base)
         if "dense" in c:
             from .goodput import dense
             result["dense"] = dense(ctx, base, c["dense"], run_dir)
-        if "throughput" in c:
+        if "throughput" in c and not cap_min:
             result["throughput"] = closed_probe(ctx, c, base)
         result["adapter_check_end"] = check_adapters(engine, catalog, tok)
         result["ok"] = True
     except Deadline as e:
-        result["stopped"] = f"deadline: {e}"
-        fatal = "deadline"
+        if cap_deadline and (not deadline or cap_deadline < deadline) and time.time() < (deadline or float("inf")) - 300:
+            result["truncated"] = f"wall cap {cap_min} min: {e}"
+            result["ok"] = True
+            print(f"  TRUNCATED: {result['truncated']}", flush=True)
+        else:
+            result["stopped"] = f"deadline: {e}"
+            fatal = "deadline"
     except G.GuardTripped as e:
         result["error"] = f"GuardTripped: {e}"
         fatal = "guard"
@@ -381,7 +395,8 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         write_json(run_dir / "engine.json", engine.info)
         write_json(run_dir / "result.json", result)
     if result.get("ok") and not fatal:
-        events.add(event="cell_done", cell=cell_id, dir=str(run_dir.relative_to(REPO)))
+        events.add(event="cell_done", cell=cell_id, dir=str(run_dir.relative_to(REPO)),
+                   **({"truncated": result["truncated"]} if result.get("truncated") else {}))
     else:
         events.add(event="cell_failed", cell=cell_id, dir=str(run_dir.relative_to(REPO)),
                    reason=result.get("error") or result.get("stopped"))

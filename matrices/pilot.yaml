@@ -4,8 +4,10 @@ description: >-
   changes results on identical workloads: native multi-LoRA vs bare base model vs merged copies packed on
   the GPU vs model swap, Qwen3-1.7B, rank 16 all-linear, 1/20/128 adapters, Zipf 0.8 and 1.2, equal total
   GPU memory (equal_knob, 12 GiB). Dense goodput at 3 repeats + closed-loop throughput at fixed concurrency.
-  Cells run in priority order (not shuffled). 2026-11-25 owner change (window 00:00-08:00): native, merged
-  and base cells first, all swap cells last.
+  Cells run in priority order (not shuffled). 2026-11-26 owner order: the comparisons with no weight reloads
+  decide GO and run first (native vs bare base at 1/20/128 adapters, merged vs native at 1 adapter), then the
+  remaining native cells, then every swap-heavy cell (merged with more adapters than copies, and model swap),
+  each capped at 30 min wall time (wall_cap_min; recorded as truncated if it hits the cap).
 defaults:
   adapters: adapters/qwen3-1.7b-r16-all-128
   input_len: 512
@@ -35,38 +37,38 @@ defaults:
     n_boot: 1000
     min_requests: 30
 cells:
-# native / merged / base first
+# --- no weight reloads during the run (decide GO) ---
 - {id: native-n20-z1.2, engine: vllm, n_adapters: 20, sampler: "zipf:1.2"}
-- {id: merged-n20-z1.2, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", high_water: false,
-   engine_config: {baseline: merged},
-   dense: {coarse: {lo: 4, hi: 6, duration: 45, rel_precision: 0.15, max_probes: 8}}}
 - {id: base, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", engine_config: {baseline: base}}
-- {id: native-n128-z1.2, engine: vllm, n_adapters: 128, sampler: "zipf:1.2"}
-- {id: merged-n128-z1.2, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", high_water: false,
-   engine_config: {baseline: merged},
-   dense: {coarse: {lo: 2, hi: 4, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
 - {id: native-n1, engine: vllm, n_adapters: 1, sampler: "uniform"}
 - {id: merged-n1, engine: vllm, n_adapters: 1, sampler: "uniform", high_water: false,
    engine_config: {baseline: merged}}
+- {id: native-n128-z1.2, engine: vllm, n_adapters: 128, sampler: "zipf:1.2"}
+# --- remaining native cells (no reloads) ---
 - {id: native-n20-z0.8, engine: vllm, n_adapters: 20, sampler: "zipf:0.8"}
-- {id: merged-n20-z0.8, engine: vllm, n_adapters: 20, sampler: "zipf:0.8", high_water: false,
-   engine_config: {baseline: merged},
-   dense: {coarse: {lo: 2, hi: 4, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
 - {id: native-n128-z0.8, engine: vllm, n_adapters: 128, sampler: "zipf:0.8"}
-- {id: merged-n128-z0.8, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", high_water: false,
+# --- swap-heavy: reload weights during the run; 30 min wall cap each ---
+- {id: merged-n20-z1.2, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", high_water: false,
    engine_config: {baseline: merged},
-   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
-# swap last (owner priority 2026-11-25)
+   dense: {coarse: {lo: 4, hi: 6, duration: 45, rel_precision: 0.15, max_probes: 8}}, wall_cap_min: 30}
+- {id: merged-n128-z1.2, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", high_water: false,
+   engine_config: {baseline: merged},
+   dense: {coarse: {lo: 2, hi: 4, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
 - {id: swap-n20-z1.2, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", high_water: false,
    engine_config: {baseline: swap},
-   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
+   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
 - {id: swap-n128-z1.2, engine: vllm, n_adapters: 128, sampler: "zipf:1.2", high_water: false,
    engine_config: {baseline: swap},
-   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
+   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
+- {id: merged-n20-z0.8, engine: vllm, n_adapters: 20, sampler: "zipf:0.8", high_water: false,
+   engine_config: {baseline: merged},
+   dense: {coarse: {lo: 2, hi: 4, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
 - {id: swap-n20-z0.8, engine: vllm, n_adapters: 20, sampler: "zipf:0.8", high_water: false,
    engine_config: {baseline: swap},
-   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
+   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
+- {id: merged-n128-z0.8, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", high_water: false,
+   engine_config: {baseline: merged},
+   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}
 - {id: swap-n128-z0.8, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", high_water: false,
    engine_config: {baseline: swap},
-   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}}
-
+   dense: {coarse: {lo: 1, hi: 2, duration: 45, rel_precision: 0.15, max_probes: 8, min_rate: 0.1}}, wall_cap_min: 30}

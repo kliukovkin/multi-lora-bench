@@ -377,3 +377,16 @@ merged checkpoints into RAM (68 GB does not fit 27 GB); dropping merged/swap fro
 Addendum (01:55): the second attempt tripped at 1340 MiB > 922 in the rate-1 coarse probe (utilization 0 % in
 both idle windows, post-run residual -150 MiB). 1340 = 2 x 666: both merged copies reloaded at the same time,
 while the warmup measurement forced swaps one copy at a time. The allowance is now k x the single-copy transient.
+
+## C39 (2026-11-26, 02:10 PST): owner cell order and a 30 min wall cap for swap-heavy cells
+Owner: merged with 20 adapters on 2 copies reloads weights constantly, so like model swap it clears 1.3x
+trivially; GO is decided by the comparisons with no reloads. New pilot order, applied at the next cell boundary
+(the running merged-n20-z1.2 is not interrupted): base, native-n1, merged-n1, native-n128-z1.2 (with the finished
+native-n20-z1.2: native vs bare base at 1/20/128, merged vs native at 1), then native-n20/n128-z0.8, then every
+swap-heavy cell (merged with n > copies, and swap), each with `wall_cap_min: 30`. A capped cell runs its
+closed-loop throughput first, then the goodput search; at the cap the cell ends as cell_done with `truncated`,
+keeping its valid probes (PILOT.md reports the coarse bracket of a truncated search). merged-n20-z1.2's cap is
+counted from its first attempt with the corrected harness (01:53:38), and scripts/pilot_switchover.sh enforces it
+for the old-code process. PILOT.md reports three spreads: all configurations; without model swap; without any
+cell that reloads weights during the run. Rejected: interrupting merged-n20 now (owner said not to); counting the
+cap from 01:32 (the first two attempts ended on harness bugs, not on the cell's own cost).

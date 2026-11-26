@@ -1,0 +1,171 @@
+{
+  "valid": false,
+  "invalid_reasons": [
+    "1 requests (5.3%) whose first content chunk held 2 tokens (> 1 % tolerated; TTFT would not be the first token)"
+  ],
+  "stationary": true,
+  "stationarity": {
+    "stationary": true,
+    "reasons": [],
+    "window_s": 10.0,
+    "ttft_p50_by_window": [
+      31.91169719210615
+    ],
+    "waiting_thirds": null
+  },
+  "n_planned": 19,
+  "n_scored": 19,
+  "exclude_first_s": 0.0,
+  "n_errors": 0,
+  "n_drain_timeouts": 0,
+  "n_completion_mismatch": 0,
+  "n_prompt_mismatch": 0,
+  "n_first_chunk_not_one_token": 1,
+  "n_first_chunk_without_usage": 0,
+  "n_chunks_equal_L": 14,
+  "n_model_mismatch": 0,
+  "offered_rate": 50,
+  "achieved_send_rate": 38.82066497537084,
+  "slo": {
+    "ttft_s": 1.0,
+    "tpot_s": 0.05
+  },
+  "latency_reference": "scheduled send time",
+  "slo_attainment": 0.0,
+  "slo_fail_terms": {
+    "ttft": 19,
+    "tpot": 0,
+    "both": 0,
+    "error": 0,
+    "length": 0
+  },
+  "attainment_by_popularity": {},
+  "send_lag_s": {
+    "p50": 7.621042586880566e-05,
+    "p90": 0.0012652456729377978,
+    "p95": 0.0030790770832978464,
+    "p99": 0.014813843788178198,
+    "mean": 0.0012778887456180593,
+    "max": 0.01774753546439827,
+    "n": 19
+  },
+  "n_late_sends": 1,
+  "late_sends_allowed": 5,
+  "send_lag_flag": null,
+  "send_lag_gate": "invalidate",
+  "ttft_s": {
+    "p50": 31.91169719210615,
+    "p90": 58.83586242896836,
+    "p95": 60.284705862140775,
+    "p99": 60.32719991035129,
+    "mean": 33.40612093022055,
+    "max": 60.337823422403915,
+    "n": 19
+  },
+  "ttft_from_send_s": {
+    "p50": 31.911673334005172,
+    "p90": 58.83505086920631,
+    "p95": 60.28462871230295,
+    "p99": 60.32712577846105,
+    "mean": 33.40484304147494,
+    "max": 60.337750045000575,
+    "n": 19
+  },
+  "tpot_s": {
+    "p50": 0.007755015666286151,
+    "p90": 0.01020223639789037,
+    "p95": 0.014760476396380291,
+    "p99": 0.018521754477599947,
+    "mean": 0.0071224727889465725,
+    "max": 0.019462073997904856,
+    "n": 19
+  },
+  "e2e_s": {
+    "p50": 31.932616366105723,
+    "p90": 58.85962354596686,
+    "p95": 60.310634702337644,
+    "p99": 60.354449541586604,
+    "mean": 33.427488348587396,
+    "max": 60.365403251398845,
+    "n": 19
+  },
+  "gap_p99_s": {
+    "p50": 0.009452933462162036,
+    "p90": 0.015345798162277772,
+    "p95": 0.03396756348182678,
+    "p99": 0.04082051268914948,
+    "mean": 0.010887695076702297,
+    "max": 0.04253374999098014,
+    "n": 19
+  },
+  "gap_max_s": {
+    "p50": 0.009455469000386074,
+    "p90": 0.015418951798346809,
+    "p95": 0.03422704969998447,
+    "p99": 0.04087240993278101,
+    "mean": 0.010919072420955146,
+    "max": 0.04253374999098014,
+    "n": 19
+  },
+  "output_tok_per_s": 1.2524403909783897,
+  "distinct_adapters": 13,
+  "meta": {
+    "t_start_wall": 1795687084.32899,
+    "dispatch_end_s": 0.48943005000182893,
+    "run_end_s": 60.68153067199455,
+    "drain_pending": 0
+  },
+  "guard": {
+    "tripped": false,
+    "reasons": [],
+    "mem_growth_over_ref_mib": null,
+    "idle_util_max_pct": [
+      0,
+      0
+    ]
+  },
+  "host_cpu": {
+    "host_busy_cores": {
+      "mean": 1.751,
+      "max": 2.822
+    },
+    "engine_cores": {
+      "mean": 1.444,
+      "max": 1.945
+    },
+    "client_cores": {
+      "mean": 0.003,
+      "max": 0.03
+    },
+    "foreign_cores": {
+      "mean": 0.304,
+      "max": 0.957
+    },
+    "steal_pct": {
+      "mean": 0.0,
+      "max": 0.0
+    }
+  },
+  "kv_after_run": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 38912,
+    "kv_gib": 4.156,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  }
+}
