@@ -330,4 +330,4 @@ Identical to the old p99 gate for n >= 500. Each summary records n_late_sends an
 Rejected: a looser fixed limit (would hide a genuinely overloaded client at high rate); a limit scaled to the
 mean inter-arrival gap (lag matters in absolute terms for TTFT, not relative to the gap); leaving it (would make
 the low-rate cells undeterminable). The v0.34.0 smoke probe stays recorded as invalid under the old rule; under
-C36 it would be valid (3 late sends of 239).
+C36 it would be valid (5 late sends of 239, 5 allowed; worst 10.1 ms).

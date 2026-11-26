@@ -94,7 +94,7 @@ def test_parse_fast_lora_newest():
     assert canon(raw)["waiting"] == 3.0 and not any(k.startswith("vllm:prompt_tokens_total") for k in raw)
 
 
-# C36: 3 late sends of 239 (the 2026-11-26 v0.34.0 smoke probe: p99 6.5 ms) pass; 6 of 239 fail; at n = 2000,
+# C36: 3 late sends of 239 pass (the 2026-11-26 v0.34.0 smoke probe had 5, the allowed maximum); 6 of 239 fail; at n = 2000,
 # 25 late sends (> 1 %) fail and 15 pass -- the same as the old p99 gate at large n.
 def test_send_lag_late_count_gate():
     from bench.loadgen.runner import SLO, summarize
