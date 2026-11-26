@@ -1,0 +1,50 @@
+{
+  "spec": {
+    "concurrency": 8,
+    "duration_s": 60,
+    "input_len": 512,
+    "output_len": 128,
+    "sampler": "zipf:1.2",
+    "seed": 7,
+    "warm_s": 10,
+    "request_timeout_s": 600.0
+  },
+  "n_sent": 29,
+  "n_window": 13,
+  "window_s": 50,
+  "throughput_rps": 0.26,
+  "output_tok_s": 33.28,
+  "ttft_s": {
+    "p50": 5.184302936992026,
+    "p90": 23.248911815794422,
+    "p95": 24.824376351595852,
+    "p99": 25.731104885516686,
+    "mean": 8.618077841688109,
+    "max": 25.957787018996896,
+    "n": 13
+  },
+  "tpot_s": {
+    "p50": 0.005886194952736117,
+    "p90": 0.009998607499214208,
+    "p95": 0.010966999314938063,
+    "p99": 0.01106729775271195,
+    "mean": 0.006385964239254507,
+    "max": 0.011092372362155423,
+    "n": 13
+  },
+  "errors": 0,
+  "error_examples": [],
+  "wrong_model": 0,
+  "valid": false,
+  "wall_s": 120.3790070929972,
+  "swaps": {
+    "n": 16,
+    "s_total": 175.995
+  },
+  "guard": {
+    "tripped": true,
+    "reasons": [
+      "GPU memory in use grew 772 MiB above the post-warmup reference (14276 MiB) > limit 256 MiB (desktop swing 0 + margin 256)"
+    ]
+  }
+}

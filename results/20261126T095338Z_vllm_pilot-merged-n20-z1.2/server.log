@@ -1,3 +1,47 @@
 backend 0 ready at http://127.0.0.1:8010 after 50.9 s
 backend 1 ready at http://127.0.0.1:8011 after 56.4 s
 proxy on :8000, 2 backends, 20 adapters
+Error handling request from 127.0.0.1
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_protocol.py", line 577, in _handle_request
+    resp = await request_handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_app.py", line 563, in _handle
+    return await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/bench/engines/swap_proxy.py", line 166, in handle_gen
+    await resp.prepare(request)
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 464, in prepare
+    return await self._start(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 472, in _start
+    await self._write_headers()
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 553, in _write_headers
+    writer.send_headers()
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/http_writer.py", line 239, in send_headers
+    self._write(headers_buf)
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/http_writer.py", line 103, in _write
+    raise ClientConnectionResetError("Cannot write to closing transport")
+aiohttp.client_exceptions.ClientConnectionResetError: Cannot write to closing transport
+Error handling request from 127.0.0.1
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_protocol.py", line 577, in _handle_request
+    resp = await request_handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_app.py", line 563, in _handle
+    return await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/bench/engines/swap_proxy.py", line 166, in handle_gen
+    await resp.prepare(request)
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 464, in prepare
+    return await self._start(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 472, in _start
+    await self._write_headers()
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/web_response.py", line 553, in _write_headers
+    writer.send_headers()
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/http_writer.py", line 239, in send_headers
+    self._write(headers_buf)
+  File "/home/rogger/multi-lora-bench/.venv-bench/lib/python3.12/site-packages/aiohttp/http_writer.py", line 103, in _write
+    raise ClientConnectionResetError("Cannot write to closing transport")
+aiohttp.client_exceptions.ClientConnectionResetError: Cannot write to closing transport

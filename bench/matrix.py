@@ -197,7 +197,9 @@ def closed_probe(ctx, c: dict, base: dict) -> dict:
         if st0 and st1 and "swaps" in st0:
             s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3)}
         ref = ctx.engine.info.get("guard_ref_used_mib")
-        verdict = G.evaluate(mon.gpu, ref_used_mib=ref, swing_mib=ctx.engine.info["guard_calibration"]["swing_mib"],
+        # C38: the closed-loop probe gets the same measured swap-transient allowance as open-loop probes
+        transient = (ctx.engine.info.get("swap_transient") or {}).get("transient_mib", 0)
+        verdict = G.evaluate(mon.gpu, ref_used_mib=ref, swing_mib=ctx.engine.info["guard_calibration"]["swing_mib"] + transient,
                              th=GUARD, idle_windows=[])
         s["guard"] = {k: verdict[k] for k in ("tripped", "reasons")}
         if verdict["tripped"]:

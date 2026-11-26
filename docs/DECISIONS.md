@@ -390,3 +390,8 @@ counted from its first attempt with the corrected harness (01:53:38), and script
 for the old-code process. PILOT.md reports three spreads: all configurations; without model swap; without any
 cell that reloads weights during the run. Rejected: interrupting merged-n20 now (owner said not to); counting the
 cap from 01:32 (the first two attempts ended on harness bugs, not on the cell's own cost).
+Addendum (02:20): the merged-n20-z1.2 closed-loop probe tripped the guard at 772 MiB because closed_probe ran
+its own guard evaluation without the C38 transient allowance (fixed: same allowance). Idle windows 0 %, post-run
+residual -18 MiB. merged-n20-z1.2 was then 27 of its 30 min in; its goodput search had already ended (all of
+4/2/1/0.5 req/s failed; 0.25 invalid twice), so it is recorded as truncated without closed-loop throughput, and
+the pilot restarts in the owner order.
