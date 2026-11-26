@@ -117,12 +117,17 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     post_idle = G.idle_window(GUARD)
     ref = engine.info.get("guard_ref_used_mib")
     swing = engine.info["guard_calibration"]["swing_mib"]
-    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, ref_used_mib=ref, swing_mib=swing, th=GUARD,
+    # C38: merged/swap engines briefly hold staged weights during every reload; that measured transient is
+    # ours, so it widens the in-run memory allowance (idle-utilization and post-run checks are unchanged).
+    transient = (engine.info.get("swap_transient") or {}).get("transient_mib", 0)
+    verdict = G.evaluate(pre_idle + mon.gpu + post_idle, ref_used_mib=ref, swing_mib=swing + transient, th=GUARD,
                          idle_windows=[pre_idle, post_idle])
     em = scr.summary(meta["t_start_wall"])
     waiting = [(t, v) for t, v in em["series"]["waiting"]]
-    s = summarize(recs, spec, slo, meta, catalog=catalog, engine_waiting=waiting, expected_model=engine.response_model)
+    s = summarize(recs, spec, slo, meta, catalog=catalog, engine_waiting=waiting, expected_model=engine.response_model,
+                  lag_gate=getattr(engine, "send_lag_gate", "invalidate"))
     s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_growth_over_ref_mib", "idle_util_max_pct")}
+    s["guard"]["swap_transient_allowance_mib"] = transient
     s["host_cpu"] = G.cpu_summary(mon.cpu)
     if verdict["tripped"]:
         s["valid"] = False
@@ -258,6 +263,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         ec.catalog = list(catalog)
         ec.merged_dir = ec.merged_dir or str((adapters_dir / "merged").relative_to(REPO))
     run_dir = new_run_dir(c["engine"], f"{matrix_name}-{cell_id}")
+    # C38: merged/swap read a full merged checkpoint per swap; on stage 0 that page-cache churn stalls the
+    # whole WSL2 VM (client included). Late sends are recorded and flagged, not invalidating, for these cells.
+    lag_gate = c.get("send_lag_gate", "record" if ec.baseline in ("merged", "swap") else "invalidate")
     print(f"=== cell {cell_id} -> {run_dir.relative_to(REPO)}", flush=True)
     events.add(event="cell_start", cell=cell_id, dir=str(run_dir.relative_to(REPO)))
     snapshot_env(run_dir, ec.engine_venv or {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[c["engine"]])
@@ -268,6 +276,7 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     vocab = ordinary_token_ids(tok)
     slo = SLO(ttft_s=c.get("ttft_slo", 1.0), tpot_s=c.get("tpot_slo", 0.050))
     engine = make_engine(c["engine"], ec, run_dir)
+    engine.send_lag_gate = lag_gate
     result = {"cell": cell_id}
     fatal = None
     try:
@@ -285,7 +294,12 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
             def after(e, k):
                 e.info["kv_before_register"] = e.kv_cache_info()
                 e.register_adapters(adapters)
-                return e.info["gpu_after_register_mib"]["used"]
+                used = e.info["gpu_after_register_mib"]["used"]
+                if hasattr(e, "measure_swap_transient"):     # C38: our own reload_weights peak, for the guard
+                    tr = e.measure_swap_transient()
+                    print(f"  swap transient: +{tr['transient_mib']} MiB over {tr['requests']} forced swaps "
+                          f"({tr['seconds']} s)", flush=True)
+                return used
         engine.launch_calibrated(after_ready=after,
                                  cache_workload={**wl, "catalog": c["adapters"], "n_adapters": len(catalog)})
         kv = engine.info["kv_after_register"]

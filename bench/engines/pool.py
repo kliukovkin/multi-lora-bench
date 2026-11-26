@@ -15,6 +15,8 @@ every configuration gets the same total gpu_memory_utilization budget (memory ar
 
 from __future__ import annotations
 
+import time
+
 import json
 from pathlib import Path
 
@@ -115,3 +117,43 @@ class PoolEngine(VLLMEngine):
         return {"swaps": len(swaps), "swap_s_total": round(sum(s["s"] for s in swaps), 3),
                 "swap_s": [s["s"] for s in swaps], "errors": [e for b in st["backends"] for e in b["errors"]],
                 "active": [b["active"] for b in st["backends"]]}
+
+    def measure_swap_transient(self, period_s: float = 0.05) -> dict:
+        """C38: force swaps on every copy (adapters a, b, a, b owned by that copy, 1 token each) while sampling
+        GPU memory; the transient = peak during the swaps - level before them. reload_weights stages weights
+        on the GPU and releases them afterwards, so this peak is ours and recurs on every swap."""
+        import threading
+        from .. import guard as G
+        k = self.n_copies()
+        cat = list(self.cfg.catalog)
+        per = [[n for j, n in enumerate(cat) if j % k == i][:2] for i in range(k)]
+        samples, stop = [], threading.Event()
+
+        def sample():
+            while not stop.is_set():
+                samples.append(G.gpu_sample()["used_mib"])
+                time.sleep(period_s)
+        before = [G.gpu_sample()["used_mib"] for _ in range(5)]
+        th = threading.Thread(target=sample, daemon=True)
+        th.start()
+        t0, n_req = time.time(), 0
+        try:
+            for owned in per:
+                if len(owned) < 2:
+                    continue
+                for name in owned + owned:
+                    code, body = http("POST", f"{self.base_url}/v1/completions",
+                                      {"model": name, "prompt": "hello", "max_tokens": 1, "temperature": 0}, timeout=300)
+                    if code != 200:
+                        raise EngineError(f"swap-transient request to {name}: HTTP {code}: {body[:200]}")
+                    n_req += 1
+        finally:
+            time.sleep(0.5)
+            stop.set()
+            th.join(timeout=5)
+        base = max(before)
+        peak = max(samples) if samples else base
+        out = {"before_mib": base, "peak_mib": peak, "transient_mib": max(0, peak - base), "requests": n_req,
+               "seconds": round(time.time() - t0, 2), "n_samples": len(samples)}
+        self.info["swap_transient"] = out
+        return out

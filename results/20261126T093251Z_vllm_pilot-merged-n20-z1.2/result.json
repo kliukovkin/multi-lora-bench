@@ -1,0 +1,126 @@
+{
+  "cell": "merged-n20-z1.2",
+  "kv": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 37376,
+    "kv_gib": 3.992,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 280,
+        "block_size": 64,
+        "kv_tokens": 17920,
+        "kv_gib": 1.914
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "copies": 2,
+      "gpu_memory_utilization_per_copy": 0.3769,
+      "gpu_memory_utilization_total": 0.7537
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 11.59,
+    "loaded_peak_footprint_gib": 11.59,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 11.59,
+    "error_gib": -0.41,
+    "startup_s": 66.8,
+    "kv": {
+      "source": "sum over copies of /metrics vllm:cache_config_info",
+      "copies": 2,
+      "kv_tokens": 37376,
+      "kv_gib": 3.992,
+      "per_copy": [
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 280,
+          "block_size": 64,
+          "kv_tokens": 17920,
+          "kv_gib": 1.914
+        },
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 304,
+          "block_size": 64,
+          "kv_tokens": 19456,
+          "kv_gib": 2.078
+        }
+      ]
+    }
+  },
+  "prep": {},
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0010",
+      "a0019"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0010": {
+        "got": "a0010",
+        "want": "a0010"
+      },
+      "a0019": {
+        "got": "a0019",
+        "want": "a0019"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.472428349722045,
+      "a0010": 0.9245823616490596,
+      "a0019": 0.6820040223518725
+    },
+    "min_pairwise": 0.7540147592292171,
+    "failures": [],
+    "ok": true
+  },
+  "error": "GuardTripped: /home/rogger/multi-lora-bench/results/20261126T093251Z_vllm_pilot-merged-n20-z1.2/probes/00_cold_4.0000: GPU memory in use grew 846 MiB above the post-warmup reference (14255 MiB) > limit 256 MiB (desktop swing 0 + margin 256)",
+  "kv_final": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 37376,
+    "kv_gib": 3.992,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 280,
+        "block_size": 64,
+        "kv_tokens": 17920,
+        "kv_gib": 1.914
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": -353,
+    "mem_limit_mib": 256
+  }
+}

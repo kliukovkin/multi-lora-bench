@@ -350,3 +350,27 @@ error). Pinned nvidia-cuda-nvcc==13.2.78 (the main venv's pairing); lockfile upd
 the same way before the pin. v0.9.0.1-triton failed differently from v0.9.0.1: torch.compile "failed to get
 the hash of the compiled graph" (inductor), before any LoRA kernel ran. The pilot was interrupted (SIGINT,
 engine shut down cleanly) 3 min into its first cell to run the 0.29.0 retry first, per the owner's priority.
+
+## C38 (2026-11-26, 01:45 PST): our own swap transient widens the in-run memory allowance; late sends are flagged, not invalidating, for merged/swap
+The pilot stopped at 01:38 (exit 3) in merged-n20-z1.2's cold probe: GPU memory grew 846 MiB above the
+post-warmup reference (limit 256). Not foreign load: utilization was 0 % in both idle windows, the post-run
+residual was -353 MiB, and the 1 s memory trace shows 600-800 MiB spikes that coincide with the proxy's swaps
+(49 reload_weights in the probe) and fall back to the reference between them. vLLM's reload_weights stages
+weights on the GPU and frees them afterwards. This was the anticipated harness gap (HANDOFF: "if the guard trips
+on swap memory, it is a harness bug"). Fix: after registration, PoolEngine.measure_swap_transient forces two
+swaps per copy while sampling memory at 20 Hz; the measured peak over the pre-swap level is added to the
+in-run allowance (swing + margin + transient) for that cell, and recorded (engine.json swap_transient,
+summary guard.swap_transient_allowance_mib). Unchanged: the 5 % idle-utilization check, the post-run residual
+check, and every limit for native/base cells. The budget is not recalibrated for the transient (it exists only
+during a swap); PILOT.md reports ready + transient as the merged/swap peak (native's loaded peak was 12.37 GiB
+on a 12 GiB budget; merged 11.59 GiB ready).
+The same probe had 14 of 355 sends late (one 810 ms stall at t = 19.7 s, others 7-27 ms), with the host at
+~2 of 24 cores. The merged checkpoints for 20 adapters (68 GB) exceed the 21 GB page cache, so each swap reads
+3.4 GB from disk; swaps that normally take ~2 s took 12-19 s at the same moments, consistent with a VM-wide
+WSL2 stall that delays client and engine alike. That cost is inherent to the merged/swap baselines on this box,
+and invalidating on it would leave those cells without a number. For merged/swap cells only (matrix
+`send_lag_gate: record`, default for those baselines), late sends are recorded in `send_lag_flag` and the probe
+stays valid; PILOT.md flags every such probe. Native/base keep the invalidating gate (C36).
+Rejected: raising the absolute limits for all cells (would blind the guard to a game during native runs);
+treating the trip as foreign load and stopping the night (contradicted by the evidence above); pre-loading
+merged checkpoints into RAM (68 GB does not fit 27 GB); dropping merged/swap from the pilot (they are the spine).

@@ -110,3 +110,16 @@ def test_send_lag_late_count_gate():
     assert summarize(recs(2000, 15), spec, SLO(), meta)["valid"]
     s = summarize(recs(2000, 25), spec, SLO(), meta)
     assert not s["valid"] and s["n_late_sends"] == 25 and s["late_sends_allowed"] == 20
+
+
+# C38: lag_gate="record" keeps the probe valid and carries the flag instead.
+def test_send_lag_record_mode():
+    from bench.loadgen.runner import SLO, summarize
+    spec = LoadSpec(rate=1, duration_s=1, input_len=4, output_len=8, sampler="uniform")
+    recs = [Record(id=i, adapter=None, scheduled_s=float(i), send_s=float(i), send_lag_s=0.009 if i < 20 else 0.0001,
+                   ttft_s=0.1, tpot_s=0.01, prompt_tokens=4, completion_tokens=8, n_chunks=8, first_chunk_tokens=1,
+                   end_s=float(i) + 1) for i in range(300)]
+    meta = {"run_end_s": 10.0, "dispatch_end_s": 10.0}
+    assert not summarize(recs, spec, SLO(), meta)["valid"]
+    s = summarize(recs, spec, SLO(), meta, lag_gate="record")
+    assert s["valid"] and s["send_lag_flag"].startswith("20 of 300")
