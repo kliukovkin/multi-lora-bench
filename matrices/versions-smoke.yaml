@@ -30,6 +30,9 @@ cells:
 # disables pinned memory on WSL2 unless VLLM_WSL2_ENABLE_PIN_MEMORY=1 (0.34.0 falls back to pageable memory).
 - {id: v0.29.0-pin, engine: vllm, engine_config: {engine_venv: .venv-vllm-0.29.0},
    extra_env: {VLLM_WSL2_ENABLE_PIN_MEMORY: "1"}}
+# FlashInfer's sampler JIT needs nvcc: from C37 the harness gives pinned old venvs an in-repo CUDA_HOME.
+- {id: v0.29.0-pin-cudahome, engine: vllm, engine_config: {engine_venv: .venv-vllm-0.29.0},
+   extra_env: {VLLM_WSL2_ENABLE_PIN_MEMORY: "1"}}
 - {id: v0.29.0-v1runner, engine: vllm, engine_config: {engine_venv: .venv-vllm-0.29.0},
    extra_env: {VLLM_USE_V2_MODEL_RUNNER: "0"}}
 - {id: v0.9.0.1, engine: vllm, engine_config: {engine_venv: .venv-vllm-0.9.0.1}}

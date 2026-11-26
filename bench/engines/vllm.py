@@ -76,6 +76,18 @@ class VLLMEngine(Engine):
     def build_env(self) -> dict:
         env = super().build_env()
         env["VLLM_ALLOW_RUNTIME_LORA_UPDATING"] = "True"
+        # Pinned old releases only (C37): vLLM 0.29.0's V2 runner JIT-builds FlashInfer's sampler and needs nvcc.
+        # Same in-repo CUDA_HOME as SGLang (symlinks to the venv's nvidia/cu13 wheel). The main 0.34.0 venv is
+        # left exactly as before, so the pilot's native/merged/base/swap cells are unaffected.
+        if self.cfg.engine_venv and "CUDA_HOME" not in env:
+            from .sglang import make_cuda_home
+            try:
+                home = make_cuda_home(self.python)
+            except EngineError:
+                home = None      # no nvcc wheel in this venv (e.g. 0.9.0.1, cu128): leave unset
+            if home is not None:
+                env["CUDA_HOME"] = str(home)
+                env["PATH"] = f"{home / 'bin'}:{env['PATH']}"
         return env
 
     def model_field(self, adapter: str | None) -> str:

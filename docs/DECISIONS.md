@@ -331,3 +331,16 @@ Rejected: a looser fixed limit (would hide a genuinely overloaded client at high
 mean inter-arrival gap (lag matters in absolute terms for TTFT, not relative to the gap); leaving it (would make
 the low-rate cells undeterminable). The v0.34.0 smoke probe stays recorded as invalid under the old rule; under
 C36 it would be valid (5 late sends of 239, 5 allowed; worst 10.1 ms).
+
+## C37 (2026-11-26, 01:00 PST): pinned old vLLM venvs get an in-repo CUDA_HOME
+vLLM 0.29.0 on WSL2: (1) its V2 model runner needs pinned host memory for UVA buffers and vLLM turns pinned
+memory off on WSL2 unless VLLM_WSL2_ENABLE_PIN_MEMORY=1 (0.34.0 falls back to pageable memory instead);
+(2) with that set, FlashInfer's top-k/top-p sampler JIT-compiles at the first sample and needs nvcc. The venv has
+the nvidia/cu13 nvcc wheel, so the harness gives engines launched from a pinned venv (engine_venv) the same
+in-repo CUDA_HOME it already builds for SGLang (bench/engines/sglang.py:make_cuda_home). The main 0.34.0 venv is
+unchanged, so pilot cells are unaffected. Smoke cells: v0.29.0-pin-cudahome (V2 runner, the release default),
+falling back to v0.29.0-v1runner. Rejected: disabling the FlashInfer sampler (changes the release's default
+path); a system CUDA toolkit (outside the repo).
+v0.9.0.1 does not start on sm_120: Triton 3.3.0 (pinned by torch 2.7.0) fails to compile vLLM's LoRA shrink
+kernel (TritonGPUAccelerateMatmul pass). The TRITON_ATTN cell will most likely fail the same way, since the
+failing kernel is the LoRA op, not attention. Swapping Triton for a newer one would no longer be the 0.9.0.1 release.
