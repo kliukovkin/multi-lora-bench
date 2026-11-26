@@ -344,3 +344,9 @@ path); a system CUDA toolkit (outside the repo).
 v0.9.0.1 does not start on sm_120: Triton 3.3.0 (pinned by torch 2.7.0) fails to compile vLLM's LoRA shrink
 kernel (TritonGPUAccelerateMatmul pass). The TRITON_ATTN cell will most likely fail the same way, since the
 failing kernel is the LoRA op, not attention. Swapping Triton for a newer one would no longer be the 0.9.0.1 release.
+Addendum (01:05): the CUDA_HOME cell then failed with "CUDA compiler and CUDA toolkit headers are incompatible":
+the 0.29.0 venv had resolved nvidia-cuda-nvcc 13.5.37 against cuda-toolkit 13.2.1 / torch cu132 (my install
+error). Pinned nvidia-cuda-nvcc==13.2.78 (the main venv's pairing); lockfile updated. v0.29.0-v1runner failed
+the same way before the pin. v0.9.0.1-triton failed differently from v0.9.0.1: torch.compile "failed to get
+the hash of the compiled graph" (inductor), before any LoRA kernel ran. The pilot was interrupted (SIGINT,
+engine shut down cleanly) 3 min into its first cell to run the 0.29.0 retry first, per the owner's priority.

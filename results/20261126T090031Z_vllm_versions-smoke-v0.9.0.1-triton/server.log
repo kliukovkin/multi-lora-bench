@@ -1,0 +1,262 @@
+INFO 11-26 01:01:35 [__init__.py:243] Automatically detected platform cuda.
+WARNING 11-26 01:01:37 [api_server.py:1008] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+INFO 11-26 01:01:37 [__init__.py:31] Available plugins for group vllm.general_plugins:
+INFO 11-26 01:01:37 [__init__.py:33] - lora_filesystem_resolver -> vllm.plugins.lora_resolvers.filesystem_resolver:register_filesystem_resolver
+INFO 11-26 01:01:37 [__init__.py:36] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-26 01:01:37 [api_server.py:1289] vLLM API server version 0.9.0.1
+INFO 11-26 01:01:38 [cli_args.py:300] non-default args: {'model': 'Qwen/Qwen3-1.7B', 'dtype': 'bfloat16', 'seed': 0, 'max_model_len': 2048, 'gpu_memory_utilization': 0.6281, 'num_gpu_blocks_override': 1920, 'enable_prefix_caching': False, 'enable_lora': True, 'max_loras': 16, 'max_cpu_loras': 128, 'max_num_batched_tokens': 2048, 'max_num_seqs': 64, 'cuda_graph_sizes': [64]}
+INFO 11-26 01:01:42 [config.py:793] This model supports multiple tasks: {'reward', 'score', 'embed', 'classify', 'generate'}. Defaulting to 'generate'.
+INFO 11-26 01:01:42 [config.py:2118] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 11-26 01:01:45 [__init__.py:243] Automatically detected platform cuda.
+WARNING 11-26 01:01:47 [api_server.py:1008] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+INFO 11-26 01:01:47 [core.py:438] Waiting for init message from front-end.
+INFO 11-26 01:01:47 [__init__.py:31] Available plugins for group vllm.general_plugins:
+INFO 11-26 01:01:47 [__init__.py:33] - lora_filesystem_resolver -> vllm.plugins.lora_resolvers.filesystem_resolver:register_filesystem_resolver
+INFO 11-26 01:01:47 [__init__.py:36] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-26 01:01:47 [core.py:65] Initializing a V1 LLM engine (v0.9.0.1) with config: model='Qwen/Qwen3-1.7B', speculative_config=None, tokenizer='Qwen/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=2048, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=Qwen/Qwen3-1.7B, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=True, pooler_config=None, compilation_config={"level": 3, "custom_ops": ["none"], "splitting_ops": ["vllm.unified_attention", "vllm.unified_attention_with_output"], "compile_sizes": [], "inductor_compile_config": {"enable_auto_functionalized_v2": false}, "use_cudagraph": true, "cudagraph_num_of_warmups": 1, "cudagraph_capture_sizes": [64, 56, 48, 40, 32, 24, 16, 8, 4, 2, 1], "max_capture_size": 64}
+WARNING 11-26 01:01:48 [utils.py:2671] Methods determine_num_available_blocks,device_config,get_cache_block_size_bytes,initialize_cache not implemented in <vllm.v1.worker.gpu_worker.Worker object at 0x7ed22ee30110>
+INFO 11-26 01:01:48 [parallel_state.py:1064] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+WARNING 11-26 01:01:48 [interface.py:344] Using 'pin_memory=False' as WSL is detected. This may slow down the performance.
+WARNING 11-26 01:01:48 [topk_topp_sampler.py:58] FlashInfer is not available. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please install FlashInfer.
+INFO 11-26 01:01:48 [gpu_model_runner.py:1531] Starting to load model Qwen/Qwen3-1.7B...
+INFO 11-26 01:01:49 [cuda.py:213] Using Triton backend on V1 engine.
+WARNING 11-26 01:01:49 [rocm.py:24] Failed to import from amdsmi with ModuleNotFoundError("No module named 'amdsmi'")
+WARNING 11-26 01:01:49 [rocm.py:35] Failed to import from vllm._rocm_C with ModuleNotFoundError("No module named 'vllm._rocm_C'")
+INFO 11-26 01:01:49 [backends.py:35] Using InductorAdaptor
+INFO 11-26 01:01:49 [backends.py:35] Using InductorAdaptor
+INFO 11-26 01:01:49 [weight_utils.py:291] Using model weights format ['*.safetensors', '*.bin', '*.pt']
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:00<00:00,  2.12it/s]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:00<00:00,  4.24it/s]
+
+INFO 11-26 01:01:49 [default_loader.py:280] Loading weights took 0.47 seconds
+INFO 11-26 01:01:49 [punica_selector.py:18] Using PunicaWrapperGPU.
+INFO 11-26 01:01:49 [gpu_model_runner.py:1549] Model loading took 3.7485 GiB and 1.031063 seconds
+INFO 11-26 01:01:54 [backends.py:459] Using cache directory: /home/rogger/multi-lora-bench/.cache/vllm/torch_compile_cache/a8bcc5bef1/rank_0_0 for vLLM's torch.compile
+INFO 11-26 01:01:54 [backends.py:469] Dynamo bytecode transform time: 4.12 s
+ERROR 11-26 01:01:55 [core.py:500] EngineCore failed to start.
+ERROR 11-26 01:01:55 [core.py:500] Traceback (most recent call last):
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 491, in run_engine_core
+ERROR 11-26 01:01:55 [core.py:500]     engine_core = EngineCoreProc(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 390, in __init__
+ERROR 11-26 01:01:55 [core.py:500]     super().__init__(vllm_config, executor_class, log_stats,
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 78, in __init__
+ERROR 11-26 01:01:55 [core.py:500]     self._initialize_kv_caches(vllm_config)
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 137, in _initialize_kv_caches
+ERROR 11-26 01:01:55 [core.py:500]     available_gpu_memory = self.model_executor.determine_available_memory()
+ERROR 11-26 01:01:55 [core.py:500]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 75, in determine_available_memory
+ERROR 11-26 01:01:55 [core.py:500]     output = self.collective_rpc("determine_available_memory")
+ERROR 11-26 01:01:55 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/executor/uniproc_executor.py", line 56, in collective_rpc
+ERROR 11-26 01:01:55 [core.py:500]     answer = run_method(self.driver_worker, method, args, kwargs)
+ERROR 11-26 01:01:55 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/utils.py", line 2605, in run_method
+ERROR 11-26 01:01:55 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 11-26 01:01:55 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_worker.py", line 185, in determine_available_memory
+ERROR 11-26 01:01:55 [core.py:500]     self.model_runner.profile_run()
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1897, in profile_run
+ERROR 11-26 01:01:55 [core.py:500]     hidden_states = self._dummy_run(self.max_num_tokens)
+ERROR 11-26 01:01:55 [core.py:500]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 11-26 01:01:55 [core.py:500]     return func(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1732, in _dummy_run
+ERROR 11-26 01:01:55 [core.py:500]     outputs = model(
+ERROR 11-26 01:01:55 [core.py:500]               ^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 11-26 01:01:55 [core.py:500]     return self._call_impl(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 11-26 01:01:55 [core.py:500]     return forward_call(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen3.py", line 300, in forward
+ERROR 11-26 01:01:55 [core.py:500]     hidden_states = self.model(input_ids, positions, intermediate_tensors,
+ERROR 11-26 01:01:55 [core.py:500]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/decorators.py", line 238, in __call__
+ERROR 11-26 01:01:55 [core.py:500]     output = self.compiled_callable(*args, **kwargs)
+ERROR 11-26 01:01:55 [core.py:500]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 663, in _fn
+ERROR 11-26 01:01:55 [core.py:500]     raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+ERROR 11-26 01:01:55 [core.py:500]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/output_graph.py", line 1544, in _call_user_compiler
+ERROR 11-26 01:01:55 [core.py:500]     raise BackendCompilerFailed(
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/output_graph.py", line 1519, in _call_user_compiler
+ERROR 11-26 01:01:55 [core.py:500]     compiled_fn = compiler_fn(gm, self.example_inputs())
+ERROR 11-26 01:01:55 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/repro/after_dynamo.py", line 150, in __call__
+ERROR 11-26 01:01:55 [core.py:500]     compiled_gm = compiler_fn(gm, example_inputs)
+ERROR 11-26 01:01:55 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/repro/after_dynamo.py", line 150, in __call__
+ERROR 11-26 01:01:55 [core.py:500]     compiled_gm = compiler_fn(gm, example_inputs)
+ERROR 11-26 01:01:55 [core.py:500]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/__init__.py", line 2392, in __call__
+ERROR 11-26 01:01:55 [core.py:500]     return self.compiler_fn(model_, inputs_, **self.kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 498, in __call__
+ERROR 11-26 01:01:55 [core.py:500]     PiecewiseCompileInterpreter(self.split_gm, submod_names_to_compile,
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 273, in run
+ERROR 11-26 01:01:55 [core.py:500]     return super().run(*fake_args)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/interpreter.py", line 171, in run
+ERROR 11-26 01:01:55 [core.py:500]     self.env[node] = self.run_node(node)
+ERROR 11-26 01:01:55 [core.py:500]                      ^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/interpreter.py", line 240, in run_node
+ERROR 11-26 01:01:55 [core.py:500]     return getattr(self, n.op)(n.target, args, kwargs)
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 289, in call_module
+ERROR 11-26 01:01:55 [core.py:500]     compiler_manager.compile(
+ERROR 11-26 01:01:55 [core.py:500]                      ^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 145, in compile
+ERROR 11-26 01:01:55 [core.py:500]     compiled_graph, handle = self.compiler.compile(
+ERROR 11-26 01:01:55 [core.py:500]                              ^^^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/compiler_interface.py", line 415, in compile
+ERROR 11-26 01:01:55 [core.py:500]     assert hash_str is not None, (
+ERROR 11-26 01:01:55 [core.py:500]            ^^^^^^^^^^^^^^^^^^^^
+ERROR 11-26 01:01:55 [core.py:500] torch._dynamo.exc.BackendCompilerFailed: backend='<vllm.compilation.backends.VllmBackend object at 0x7ed1ec584350>' raised:
+ERROR 11-26 01:01:55 [core.py:500] AssertionError: failed to get the hash of the compiled graph
+ERROR 11-26 01:01:55 [core.py:500] 
+ERROR 11-26 01:01:55 [core.py:500] Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+ERROR 11-26 01:01:55 [core.py:500] 
+Process EngineCore_0:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 504, in run_engine_core
+    raise e
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 491, in run_engine_core
+    engine_core = EngineCoreProc(*args, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 390, in __init__
+    super().__init__(vllm_config, executor_class, log_stats,
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 78, in __init__
+    self._initialize_kv_caches(vllm_config)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 137, in _initialize_kv_caches
+    available_gpu_memory = self.model_executor.determine_available_memory()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 75, in determine_available_memory
+    output = self.collective_rpc("determine_available_memory")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/executor/uniproc_executor.py", line 56, in collective_rpc
+    answer = run_method(self.driver_worker, method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/utils.py", line 2605, in run_method
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_worker.py", line 185, in determine_available_memory
+    self.model_runner.profile_run()
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1897, in profile_run
+    hidden_states = self._dummy_run(self.max_num_tokens)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1732, in _dummy_run
+    outputs = model(
+              ^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/model_executor/models/qwen3.py", line 300, in forward
+    hidden_states = self.model(input_ids, positions, intermediate_tensors,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/decorators.py", line 238, in __call__
+    output = self.compiled_callable(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 663, in _fn
+    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/output_graph.py", line 1544, in _call_user_compiler
+    raise BackendCompilerFailed(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/output_graph.py", line 1519, in _call_user_compiler
+    compiled_fn = compiler_fn(gm, self.example_inputs())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/repro/after_dynamo.py", line 150, in __call__
+    compiled_gm = compiler_fn(gm, example_inputs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/_dynamo/repro/after_dynamo.py", line 150, in __call__
+    compiled_gm = compiler_fn(gm, example_inputs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/__init__.py", line 2392, in __call__
+    return self.compiler_fn(model_, inputs_, **self.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 498, in __call__
+    PiecewiseCompileInterpreter(self.split_gm, submod_names_to_compile,
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 273, in run
+    return super().run(*fake_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/interpreter.py", line 171, in run
+    self.env[node] = self.run_node(node)
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/torch/fx/interpreter.py", line 240, in run_node
+    return getattr(self, n.op)(n.target, args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 289, in call_module
+    compiler_manager.compile(
+                     ^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/backends.py", line 145, in compile
+    compiled_graph, handle = self.compiler.compile(
+                             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/compilation/compiler_interface.py", line 415, in compile
+    assert hash_str is not None, (
+           ^^^^^^^^^^^^^^^^^^^^
+torch._dynamo.exc.BackendCompilerFailed: backend='<vllm.compilation.backends.VllmBackend object at 0x7ed1ec584350>' raised:
+AssertionError: failed to get the hash of the compiled graph
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[rank0]:[W1126 01:01:55.737142310 ProcessGroupNCCL.cpp:1476] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 1376, in <module>
+    uvloop.run(run_server(args))
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/uvloop/__init__.py", line 92, in run
+    return runner.run(wrapper())
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 1324, in run_server
+    async with build_async_engine_client(args) as engine_client:
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 153, in build_async_engine_client
+    async with build_async_engine_client_from_engine_args(
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 185, in build_async_engine_client_from_engine_args
+    async_llm = AsyncLLM.from_vllm_config(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 157, in from_vllm_config
+    return cls(
+           ^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 123, in __init__
+    self.engine_core = core_client_class(
+                       ^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 734, in __init__
+    super().__init__(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 418, in __init__
+    self._wait_for_engine_startup(output_address, parallel_config)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.9.0.1/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 484, in _wait_for_engine_startup
+    raise RuntimeError("Engine core initialization failed. "
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

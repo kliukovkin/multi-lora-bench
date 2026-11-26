@@ -1,0 +1,103 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_kv",
+    "kv_tokens": 30720,
+    "extra_args": [],
+    "extra_env": {
+      "VLLM_WSL2_ENABLE_PIN_MEMORY": "1"
+    },
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": ".venv-vllm-0.29.0"
+  },
+  "calibration": [],
+  "guard_calibration": {
+    "used_min_mib": 2850,
+    "used_max_mib": 2850,
+    "swing_mib": 0,
+    "baseline_mib": 2850,
+    "util_pct_max": 1,
+    "mem_limit_mib": 256,
+    "n_samples": 244,
+    "foreign_mem_mib": 2850,
+    "foreign_mem_abs_max_mib": 3072
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 2525,
+    "free": 13453
+  },
+  "mapped_knobs": {
+    "gpu_memory_utilization": 0.6281,
+    "kv_cache_memory_bytes": 3523215360
+  },
+  "baseline": "native",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-vllm-0.29.0/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--seed",
+    "0",
+    "--max-num-seqs",
+    "64",
+    "--max-model-len",
+    "2048",
+    "--max-num-batched-tokens",
+    "2048",
+    "--max-cudagraph-capture-size",
+    "64",
+    "--gpu-memory-utilization",
+    "0.6281",
+    "--no-enable-prefix-caching",
+    "--enable-lora",
+    "--max-loras",
+    "16",
+    "--max-cpu-loras",
+    "128",
+    "--max-lora-rank",
+    "16",
+    "--kv-cache-memory-bytes",
+    "3523215360"
+  ],
+  "env_overrides": {
+    "CUDA_HOME": "/home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.29.0",
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+    "VLLM_WSL2_ENABLE_PIN_MEMORY": "1"
+  },
+  "shutdown": "already exited (1)",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 2525,
+    "free": 13453
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "matrix": "versions-smoke",
+  "cell": {
+    "adapters": "adapters/qwen3-1.7b-r16-all-128",
+    "n_adapters": 20,
+    "input_len": 512,
+    "output_len": 128,
+    "seed": 0,
+    "sampler": "zipf:1.2",
+    "cold_probe": false,
+    "prep": {
+      "touch_all_adapters": false
+    },
+    "engine_config": {
+      "memory_arm": "equal_kv",
+      "kv_tokens": 30720,
+      "max_loras": 16,
+      "max_cpu_loras": 128,
+      "gpu_budget_gib": 10.0,
+      "engine_venv": ".venv-vllm-0.29.0"
+    },
+    "probes": [
+      {
+        "id": "r4",
+        "rate": 4.0,
+        "duration": 60
+      }
+    ],
+    "throughput": {
+      "concurrency": [
+        32
+      ],
+      "duration": 60,
+      "warm": 10
+    },
+    "id": "v0.29.0-pin-cudahome",
+    "engine": "vllm",
+    "extra_env": {
+      "VLLM_WSL2_ENABLE_PIN_MEMORY": "1"
+    }
+  },
+  "engine_config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_kv",
+    "kv_tokens": 30720,
+    "extra_args": [],
+    "extra_env": {
+      "VLLM_WSL2_ENABLE_PIN_MEMORY": "1"
+    },
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": ".venv-vllm-0.29.0"
+  },
+  "catalog_size": 20
+}

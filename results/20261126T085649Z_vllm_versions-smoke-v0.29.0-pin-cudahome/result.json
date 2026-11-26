@@ -1,0 +1,12 @@
+{
+  "cell": "v0.29.0-pin-cudahome",
+  "error": "EngineError: vllm exited during startup with code 1; see /home/rogger/multi-lora-bench/results/20261126T085649Z_vllm_versions-smoke-v0.29.0-pin-cudahome/server.log",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 289, in run_cell\n    engine.launch_calibrated(after_ready=after,\n  File \"/home/rogger/multi-lora-bench/bench/engines/base.py\", line 193, in launch_calibrated\n    self.wait_ready(timeout)\n  File \"/home/rogger/multi-lora-bench/bench/engines/base.py\", line 153, in wait_ready\n    raise EngineError(f\"{self.name} exited during startup with code {self.proc.returncode}; \"\nbench.engines.base.EngineError: vllm exited during startup with code 1; see /home/rogger/multi-lora-bench/results/20261126T085649Z_vllm_versions-smoke-v0.29.0-pin-cudahome/server.log\n",
+  "kv_final": null,
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 0,
+    "mem_limit_mib": 256
+  }
+}
