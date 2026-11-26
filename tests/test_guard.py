@@ -19,7 +19,8 @@ def test_calibration_band():
 
 # Calibration refuses to launch above the absolute ceiling (2560 MiB) or with a busy GPU (> 5 %).
 def test_calibration_trips():
-    assert summarize_calibration([s(2000), s(2700)], TH)["tripped"]
+    assert summarize_calibration([s(2000), s(3200)], TH)["tripped"]
+    assert not summarize_calibration([s(2590), s(2611)], TH)["tripped"]   # 2026-11-26 static desktop level (C35)
     assert summarize_calibration([s(2000, 0), s(2000, 30)], TH)["tripped"]
 
 

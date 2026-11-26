@@ -274,7 +274,8 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         cal = G.calibrate(GUARD)
         write_json(run_dir / "guard_calibration.json", cal)
         engine.info["guard_calibration"] = {k: cal[k] for k in ("used_min_mib", "used_max_mib", "swing_mib", "baseline_mib",
-                                                                "util_pct_max", "mem_limit_mib", "n_samples")}
+                                                                "util_pct_max", "mem_limit_mib", "n_samples",
+                "foreign_mem_mib", "foreign_mem_abs_max_mib")}
         if cal["tripped"]:
             raise G.GuardTripped("pre-launch: " + "; ".join(cal["reasons"]))
         wl = {"input_len": c["input_len"], "output_len": c["output_len"], "sampler": c.get("sampler", "zipf:1.2")}

@@ -308,3 +308,15 @@ it would no longer be the release the paper ran).
 Machine busy until midnight. Night chain starts 00:05 PST, engine launches stop by 07:45. Priority if the
 window is short: old-release smoke test, then pilot native/merged/base cells, swap cells last; the SGLang
 dense cell is skipped tonight. pilot.yaml reordered accordingly (cell definitions unchanged).
+
+## C35 (2026-11-26, 00:40 PST): pre-launch idle memory limit 2560 -> 3072 MiB
+At 00:35 the GPU sat at 2590-2611 MiB with 0 % utilization and no process of ours; the owner confirmed the
+machine is free. Static desktop memory at 0 % utilization does not touch the 12 GiB engine budget (the 16 GiB
+card leaves room), so the absolute pre-launch limit is raised to 3 GiB. Unchanged: the 5 % utilization limit,
+the per-probe idle-window checks, the in-run memory-rise limit (desktop swing + 256 MiB) and the post-run
+residual check. Every run now records the pre-launch foreign memory level (`foreign_mem_mib`, the max of the
+60 s calibration window, no engine of ours running) and the limit in force, in engine.json `guard_calibration`.
+Rejected: keep 2560 (blocks a free machine on static desktop memory alone); a relative limit off a daytime
+reference (the desktop level drifts between sessions, so there is no stable reference); raising the 5 % util
+limit (utilization is the signal that a game or other GPU work is actually running).
+Owner note: harness thresholds like this are mine to decide without waiting for a go.

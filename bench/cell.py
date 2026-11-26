@@ -181,7 +181,8 @@ def main(argv=None):
         pre = G.calibrate(GUARD)
         write_json(run_dir / "guard_calibration.json", pre)
         engine.info["guard_calibration"] = {k: pre[k] for k in ("used_min_mib", "used_max_mib", "swing_mib", "baseline_mib",
-                                                                "util_pct_max", "mem_limit_mib", "n_samples")}
+                                                                "util_pct_max", "mem_limit_mib", "n_samples",
+                "foreign_mem_mib", "foreign_mem_abs_max_mib")}
         print(f"guard: desktop {pre['used_min_mib']}-{pre['used_max_mib']} MiB (swing {pre['swing_mib']}), "
               f"limit {pre['mem_limit_mib']} MiB, util max {pre['util_pct_max']}%", flush=True)
         if pre["tripped"]:

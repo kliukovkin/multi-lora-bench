@@ -24,7 +24,7 @@ TICK = os.sysconf("SC_CLK_TCK")
 
 @dataclass
 class GuardThresholds:
-    foreign_mem_abs_max_mib: int = 2560     # pre-launch: total used with no engine of ours (desktop seen at 1.5-2.3 GiB)
+    foreign_mem_abs_max_mib: int = 3072     # pre-launch: total used with no engine of ours (desktop seen at 1.5-2.6 GiB; was 2560 until 2026-11-26, C35)
     margin_mib: int = 256                   # memory limits are  desktop swing + margin  (owner decision, 2026-11-24)
     idle_util_max_pct: float = 5.0          # GPU utilization while our engine is idle
     calibration_s: float = 60.0             # idle desktop sample before each cell, no engine of ours running
@@ -142,6 +142,7 @@ def summarize_calibration(samples: list[dict], th: GuardThresholds) -> dict:
         reasons.append(f"GPU utilization {util}% before launch > {th.idle_util_max_pct}%")
     return {"tripped": bool(reasons), "reasons": reasons, "used_min_mib": lo, "used_max_mib": hi,
             "swing_mib": hi - lo, "baseline_mib": hi, "util_pct_max": util,
+            "foreign_mem_mib": hi, "foreign_mem_abs_max_mib": th.foreign_mem_abs_max_mib,
             "mem_limit_mib": mem_limit_mib(hi - lo, th), "n_samples": len(samples)}
 
 
