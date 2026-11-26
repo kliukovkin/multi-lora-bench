@@ -1,7 +1,7 @@
-# Handoff: multi-lora-bench (state at 2026-11-25, Task 5: baseline pilot)
+# Handoff: multi-lora-bench (state at 2026-11-26 08:00 PST, Task 5: baseline pilot done, GO)
 
 Read this first, then docs/DESIGN.md (how things are measured) and docs/DECISIONS.md (why).
-STAGE0.md and STAGE0B.md hold the results so far. **Stage-0 numbers never go into the paper.**
+STAGE0.md, STAGE0B.md and PILOT.md hold the results so far. **Stage-0 numbers never go into the paper.**
 
 ## Direction (changed 2026-11-25, Task 5)
 
@@ -19,7 +19,8 @@ and adapter census.
 
 ## Standing rules from the owner
 
-- **GPU window: every night 22:00–08:00 PST** heavy GPU runs are allowed without asking. **No engine
+- **GPU window: every night 22:00–08:00 PST** heavy GPU runs are allowed without asking (the owner can move
+  a single night's window: 2026-11-26 it was 00:00–08:00; follow the latest owner message). **No engine
   launches outside it** (stop by ~07:45). Outside the window, only when the owner says the machine is
   free. It is the owner's Windows PC (WSL2, RTX 5080 16 GB). If the foreign-load guard detects
   *genuinely* foreign load during a run: stop and report, never retry.
@@ -31,6 +32,9 @@ and adapter census.
 - Commit in small steps and push. Git author: `-c user.name=kliukovkin -c user.email=<owner's email>`.
   Commit messages end with the Co-Authored-By / Claude-Session trailer lines.
 - Draft upstream issues in `docs/upstream/` only. Filing them is the owner's decision.
+- **Harness thresholds are ours to decide without asking** (owner, 2026-11-26); log them in DECISIONS.md.
+- **Never interrupt the decision-relevant matrix for a side run** (owner, 2026-11-26): side checks such as
+  old-release smoke tests are queued after it, time permitting.
 
 ## Repo map
 
@@ -146,6 +150,17 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   No `python3.12-dev`: use uv-managed CPython (in-repo).
 - **`pgrep -f <pattern>` matches your own shell command line.** Anchor the pattern
   (`^\.venv-bench/bin/python -u -m bench.matrix`) or the kill hits your shell.
+- **Swap memory is ours:** every `reload_weights` stages ~666 MiB per copy, and all copies can reload at
+  once. The guard allowance is copies × the warmup-measured transient (C38), for closed-loop probes too.
+- **aiohttp ≥ 3.9 does not cancel a handler when the client disconnects.** The swap proxy needs
+  `handler_cancellation=True`, or it keeps swapping for abandoned requests (C40).
+- **WSL2 page-cache churn stalls the whole VM** when merged checkpoints (3.4 GB each) exceed the 21 GB page
+  cache: the load client stalls too (up to 810 ms). Late sends are flagged, not invalidating, for merged/swap (C38).
+- **WSL2 wall clock can step backwards**: rates and durations must use `time.monotonic()`.
+- **Closed-loop throughput cannot measure configurations whose latency exceeds the 50 s window** (swap reads
+  0.00); report completions over wall time beside it.
+- **vLLM 0.29.0 venv**: resolving `cuda-toolkit` and `nvidia-cuda-nvcc` separately gave mismatched CUDA
+  versions (13.2 vs 13.5). Pin the whole CUDA wheel set to torch's CUDA.
 - **Results git provenance:** `git.json` records the commit at cell start, not at process start (open item).
 
 ## Finished
@@ -154,6 +169,14 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
 - Task 2 (STAGE0.md, DESIGN.md): load generator, engines, correctness, goodput, guard, incident.
 - Task 3 (STAGE0B.md): matrix runner, instrumentation, memory arms, binding constraint, correctness v2,
   the vLLM dense goodput (13.21 req/s [13.01, 13.55]), the SGLang first-probe cause.
+
+## Finished (Task 5)
+
+- PILOT.md: **GO**. Bare base vs native is 1.18× at 1 adapter, 1.28–1.44× at 20 and 2.04–2.73× at 128
+  (goodput), with no reloads involved. Merged with one copy equals the bare base, 1.18× native. Merged with
+  2 copies over 20+ adapters and model swap are 35–200× below native.
+- Old releases on this box: only 0.34.0 runs (0.29.0 and 0.9.0.1 fail at startup; reasons in PILOT.md and
+  docs/BASELINES.md).
 
 ## Half done
 
@@ -170,7 +193,7 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   (`bench/engines/vllm.py`, `pool.py`, `swap_proxy.py`).
 - **Merged checkpoints:** `adapters/qwen3-1.7b-r16-all-128/merged/`, 128 adapters + `__base__`, 361 GB,
   git-ignored. Rebuild with `scripts/make_merged.py` (CPU, ~1 h with 4 workers).
-- **Pilot:** `source env.sh && .venv-bench/bin/python -m bench.matrix matrices/pilot.yaml --deadline 07:45`,
+- **Pilot (ran 2026-11-26, see PILOT.md):** `source env.sh && .venv-bench/bin/python -m bench.matrix matrices/pilot.yaml --deadline 07:45`,
   report with `.venv-bench/bin/python scripts/analysis/pilot_report.py`. **Release smoke test:**
   `matrices/versions-smoke.yaml` (0.34.0, 0.29.0, 0.9.0.1; the 0.9.0.1-triton cell only if the
   default one fails: `--only v0.9.0.1-triton`).
@@ -179,6 +202,17 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   they cannot run on sm_120.
 
 ## Open items
+
+- **Pilot cells not completed** (see PILOT.md "Not completed"): rerun them with the same command; finished
+  cells are skipped. merged-n20-z0.8 failed on a CUDA "unknown error" inside a reload; whether that recurs is open.
+- **vLLM 0.29.0 on this box:** make the venv's CUDA wheels consistent (some 13.5 component still emits PTX 9.5),
+  then rerun `--only v0.29.0-pin-cudahome`. 0.9.0.1 is not fixable without changing the release (Triton).
+- **Closed-loop throughput for slow configurations:** a longer window, or completions over wall time as the
+  official metric for cells whose latency exceeds the window.
+- **Native vs bare base at n = 20, Zipf 1.2** is a bracket (1.28–1.35×): native's dense grid was too low.
+  A rerun with a grid centred near 19.5 req/s pins it.
+- **Stray caches outside the repo** (left in place, not deleted): `~/.nv` (436 MB CUDA JIT cache from earlier
+  runs) and `~/.cache/uv` (2 MB). New compile caches go to `./.cache`.
 
 - Stage-1 rehearsal: 44 cells, ~73.5 GPU-h on one L40S (`scripts/stage1/estimate.py`); full design ~800 h.
   The price per hour and the decision to rent belong to the owner. Llama-3.1-8B needs an HF account with the license accepted.

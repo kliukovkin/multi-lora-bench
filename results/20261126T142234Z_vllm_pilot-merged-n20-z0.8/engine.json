@@ -1,0 +1,225 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 12.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_knob",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {},
+    "baseline": "merged",
+    "copies": null,
+    "catalog": [
+      "a0000",
+      "a0001",
+      "a0002",
+      "a0003",
+      "a0004",
+      "a0005",
+      "a0006",
+      "a0007",
+      "a0008",
+      "a0009",
+      "a0010",
+      "a0011",
+      "a0012",
+      "a0013",
+      "a0014",
+      "a0015",
+      "a0016",
+      "a0017",
+      "a0018",
+      "a0019"
+    ],
+    "merged_dir": "adapters/qwen3-1.7b-r16-all-128/merged",
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "copies": 2,
+        "gpu_memory_utilization_per_copy": 0.3769,
+        "gpu_memory_utilization_total": 0.7537
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 11.928,
+      "loaded_peak_footprint_gib": 11.928,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 11.928,
+      "error_gib": -0.072,
+      "startup_s": 105.8,
+      "kv": {
+        "source": "sum over copies of /metrics vllm:cache_config_info",
+        "copies": 2,
+        "kv_tokens": 38912,
+        "kv_gib": 4.156,
+        "per_copy": [
+          {
+            "source": "/metrics vllm:cache_config_info",
+            "num_gpu_blocks": 304,
+            "block_size": 64,
+            "kv_tokens": 19456,
+            "kv_gib": 2.078
+          },
+          {
+            "source": "/metrics vllm:cache_config_info",
+            "num_gpu_blocks": 304,
+            "block_size": 64,
+            "kv_tokens": 19456,
+            "kv_gib": 2.078
+          }
+        ]
+      }
+    }
+  ],
+  "guard_calibration": {
+    "used_min_mib": 2021,
+    "used_max_mib": 2021,
+    "swing_mib": 0,
+    "baseline_mib": 2021,
+    "util_pct_max": 0,
+    "mem_limit_mib": 256,
+    "n_samples": 248,
+    "foreign_mem_mib": 2021,
+    "foreign_mem_abs_max_mib": 3072
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1696,
+    "free": 14282
+  },
+  "mapped_knobs": {
+    "copies": 2,
+    "gpu_memory_utilization_per_copy": 0.3769,
+    "gpu_memory_utilization_total": 0.7537
+  },
+  "baseline": "merged",
+  "pool_config": "/home/rogger/multi-lora-bench/results/20261126T142234Z_vllm_pilot-merged-n20-z0.8/pool_config.0.json",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-bench/bin/python",
+    "-m",
+    "bench.engines.swap_proxy",
+    "/home/rogger/multi-lora-bench/results/20261126T142234Z_vllm_pilot-merged-n20-z0.8/pool_config.0.json"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 105.8,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 13910,
+    "free": 2068
+  },
+  "kv_before_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 38912,
+    "kv_gib": 4.156,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  },
+  "adapter_register_ms": {
+    "a0000": 0.24,
+    "a0001": 0.05,
+    "a0002": 0.04,
+    "a0003": 0.06,
+    "a0004": 0.09,
+    "a0005": 0.06,
+    "a0006": 0.04,
+    "a0007": 0.08,
+    "a0008": 0.04,
+    "a0009": 0.03,
+    "a0010": 0.03,
+    "a0011": 0.03,
+    "a0012": 0.13,
+    "a0013": 0.07,
+    "a0014": 0.06,
+    "a0015": 0.06,
+    "a0016": 0.12,
+    "a0017": 0.06,
+    "a0018": 0.08,
+    "a0019": 0.04
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 13910,
+    "free": 2068
+  },
+  "footprint_gib": 11.928,
+  "budget_error_gib": -0.072,
+  "kv_after_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 38912,
+    "kv_gib": 4.156,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  },
+  "swap_transient": {
+    "before_mib": 14235,
+    "peak_mib": 14901,
+    "per_copy_transient_mib": 666,
+    "copies": 2,
+    "transient_mib": 1332,
+    "requests": 8,
+    "seconds": 82.98,
+    "n_samples": 1654
+  },
+  "budget_calibrated": null,
+  "guard_ref_used_mib": 14239,
+  "shutdown": "already exited (0); WARNING: process group still alive",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1696,
+    "free": 14282
+  }
+}

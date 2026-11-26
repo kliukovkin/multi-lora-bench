@@ -1,0 +1,204 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 12.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_knob",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {},
+    "baseline": "swap",
+    "copies": null,
+    "catalog": [
+      "a0000",
+      "a0001",
+      "a0002",
+      "a0003",
+      "a0004",
+      "a0005",
+      "a0006",
+      "a0007",
+      "a0008",
+      "a0009",
+      "a0010",
+      "a0011",
+      "a0012",
+      "a0013",
+      "a0014",
+      "a0015",
+      "a0016",
+      "a0017",
+      "a0018",
+      "a0019"
+    ],
+    "merged_dir": "adapters/qwen3-1.7b-r16-all-128/merged",
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "copies": 1,
+        "gpu_memory_utilization_per_copy": 0.7537,
+        "gpu_memory_utilization_total": 0.7537
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 11.979,
+      "loaded_peak_footprint_gib": 11.979,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 11.979,
+      "error_gib": -0.021,
+      "startup_s": 47.9,
+      "kv": {
+        "source": "sum over copies of /metrics vllm:cache_config_info",
+        "copies": 1,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094,
+        "per_copy": [
+          {
+            "source": "/metrics vllm:cache_config_info",
+            "num_gpu_blocks": 1184,
+            "block_size": 64,
+            "kv_tokens": 75776,
+            "kv_gib": 8.094
+          }
+        ]
+      }
+    }
+  ],
+  "guard_calibration": {
+    "used_min_mib": 2021,
+    "used_max_mib": 2021,
+    "swing_mib": 0,
+    "baseline_mib": 2021,
+    "util_pct_max": 0,
+    "mem_limit_mib": 256,
+    "n_samples": 246,
+    "foreign_mem_mib": 2021,
+    "foreign_mem_abs_max_mib": 3072
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1696,
+    "free": 14282
+  },
+  "mapped_knobs": {
+    "copies": 1,
+    "gpu_memory_utilization_per_copy": 0.7537,
+    "gpu_memory_utilization_total": 0.7537
+  },
+  "baseline": "swap",
+  "pool_config": "/home/rogger/multi-lora-bench/results/20261126T144052Z_vllm_pilot-swap-n20-z0.8/pool_config.0.json",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-bench/bin/python",
+    "-m",
+    "bench.engines.swap_proxy",
+    "/home/rogger/multi-lora-bench/results/20261126T144052Z_vllm_pilot-swap-n20-z0.8/pool_config.0.json"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 47.9,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 13963,
+    "free": 2015
+  },
+  "kv_before_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "adapter_register_ms": {
+    "a0000": 0.34,
+    "a0001": 0.55,
+    "a0002": 0.15,
+    "a0003": 0.15,
+    "a0004": 0.11,
+    "a0005": 0.1,
+    "a0006": 0.1,
+    "a0007": 0.11,
+    "a0008": 0.16,
+    "a0009": 0.14,
+    "a0010": 0.14,
+    "a0011": 0.13,
+    "a0012": 0.19,
+    "a0013": 0.08,
+    "a0014": 0.08,
+    "a0015": 0.12,
+    "a0016": 0.1,
+    "a0017": 0.15,
+    "a0018": 0.16,
+    "a0019": 0.14
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 13963,
+    "free": 2015
+  },
+  "footprint_gib": 11.979,
+  "budget_error_gib": -0.021,
+  "kv_after_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "swap_transient": {
+    "before_mib": 14288,
+    "peak_mib": 14954,
+    "per_copy_transient_mib": 666,
+    "copies": 1,
+    "transient_mib": 666,
+    "requests": 4,
+    "seconds": 28.66,
+    "n_samples": 574
+  },
+  "budget_calibrated": null,
+  "guard_ref_used_mib": 14290,
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1696,
+    "free": 14282
+  }
+}

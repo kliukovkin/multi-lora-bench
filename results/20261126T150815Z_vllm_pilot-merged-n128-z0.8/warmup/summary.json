@@ -1,0 +1,171 @@
+{
+  "valid": false,
+  "invalid_reasons": [
+    "2 requests (10.5%) whose first content chunk held 2 tokens (> 1 % tolerated; TTFT would not be the first token)"
+  ],
+  "stationary": true,
+  "stationarity": {
+    "stationary": true,
+    "reasons": [],
+    "window_s": 10.0,
+    "ttft_p50_by_window": [
+      96.41461647024519
+    ],
+    "waiting_thirds": null
+  },
+  "n_planned": 19,
+  "n_scored": 19,
+  "exclude_first_s": 0.0,
+  "n_errors": 0,
+  "n_drain_timeouts": 0,
+  "n_completion_mismatch": 0,
+  "n_prompt_mismatch": 0,
+  "n_first_chunk_not_one_token": 2,
+  "n_first_chunk_without_usage": 0,
+  "n_chunks_equal_L": 4,
+  "n_model_mismatch": 0,
+  "offered_rate": 50,
+  "achieved_send_rate": 38.82043622441942,
+  "slo": {
+    "ttft_s": 1.0,
+    "tpot_s": 0.05
+  },
+  "latency_reference": "scheduled send time",
+  "slo_attainment": 0.0,
+  "slo_fail_terms": {
+    "ttft": 19,
+    "tpot": 0,
+    "both": 0,
+    "error": 0,
+    "length": 0
+  },
+  "attainment_by_popularity": {},
+  "send_lag_s": {
+    "p50": 0.00010695093491286389,
+    "p90": 0.0012247906675733054,
+    "p95": 0.0018100233791343507,
+    "p99": 0.0036184474399844407,
+    "mean": 0.0005935515292315368,
+    "max": 0.004070553455196961,
+    "n": 19
+  },
+  "n_late_sends": 0,
+  "late_sends_allowed": 5,
+  "send_lag_flag": null,
+  "send_lag_gate": "invalidate",
+  "ttft_s": {
+    "p50": 96.41461647024519,
+    "p90": 134.1660256585541,
+    "p95": 145.63606166262306,
+    "p99": 145.68157084404473,
+    "mean": 89.67619076463222,
+    "max": 145.69294813940013,
+    "n": 19
+  },
+  "ttft_from_send_s": {
+    "p50": 96.41360279500077,
+    "p90": 134.16547144399954,
+    "p95": 145.63601123848784,
+    "p99": 145.68154209810046,
+    "mean": 89.67559721310299,
+    "max": 145.69292481300363,
+    "n": 19
+  },
+  "tpot_s": {
+    "p50": 0.0019511119996119912,
+    "p90": 0.009202135268909234,
+    "p95": 0.014461745066607003,
+    "p99": 0.03408021434540085,
+    "mean": 0.004560962596626364,
+    "max": 0.038984831665099286,
+    "n": 19
+  },
+  "e2e_s": {
+    "p50": 96.41516825423426,
+    "p90": 134.16842051675465,
+    "p95": 145.63827057283615,
+    "p99": 145.6877885932811,
+    "mean": 89.68987365242211,
+    "max": 145.70016809839234,
+    "n": 19
+  },
+  "gap_p99_s": {
+    "p50": 0.003739410488633439,
+    "p90": 0.024851459374243854,
+    "p95": 0.034289674626052036,
+    "p99": 0.0730945273935504,
+    "mean": 0.010736835606290506,
+    "max": 0.08279574058542494,
+    "n": 19
+  },
+  "gap_max_s": {
+    "p50": 0.003762421998544596,
+    "p90": 0.025327182002365587,
+    "p95": 0.03483582220214873,
+    "p99": 0.07407501724490431,
+    "mean": 0.01085530589472527,
+    "max": 0.08388481600559317,
+    "n": 19
+  },
+  "output_tok_per_s": 0.5205147485858966,
+  "distinct_adapters": 13,
+  "meta": {
+    "t_start_wall": 1795705988.0444694,
+    "dispatch_end_s": 0.4894329339877004,
+    "run_end_s": 146.00931137200678,
+    "drain_pending": 0
+  },
+  "guard": {
+    "tripped": false,
+    "reasons": [],
+    "mem_growth_over_ref_mib": null,
+    "idle_util_max_pct": [
+      1,
+      0
+    ]
+  },
+  "host_cpu": {
+    "host_busy_cores": {
+      "mean": 2.129,
+      "max": 4.398
+    },
+    "engine_cores": {
+      "mean": 1.717,
+      "max": 1.963
+    },
+    "client_cores": {
+      "mean": 0.009,
+      "max": 0.767
+    },
+    "foreign_cores": {
+      "mean": 0.413,
+      "max": 2.511
+    },
+    "steal_pct": {
+      "mean": 0.0,
+      "max": 0.0
+    }
+  },
+  "kv_after_run": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 38912,
+    "kv_gib": 4.156,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  }
+}

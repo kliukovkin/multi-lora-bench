@@ -1,0 +1,490 @@
+{
+  "cell": "merged-n20-z0.8",
+  "kv": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 2,
+    "kv_tokens": 38912,
+    "kv_gib": 4.156,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      },
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 304,
+        "block_size": 64,
+        "kv_tokens": 19456,
+        "kv_gib": 2.078
+      }
+    ]
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "copies": 2,
+      "gpu_memory_utilization_per_copy": 0.3769,
+      "gpu_memory_utilization_total": 0.7537
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 11.928,
+    "loaded_peak_footprint_gib": 11.928,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 11.928,
+    "error_gib": -0.072,
+    "startup_s": 105.8,
+    "kv": {
+      "source": "sum over copies of /metrics vllm:cache_config_info",
+      "copies": 2,
+      "kv_tokens": 38912,
+      "kv_gib": 4.156,
+      "per_copy": [
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 304,
+          "block_size": 64,
+          "kv_tokens": 19456,
+          "kv_gib": 2.078
+        },
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 304,
+          "block_size": 64,
+          "kv_tokens": 19456,
+          "kv_gib": 2.078
+        }
+      ]
+    }
+  },
+  "prep": {
+    "touch_all_adapters": {
+      "n": 22,
+      "distinct": 20,
+      "errors": 0
+    }
+  },
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0010",
+      "a0019"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0010": {
+        "got": "a0010",
+        "want": "a0010"
+      },
+      "a0019": {
+        "got": "a0019",
+        "want": "a0019"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.472428349722045,
+      "a0010": 0.9245823616490596,
+      "a0019": 0.6820040223518725
+    },
+    "min_pairwise": 0.7540147592292171,
+    "failures": [],
+    "ok": true
+  },
+  "cold_catalog": {
+    "valid": true,
+    "invalid_reasons": [],
+    "stationary": true,
+    "stationarity": {
+      "stationary": true,
+      "reasons": [],
+      "window_s": 10.0,
+      "ttft_p50_by_window": [
+        35.13642590316321,
+        47.63619565376122,
+        27.228639320058093,
+        25.22720803824766,
+        49.62295009643066,
+        27.33023845202274,
+        26.92813981999347,
+        57.803273737162215,
+        48.292244747528486
+      ],
+      "waiting_thirds": {
+        "first_third": 35.714285714285715,
+        "last_third": 20.53061224489796
+      }
+    },
+    "n_planned": 168,
+    "n_scored": 168,
+    "exclude_first_s": 0.0,
+    "n_errors": 0,
+    "n_drain_timeouts": 0,
+    "n_completion_mismatch": 0,
+    "n_prompt_mismatch": 0,
+    "n_first_chunk_not_one_token": 0,
+    "n_first_chunk_without_usage": 0,
+    "n_chunks_equal_L": 105,
+    "n_model_mismatch": 0,
+    "offered_rate": 2.0,
+    "achieved_send_rate": 1.8799574748226666,
+    "slo": {
+      "ttft_s": 1.0,
+      "tpot_s": 0.05
+    },
+    "latency_reference": "scheduled send time",
+    "slo_attainment": 0.023809523809523808,
+    "slo_fail_terms": {
+      "ttft": 164,
+      "tpot": 0,
+      "both": 0,
+      "error": 0,
+      "length": 0
+    },
+    "attainment_by_popularity": {
+      "head": {
+        "n": 86,
+        "attainment": 0.03488372093023256,
+        "n_adapters": 5
+      },
+      "middle": {
+        "n": 62,
+        "attainment": 0.016129032258064516,
+        "n_adapters": 11
+      },
+      "tail": {
+        "n": 20,
+        "attainment": 0.0,
+        "n_adapters": 4
+      }
+    },
+    "send_lag_s": {
+      "p50": 0.00019103131561593045,
+      "p90": 0.0044062464053706,
+      "p95": 0.015436408582663746,
+      "p99": 0.046169639467040606,
+      "mean": 0.0025935858496623776,
+      "max": 0.052586300539065434,
+      "n": 168
+    },
+    "n_late_sends": 15,
+    "late_sends_allowed": 5,
+    "send_lag_flag": "15 of 168 sends late by > 5 ms (allowed 5; p99 send lag 46.17 ms)",
+    "send_lag_gate": "record",
+    "ttft_s": {
+      "p50": 36.61680723787579,
+      "p90": 65.65549296324724,
+      "p95": 74.77000421487996,
+      "p99": 84.25386569254464,
+      "mean": 36.867772475248614,
+      "max": 93.40845265535623,
+      "n": 168
+    },
+    "ttft_from_send_s": {
+      "p50": 36.61671045449475,
+      "p90": 65.65542725290143,
+      "p95": 74.76950562280183,
+      "p99": 84.24423124524826,
+      "mean": 36.865178889398955,
+      "max": 93.40823380499205,
+      "n": 168
+    },
+    "tpot_s": {
+      "p50": 0.006323548381876359,
+      "p90": 0.00882729380946115,
+      "p95": 0.009483588736595524,
+      "p99": 0.010333590525495553,
+      "mean": 0.006825297576392101,
+      "max": 0.010357021700864012,
+      "n": 168
+    },
+    "e2e_s": {
+      "p50": 37.42563959388356,
+      "p90": 66.41090319964832,
+      "p95": 75.50063965782343,
+      "p99": 85.3085852531156,
+      "mean": 37.73458526745041,
+      "max": 94.62263813535552,
+      "n": 168
+    },
+    "gap_p99_s": {
+      "p50": 0.013266426873597081,
+      "p90": 0.052769103780446996,
+      "p95": 0.07990500018480809,
+      "p99": 0.08291788257208522,
+      "mean": 0.020989962265986286,
+      "max": 0.12390850104537045,
+      "n": 168
+    },
+    "gap_max_s": {
+      "p50": 0.025972463496145792,
+      "p90": 0.08856680950411829,
+      "p95": 0.10376693194921258,
+      "p99": 0.1499065590990358,
+      "mean": 0.04082963142805272,
+      "max": 0.15005397899949457,
+      "n": 168
+    },
+    "output_tok_per_s": 135.9362811920498,
+    "distinct_adapters": 20,
+    "meta": {
+      "t_start_wall": 1795703297.5426018,
+      "dispatch_end_s": 89.36372351499449,
+      "run_end_s": 158.1917631660035,
+      "drain_pending": 0
+    },
+    "guard": {
+      "tripped": false,
+      "reasons": [],
+      "mem_growth_over_ref_mib": 844,
+      "idle_util_max_pct": [
+        0,
+        0
+      ],
+      "swap_transient_allowance_mib": 1332,
+      "waited_for_quiet_engine_s": {
+        "pre_s": 0.0,
+        "post_s": 0.0
+      }
+    },
+    "host_cpu": {
+      "host_busy_cores": {
+        "mean": 1.921,
+        "max": 3.61
+      },
+      "engine_cores": {
+        "mean": 1.668,
+        "max": 2.516
+      },
+      "client_cores": {
+        "mean": 0.017,
+        "max": 0.876
+      },
+      "foreign_cores": {
+        "mean": 0.298,
+        "max": 1.782
+      },
+      "steal_pct": {
+        "mean": 0.0,
+        "max": 0.0
+      }
+    },
+    "engine_metrics": {
+      "n_samples": 150,
+      "scrape_errors": 0,
+      "metrics_bytes_max": 100174,
+      "metric_names": [
+        "vllm:kv_cache_usage_perc",
+        "vllm:num_preemptions_created",
+        "vllm:num_preemptions_total",
+        "vllm:num_requests_running",
+        "vllm:num_requests_waiting",
+        "vllm:num_requests_waiting_by_reason"
+      ],
+      "waiting": {
+        "max": 75.0,
+        "mean": 38.373333333333335
+      },
+      "running": {
+        "max": 18.0,
+        "mean": 0.8866666666666667
+      },
+      "kv_usage": {
+        "max": 0.594059405940594,
+        "mean": 0.027062706270627065
+      },
+      "preemptions_during_probe": 0.0,
+      "lora_running_set_entries": null
+    },
+    "adapter_slots": {
+      "slots": 16,
+      "simulated_lru_misses": 38,
+      "simulated_lru_misses_per_s": 0.4222222222222222,
+      "engine_running_set_entries": null,
+      "engine_running_set_entries_per_s": null
+    },
+    "kv_after_run": {
+      "source": "sum over copies of /metrics vllm:cache_config_info",
+      "copies": 2,
+      "kv_tokens": 38912,
+      "kv_gib": 4.156,
+      "per_copy": [
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 304,
+          "block_size": 64,
+          "kv_tokens": 19456,
+          "kv_gib": 2.078
+        },
+        {
+          "source": "/metrics vllm:cache_config_info",
+          "num_gpu_blocks": 304,
+          "block_size": 64,
+          "kv_tokens": 19456,
+          "kv_gib": 2.078
+        }
+      ]
+    },
+    "swaps": {
+      "n": 37,
+      "s_total": 269.333,
+      "s_each": [
+        21.0578,
+        3.8994,
+        3.4041,
+        3.4987,
+        26.4847,
+        5.263,
+        3.9595,
+        10.2053,
+        7.8546,
+        9.1144,
+        2.2097,
+        1.5075,
+        12.8385,
+        17.3889,
+        3.5237,
+        8.1523,
+        16.4654,
+        15.3865,
+        5.27,
+        2.6689,
+        7.6564,
+        1.6784,
+        2.1898,
+        1.8198,
+        2.3385,
+        1.6185,
+        1.542,
+        1.5198,
+        10.8379,
+        6.8085,
+        3.3338,
+        25.806,
+        3.7913,
+        3.6575,
+        3.6759,
+        2.305,
+        9.0443
+      ],
+      "per_s": 0.4111111111111111,
+      "errors": []
+    }
+  },
+  "throughput": {
+    "8": {
+      "spec": {
+        "concurrency": 8,
+        "duration_s": 60,
+        "input_len": 512,
+        "output_len": 128,
+        "sampler": "zipf:0.8",
+        "seed": 7,
+        "warm_s": 10,
+        "request_timeout_s": 600.0
+      },
+      "n_sent": 28,
+      "n_window": 10,
+      "window_s": 50,
+      "throughput_rps": 0.2,
+      "output_tok_s": 25.6,
+      "ttft_s": {
+        "p50": 15.733394244496594,
+        "p90": 25.18722478149138,
+        "p95": 30.92700436675003,
+        "p99": 35.51882803495697,
+        "mean": 16.83737351580057,
+        "max": 36.6667839520087,
+        "n": 10
+      },
+      "tpot_s": {
+        "p50": 0.005307228133833131,
+        "p90": 0.006943644706217579,
+        "p95": 0.0077867416640895765,
+        "p99": 0.008461219230387177,
+        "mean": 0.0057660484842325405,
+        "max": 0.008629838621961577,
+        "n": 10
+      },
+      "errors": 0,
+      "error_examples": [],
+      "wrong_model": 0,
+      "valid": true,
+      "wall_s": 76.38440577199799,
+      "swaps": {
+        "n": 23,
+        "s_total": 127.609
+      },
+      "guard": {
+        "tripped": false,
+        "reasons": []
+      }
+    },
+    "32": {
+      "spec": {
+        "concurrency": 32,
+        "duration_s": 60,
+        "input_len": 512,
+        "output_len": 128,
+        "sampler": "zipf:0.8",
+        "seed": 7,
+        "warm_s": 10,
+        "request_timeout_s": 600.0
+      },
+      "n_sent": 75,
+      "n_window": 15,
+      "window_s": 50,
+      "throughput_rps": 0.3,
+      "output_tok_s": 38.4,
+      "ttft_s": {
+        "p50": 16.600745747011388,
+        "p90": 33.94574851179204,
+        "p95": 36.41807563689072,
+        "p99": 36.421491061777346,
+        "mean": 16.28619676460027,
+        "max": 36.422344917999,
+        "n": 15
+      },
+      "tpot_s": {
+        "p50": 0.006272506110203328,
+        "p90": 0.008327430240877749,
+        "p95": 0.008329862385782446,
+        "p99": 0.00833114068503959,
+        "mean": 0.006712529933857096,
+        "max": 0.008331460259853877,
+        "n": 15
+      },
+      "errors": 0,
+      "error_examples": [],
+      "wrong_model": 0,
+      "valid": true,
+      "wall_s": 129.25989494100213,
+      "swaps": {
+        "n": 24,
+        "s_total": 199.977
+      },
+      "guard": {
+        "tripped": false,
+        "reasons": []
+      }
+    }
+  },
+  "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 367, in run_cell\n    result[\"dense\"] = dense(ctx, base, c[\"dense\"], run_dir)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/goodput.py\", line 123, in dense\n    coarse = search(lambda rate, d: ctx.probe(f\"coarse:{rate:.4f}\", LoadSpec(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/goodput.py\", line 45, in search\n    r = run(lo)\n        ^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/goodput.py\", line 30, in run\n    s = probe(rate, d)\n        ^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/goodput.py\", line 123, in <lambda>\n    coarse = search(lambda rate, d: ctx.probe(f\"coarse:{rate:.4f}\", LoadSpec(\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 91, in probe\n    s = run_probe(self.engine, self.catalog, spec, self.slo, out, self.vocab)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/matrix.py\", line 121, in run_probe\n    quiet[\"post_s\"] = engine.wait_quiet()\n                      ^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/engines/pool.py\", line 126, in wait_quiet\n    status, raw = http(\"GET\", f\"{self.base_url}/proxy/stats\", timeout=10)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/bench/engines/base.py\", line 62, in http\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 1386, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py\", line 1361, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py\", line 1478, in getresponse\n    response.begin()\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py\", line 343, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py\", line 304, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/socket.py\", line 720, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nConnectionResetError: [Errno 104] Connection reset by peer\n",
+  "kv_final": null,
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 0,
+    "mem_limit_mib": 256
+  }
+}

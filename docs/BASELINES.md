@@ -143,8 +143,8 @@ We inspected the GPU code in each pinned venv with `cuobjdump --list-elf/--list-
 | 0.4.0.post1 (2024-04) | 2.1.2 (12.1) | SASS sm_50–86, no PTX | SASS sm_70–89, PTX sm_90; punica SASS sm_80–89 | **no**: torch has no sm_120 code | no (Qwen2 yes) | A100 / L40S |
 | 0.6.3.post1 (2024-10) | 2.4.0 (12.1) | no sm_120, no PTX | SASS sm_70–89, no PTX; FA2 sm_80 | **no** | no (Qwen2 yes) | A100 / L40S |
 | 0.8.5.post1 (2025-04) | 2.6.0 (12.4) | SASS up to sm_90a, no PTX | SASS up to sm_90a, PTX sm_52 | **no**: torch 2.6 has no CUDA 12.8 build | yes | A100 / L40S |
-| **0.9.0.1** (2025-05) | 2.7.0 **+cu128** (12.8) | SASS sm_120 + PTX sm_120 | SASS sm_100, PTX sm_89/90 → JIT; **FA2 has no sm_120 code** | **probably**: needs a non-FA2 attention backend; runtime test in the GPU window | yes | — |
-| **0.29.0** (2026-09) | 2.13.0 (13.2) | SASS sm_120 | SASS sm_120 | **yes** (static) | yes | — |
+| **0.9.0.1** (2025-05) | 2.7.0 **+cu128** (12.8) | SASS sm_120 + PTX sm_120 | SASS sm_100, PTX sm_89/90 → JIT; **FA2 has no sm_120 code** | **no (runtime, 2026-11-26)**: default FA2 path: Triton 3.3.0 fails to compile vLLM's LoRA shrink kernel for sm_120 (`TritonGPUAccelerateMatmul` pass); TRITON_ATTN path: torch.compile "failed to get the hash of the compiled graph" | yes | A100 / L40S |
+| **0.29.0** (2026-09) | 2.13.0 (13.2) | SASS sm_120 | SASS sm_120 | **no on WSL2 as installed (runtime, 2026-11-26)**: V2 runner needs pinned memory (off on WSL2 unless `VLLM_WSL2_ENABLE_PIN_MEMORY=1`); then FlashInfer's sampler JIT needs nvcc; with nvcc 13.2.78 the build still fails (`ptxas: Unsupported .version 9.5; current version is '9.2'`: some CUDA 13.5 component is still on the path). Fixable on a native Linux box or after the venv's CUDA wheels are made consistent | yes | native Linux, or a consistent CUDA 13.2 toolchain |
 | **0.34.0** (2026-11, current) | 2.14.0 (13.2) | SASS sm_120 | SASS sm_120 | **yes**: used since stage 0 | yes | — |
 
 Notes:
@@ -156,7 +156,7 @@ Notes:
   - FlexLLM: "v1" engine.
   - ServerlessLoRA: 0.29.0.
 
-  Everything before 0.3.0 has **no native LoRA path at all**, so those papers' vLLM baselines are B2/B3/B4 by necessity. Re-running any release before 0.9 requires an **A100 (sm_80) or L40S (sm_89)** in the cloud: 0.1.4–0.8.5, which covers every 2023–2024 paper. On this box the candidates are 0.9.0.1 (if the runtime test passes), 0.29.0 (used by ServerlessLoRA) and 0.34.0.
+  Everything before 0.3.0 has **no native LoRA path at all**, so those papers' vLLM baselines are B2/B3/B4 by necessity. Re-running any release before 0.9 requires an **A100 (sm_80) or L40S (sm_89)** in the cloud: 0.1.4–0.8.5, which covers every 2023–2024 paper. On this box only 0.34.0 runs (runtime test 2026-11-26, PILOT.md); 0.9.0.1 and 0.29.0 fail at startup for the reasons in the table.
 - **Model choice for a cross-release comparison.** Qwen3 needs vLLM ≥ 0.8.5 (`qwen3.py` is absent in 0.6.3.post1 and present in 0.8.5.post1). A comparison that includes 2024 releases needs a model that all of them support with LoRA, for example a Qwen2.5 or Llama-3.x model. The rented-GPU plan should use Llama-3.1-8B-Instruct, which is already the second Stage 1 model.
 - **Other flag differences.** Releases before 0.11 have no `--kv-cache-memory-bytes` and no `--max-cudagraph-capture-size`. `bench/engines/vllm.py` maps the equal_kv arm to `--num-gpu-blocks-override` (block size 16) and maps the graph capture size to `--cuda-graph-sizes`. The flag mapping is tested in `tests/test_baselines.py`.
 - **Venvs.** Separate pinned venvs are `.venv-vllm-<version>` (git-ignored), with lockfiles `env/vllm-<version>.lock.txt`. The 0.4.0.post1, 0.6.3.post1 and 0.8.5.post1 venvs exist only for the static inspection above. No lockfile is kept for them, because they cannot run here.
