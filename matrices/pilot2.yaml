@@ -79,3 +79,8 @@ cells:
 # --- D: pilot native-n20-z1.2 (max_loras 16) re-measured with the grid centred at 19.5 req/s ---
 - {id: native-n20-z1.2-recentred, engine: vllm, n_adapters: 20, sampler: "zipf:1.2", cold_probe: false, throughput: null,
    dense: {grid_centre: 19.5, grid_points: 5, step: 0.025, repeats: 3, order_seed: 12}}
+# --- A extension (C45, added 2026-11-27 00:56): native-n128-z0.8-ml32's grid (12.70-14.70) sat above its 95 %
+#     crossing; a lower grid on a fresh launch, pooled with that cell in scripts/analysis/pilot2_report.py ---
+- {id: native-n128-z0.8-ml32-low, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 32},
+   cold_probe: false, throughput: null,
+   dense: {grid_centre: 12.2, grid_points: 4, step: 0.025, repeats: 3, order_seed: 13}}

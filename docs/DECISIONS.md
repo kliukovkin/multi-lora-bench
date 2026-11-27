@@ -486,3 +486,11 @@ main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's samp
   the desktop held 296 MiB less, so its second launch got 22528 KV tokens against 20480 at the first.
   PILOT2.md reports that cell's crossing pooled and from the first launch only. Later ml128 launches also show
   22528.
+
+### C45: lower-grid extension for native-n128-z0.8-ml32
+The C44 rerun of `native-n128-z0.8-ml32` bracketed coarse at 13.09 (pass) / 14.27 (fail), with 12 also passing at
+1.0. Its 4 × 3 grid (12.70-14.70) put the isotonic 95 % crossing below the grid: at 12.70 the attainment was
+0.90 / 0.92 / 1.0. A new cell `native-n128-z0.8-ml32-low` (same engine config, fresh launch, grid centred at
+12.2, 4 points at 2.5 % steps, 3 repeats) is appended to pilot2.yaml, so the chain's second pass runs it after
+group D. The report pools its probes with the parent cell's. The launches differ (the KV tokens are recorded for
+both), and PILOT2.md states this.
