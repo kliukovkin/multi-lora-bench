@@ -442,7 +442,7 @@ also at 13.5.37, against nvcc 13.2.78 / cuda-toolkit 13.2.1 / torch cu132. Pinne
 main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's sampling op now builds on the CPU
 (ninja, sm_120f). Lockfile env/vllm-0.29.0.lock.txt regenerated. The runtime test is the first cell of group E.
 
-## C43 — Guard after the 2026-11-26 15:31 trip: 768 MiB in-run margin, retries instead of stops (2026-11-26)
+### C43: guard after the 2026-11-26 15:31 trip: 768 MiB in-run margin, retries instead of stops
 - **Trigger:** pilot2 cell `native-n128-z1.2-ml128`, probe `dense:9.0893:r2`, tripped the in-run memory check:
   +330 MiB over the post-warmup reference (limit 256), seen only in the 3 s post-probe idle window at 0-4 %
   utilization. Desktop memory with no engine of ours moved 2582 -> 2375 -> 2094 MiB over the same half hour.
