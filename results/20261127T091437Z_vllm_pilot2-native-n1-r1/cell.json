@@ -1,0 +1,77 @@
+{
+  "matrix": "pilot2",
+  "cell": {
+    "adapters": "adapters/qwen3-1.7b-r16-all-128",
+    "input_len": 512,
+    "output_len": 128,
+    "seed": 101,
+    "ttft_slo": 1.0,
+    "tpot_slo": 0.05,
+    "drain_timeout_s": 120,
+    "engine_config": {
+      "memory_arm": "equal_knob",
+      "gpu_budget_gib": 12.0,
+      "max_loras": 16,
+      "max_cpu_loras": 128,
+      "max_batch_size": 64
+    },
+    "throughput": null,
+    "dense": {
+      "coarse": {
+        "lo": 8,
+        "hi": 12,
+        "duration": 45,
+        "rel_precision": 0.15,
+        "max_probes": 8
+      },
+      "grid_points": 5,
+      "step": 0.02,
+      "repeats": 1,
+      "duration": 60,
+      "exclude_first": 15,
+      "order_seed": 101,
+      "n_boot": 1000,
+      "min_requests": 30,
+      "grid_centre": 21.8
+    },
+    "wall_cap_min": 40,
+    "id": "native-n1-r1",
+    "engine": "vllm",
+    "n_adapters": 1,
+    "sampler": "uniform",
+    "cold_probe": false
+  },
+  "engine_config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 12.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 101,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_knob",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {},
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": null
+  },
+  "catalog_size": 1
+}

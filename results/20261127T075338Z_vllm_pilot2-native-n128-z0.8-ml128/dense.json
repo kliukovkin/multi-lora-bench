@@ -1,0 +1,403 @@
+{
+  "target": 0.95,
+  "coarse": {
+    "goodput_rps": 8.853455357602572,
+    "upper_bound_rps": 9.797958971132712,
+    "status": "ok",
+    "target_attainment": 0.95,
+    "rel_precision": 0.15,
+    "probes": [
+      {
+        "rate": 8,
+        "dir": "results/20261127T031817Z_vllm_pilot2-native-n128-z0.8-ml128/probes/03_coarse_8.0000",
+        "valid": true,
+        "invalid_reasons": [],
+        "attainment": 1.0,
+        "ttft_p99": 0.1521556712803346,
+        "tpot_p99": 0.0212122887841611,
+        "send_lag_p99": 0.0020279970337579553,
+        "attempt": 0,
+        "stationary": true,
+        "pass": true
+      },
+      {
+        "rate": 12,
+        "dir": null,
+        "valid": false,
+        "invalid_reasons": [
+          "8 of 528 sends late by > 5 ms (allowed 6; p99 send lag 6.81 ms)"
+        ],
+        "attainment": 0.14015151515151514,
+        "ttft_p99": 6.401583879506008,
+        "tpot_p99": 0.03184881607743162,
+        "send_lag_p99": 0.00680995805572608,
+        "attempt": 0,
+        "stationary": false,
+        "pass": false,
+        "counted_as_fail": "send-lag only; attainment <= 0.153 even if late sends passed (C44)"
+      },
+      {
+        "rate": 9.797958971132712,
+        "dir": null,
+        "valid": true,
+        "invalid_reasons": [],
+        "attainment": 0.9812646370023419,
+        "ttft_p99": 1.0731742801797475,
+        "tpot_p99": 0.027871366842483963,
+        "send_lag_p99": 0.0038920892310343866,
+        "attempt": 0,
+        "stationary": false,
+        "pass": false
+      },
+      {
+        "rate": 8.853455357602572,
+        "dir": null,
+        "valid": true,
+        "invalid_reasons": [],
+        "attainment": 1.0,
+        "ttft_p99": 0.1643816102815342,
+        "tpot_p99": 0.02360529975366584,
+        "send_lag_p99": 0.0032783498787135215,
+        "attempt": 0,
+        "stationary": true,
+        "pass": true
+      }
+    ]
+  },
+  "grid": [
+    8.6565,
+    9.0893,
+    9.5437,
+    10.0209
+  ],
+  "order": [
+    [
+      9.5437,
+      0
+    ],
+    [
+      9.0893,
+      1
+    ],
+    [
+      8.6565,
+      0
+    ],
+    [
+      9.5437,
+      1
+    ],
+    [
+      9.5437,
+      2
+    ],
+    [
+      8.6565,
+      1
+    ],
+    [
+      9.0893,
+      0
+    ],
+    [
+      10.0209,
+      0
+    ],
+    [
+      9.0893,
+      2
+    ],
+    [
+      10.0209,
+      2
+    ],
+    [
+      8.6565,
+      2
+    ],
+    [
+      10.0209,
+      1
+    ]
+  ],
+  "duration_s": 60,
+  "exclude_first_s": 15,
+  "probes": [
+    {
+      "rate": 9.5437,
+      "repeat": 0,
+      "valid": false,
+      "stationary": false,
+      "attainment": 0.8949880668257757,
+      "n": 419,
+      "fails": {
+        "ttft": 44,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 1.791936491146194,
+      "tpot_p99": 0.029207338042388575
+    },
+    {
+      "rate": 9.0893,
+      "repeat": 1,
+      "valid": true,
+      "stationary": true,
+      "attainment": 1.0,
+      "n": 378,
+      "fails": {
+        "ttft": 0,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.962962962962963,
+      "ttft_p99": 0.3460824051003362,
+      "tpot_p99": 0.024320548045866953
+    },
+    {
+      "rate": 8.6565,
+      "repeat": 0,
+      "valid": true,
+      "stationary": true,
+      "attainment": 1.0,
+      "n": 382,
+      "fails": {
+        "ttft": 0,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 0.4992804567334589,
+      "tpot_p99": 0.027126396523491116
+    },
+    {
+      "rate": 9.5437,
+      "repeat": 1,
+      "valid": true,
+      "stationary": true,
+      "attainment": 1.0,
+      "n": 398,
+      "fails": {
+        "ttft": 0,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 0.7179700163207271,
+      "tpot_p99": 0.026104837766297136
+    },
+    {
+      "rate": 9.5437,
+      "repeat": 2,
+      "valid": true,
+      "stationary": false,
+      "attainment": 0.9249394673123487,
+      "n": 413,
+      "fails": {
+        "ttft": 31,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 1.5918307539154923,
+      "tpot_p99": 0.02836444163347565
+    },
+    {
+      "rate": 8.6565,
+      "repeat": 1,
+      "valid": true,
+      "stationary": true,
+      "attainment": 1.0,
+      "n": 366,
+      "fails": {
+        "ttft": 0,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.9515669515669516,
+      "ttft_p99": 0.16507391192172058,
+      "tpot_p99": 0.02346859480202561
+    },
+    {
+      "rate": 9.0893,
+      "repeat": 0,
+      "valid": true,
+      "stationary": false,
+      "attainment": 0.9701492537313433,
+      "n": 402,
+      "fails": {
+        "ttft": 12,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.9971509971509972,
+      "ttft_p99": 1.3742117810519887,
+      "tpot_p99": 0.028856143654999233
+    },
+    {
+      "rate": 10.0209,
+      "repeat": 0,
+      "valid": true,
+      "stationary": false,
+      "attainment": 0.8144796380090498,
+      "n": 442,
+      "fails": {
+        "ttft": 82,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 2.1282479783246053,
+      "tpot_p99": 0.02918235616634259
+    },
+    {
+      "rate": 9.0893,
+      "repeat": 2,
+      "valid": true,
+      "stationary": true,
+      "attainment": 0.9922077922077922,
+      "n": 385,
+      "fails": {
+        "ttft": 3,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.9971509971509972,
+      "ttft_p99": 0.9644435769934041,
+      "tpot_p99": 0.02720088231666967
+    },
+    {
+      "rate": 10.0209,
+      "repeat": 2,
+      "valid": true,
+      "stationary": false,
+      "attainment": 0.8378995433789954,
+      "n": 438,
+      "fails": {
+        "ttft": 71,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 1.0,
+      "ttft_p99": 2.0745871310557393,
+      "tpot_p99": 0.028980684275072027
+    },
+    {
+      "rate": 8.6565,
+      "repeat": 2,
+      "valid": true,
+      "stationary": true,
+      "attainment": 1.0,
+      "n": 354,
+      "fails": {
+        "ttft": 0,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.9715099715099715,
+      "ttft_p99": 0.1706064443733705,
+      "tpot_p99": 0.021419306003131564
+    },
+    {
+      "rate": 10.0209,
+      "repeat": 1,
+      "valid": true,
+      "stationary": true,
+      "attainment": 0.96,
+      "n": 425,
+      "fails": {
+        "ttft": 17,
+        "tpot": 0,
+        "both": 0,
+        "error": 0,
+        "length": 0
+      },
+      "kv_usage_max": 0.9971509971509972,
+      "ttft_p99": 1.091674216063179,
+      "tpot_p99": 0.028644645554389375
+    }
+  ],
+  "fit": {
+    "rates": [
+      8.6565,
+      9.0893,
+      9.5437,
+      10.0209
+    ],
+    "attainment": [
+      1.0,
+      0.9871244635193133,
+      0.9617755856966708,
+      0.8697318007662835
+    ]
+  },
+  "goodput_rps": 9.60475039572961,
+  "crossing_status": "ok",
+  "bootstrap": {
+    "n_boot": 1000,
+    "block_s": 10.0,
+    "statuses": {
+      "ok": 943,
+      "above_grid": 57,
+      "below_grid": 0
+    },
+    "ci95": [
+      9.231555140879607,
+      10.0209
+    ],
+    "median": 9.621087701984656
+  },
+  "repeat_spread": {
+    "8.6565": {
+      "n": 3,
+      "mean": 1.0,
+      "sd": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "9.0893": {
+      "n": 3,
+      "mean": 0.9874523486463785,
+      "sd": 0.015483134236913196,
+      "min": 0.9701492537313433,
+      "max": 1.0
+    },
+    "9.5437": {
+      "n": 2,
+      "mean": 0.9624697336561743,
+      "sd": 0.05307581166291277,
+      "min": 0.9249394673123487,
+      "max": 1.0
+    },
+    "10.0209": {
+      "n": 3,
+      "mean": 0.8707930604626818,
+      "sd": 0.07813790077865777,
+      "min": 0.8144796380090498,
+      "max": 0.96
+    }
+  }
+}

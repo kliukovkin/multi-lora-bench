@@ -1,0 +1,49 @@
+{
+ "port": 8000,
+ "base_name": "Qwen/Qwen3-1.7B",
+ "served_name": "Qwen/Qwen3-1.7B",
+ "adapters": [
+  "a0000"
+ ],
+ "backends": [
+  "http://127.0.0.1:8010"
+ ],
+ "backend_cmds": [
+  [
+   "/home/rogger/multi-lora-bench/.venv-vllm/bin/python",
+   "-m",
+   "vllm.entrypoints.openai.api_server",
+   "--model",
+   "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/merged/__base__",
+   "--port",
+   "8010",
+   "--dtype",
+   "bfloat16",
+   "--seed",
+   "106",
+   "--max-num-seqs",
+   "64",
+   "--max-model-len",
+   "2048",
+   "--max-num-batched-tokens",
+   "2048",
+   "--max-cudagraph-capture-size",
+   "64",
+   "--gpu-memory-utilization",
+   "0.7537",
+   "--no-enable-prefix-caching",
+   "--served-model-name",
+   "Qwen/Qwen3-1.7B"
+  ]
+ ],
+ "weights": {
+  "a0000": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/merged/a0000",
+  "__base__": "/home/rogger/multi-lora-bench/adapters/qwen3-1.7b-r16-all-128/merged/__base__"
+ },
+ "swap_mode": "reload_weights",
+ "backend_env": {
+  "VLLM_SERVER_DEV_MODE": "1"
+ },
+ "log_dir": "/home/rogger/multi-lora-bench/results/20261127T133604Z_vllm_pilot2-merged-n1-r6",
+ "cwd": "/home/rogger/multi-lora-bench"
+}

@@ -1,0 +1,882 @@
+{
+  "cell": "native-n128-z1.2-ml32",
+  "kv": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 984,
+    "block_size": 64,
+    "kv_tokens": 62976,
+    "kv_gib": 6.727
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "gpu_memory_utilization": 0.7537
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 11.969,
+    "loaded_peak_footprint_gib": 12.419,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 12.419,
+    "error_gib": 0.419,
+    "startup_s": 43.7,
+    "kv": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 984,
+      "block_size": 64,
+      "kv_tokens": 62976,
+      "kv_gib": 6.727
+    }
+  },
+  "prep": {
+    "touch_all_adapters": {
+      "n": 141,
+      "distinct": 128,
+      "errors": 0
+    }
+  },
+  "adapter_check_start": {
+    "checked": [
+      "a0000",
+      "a0064",
+      "a0127"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0064": {
+        "got": "a0064",
+        "want": "a0064"
+      },
+      "a0127": {
+        "got": "a0127",
+        "want": "a0127"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.4881302604933911,
+      "a0064": 0.7894833736115614,
+      "a0127": 0.831596018915627
+    },
+    "min_pairwise": 0.7655610037670484,
+    "failures": [],
+    "ok": true
+  },
+  "cold_catalog": {
+    "valid": true,
+    "invalid_reasons": [],
+    "stationary": true,
+    "stationarity": {
+      "stationary": true,
+      "reasons": [],
+      "window_s": 10.0,
+      "ttft_p50_by_window": [
+        0.06602798560326306,
+        0.05693611717558156,
+        0.05867471717996864,
+        0.06591339331205148,
+        0.06511280658564544,
+        0.06498214667051627,
+        0.05959602800519548,
+        0.0559865451781576,
+        0.05810231887433304
+      ],
+      "waiting_thirds": {
+        "first_third": 0.0,
+        "last_third": 0.0
+      }
+    },
+    "n_planned": 746,
+    "n_scored": 746,
+    "exclude_first_s": 0.0,
+    "n_errors": 0,
+    "n_drain_timeouts": 0,
+    "n_completion_mismatch": 0,
+    "n_prompt_mismatch": 0,
+    "n_first_chunk_not_one_token": 0,
+    "n_first_chunk_without_usage": 0,
+    "n_chunks_equal_L": 746,
+    "n_model_mismatch": 0,
+    "offered_rate": 8.0,
+    "achieved_send_rate": 8.289451383706565,
+    "slo": {
+      "ttft_s": 1.0,
+      "tpot_s": 0.05
+    },
+    "latency_reference": "scheduled send time",
+    "slo_attainment": 1.0,
+    "slo_fail_terms": {
+      "ttft": 0,
+      "tpot": 0,
+      "both": 0,
+      "error": 0,
+      "length": 0
+    },
+    "attainment_by_popularity": {
+      "head": {
+        "n": 379,
+        "attainment": 1.0,
+        "n_adapters": 4
+      },
+      "middle": {
+        "n": 285,
+        "attainment": 1.0,
+        "n_adapters": 49
+      },
+      "tail": {
+        "n": 82,
+        "attainment": 1.0,
+        "n_adapters": 75
+      }
+    },
+    "send_lag_s": {
+      "p50": 4.8193135794738495e-05,
+      "p90": 0.0006041179594191703,
+      "p95": 0.0011617525487803704,
+      "p99": 0.0021982294649647263,
+      "mean": 0.00023548042642789456,
+      "max": 0.03244771251221711,
+      "n": 746
+    },
+    "n_late_sends": 1,
+    "late_sends_allowed": 8,
+    "send_lag_flag": null,
+    "send_lag_gate": "invalidate",
+    "ttft_s": {
+      "p50": 0.061476175723104376,
+      "p90": 0.09173806322464673,
+      "p95": 0.1019713980439132,
+      "p99": 0.12884033173656953,
+      "mean": 0.06612155947941166,
+      "max": 0.16864932878162975,
+      "n": 746
+    },
+    "ttft_from_send_s": {
+      "p50": 0.0612610304960981,
+      "p90": 0.09155695101071615,
+      "p95": 0.10175123723456636,
+      "p99": 0.1285299998577102,
+      "mean": 0.06588607905298377,
+      "max": 0.16798082998138852,
+      "n": 746
+    },
+    "tpot_s": {
+      "p50": 0.012311682724380154,
+      "p90": 0.014745400944911677,
+      "p95": 0.015173415519633077,
+      "p99": 0.0180237254012476,
+      "mean": 0.012462436395250602,
+      "max": 0.01889638144886818,
+      "n": 746
+    },
+    "e2e_s": {
+      "p50": 1.6244864897340214,
+      "p90": 1.941157233521654,
+      "p95": 2.002321929230696,
+      "p99": 2.3586639492680814,
+      "mean": 1.648850981676238,
+      "max": 2.482350949805898,
+      "n": 746
+    },
+    "gap_p99_s": {
+      "p50": 0.03981148811784802,
+      "p90": 0.04412089081248266,
+      "p95": 0.04595248451529185,
+      "p99": 0.049849404282460395,
+      "mean": 0.03873138248164286,
+      "max": 0.04990749038581265,
+      "n": 746
+    },
+    "gap_max_s": {
+      "p50": 0.04336567150312476,
+      "p90": 0.067677625498618,
+      "p95": 0.07193966448539868,
+      "p99": 0.1234712522898917,
+      "mean": 0.04825763986344529,
+      "max": 0.12362277900683694,
+      "n": 746
+    },
+    "output_tok_per_s": 1047.4560063137424,
+    "distinct_adapters": 96,
+    "meta": {
+      "t_start_wall": 1795753840.4888167,
+      "dispatch_end_s": 89.99389289697865,
+      "run_end_s": 91.16182390900212,
+      "drain_pending": 0
+    },
+    "guard": {
+      "tripped": false,
+      "reasons": [],
+      "mem_tripped": false,
+      "util_tripped": false,
+      "mem_growth_over_ref_mib": 0,
+      "mem_change_min_mib": 0,
+      "mem_limit_mib": 768,
+      "used_mib_max": 14676,
+      "idle_util_max_pct": [
+        0,
+        0
+      ],
+      "swap_transient_allowance_mib": 0,
+      "foreign_mem_prelaunch_mib": 2284,
+      "foreign_mem_est_max_mib": 2284
+    },
+    "host_cpu": {
+      "host_busy_cores": {
+        "mean": 1.169,
+        "max": 1.597
+      },
+      "engine_cores": {
+        "mean": 1.004,
+        "max": 1.046
+      },
+      "client_cores": {
+        "mean": 0.038,
+        "max": 0.059
+      },
+      "foreign_cores": {
+        "mean": 0.128,
+        "max": 1.579
+      },
+      "steal_pct": {
+        "mean": 0.0,
+        "max": 0.0
+      }
+    },
+    "engine_metrics": {
+      "n_samples": 83,
+      "scrape_errors": 0,
+      "metrics_bytes_max": 340543,
+      "metric_names": [
+        "vllm:kv_cache_usage_perc",
+        "vllm:lora_requests_info",
+        "vllm:num_preemptions_created",
+        "vllm:num_preemptions_total",
+        "vllm:num_requests_running",
+        "vllm:num_requests_waiting",
+        "vllm:num_requests_waiting_by_reason"
+      ],
+      "waiting": {
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "running": {
+        "max": 33.0,
+        "mean": 12.710843373493976
+      },
+      "kv_usage": {
+        "max": 0.3153611393692777,
+        "mean": 0.12254102881515891
+      },
+      "preemptions_during_probe": 0.0,
+      "lora_running_set_entries": 322
+    },
+    "adapter_slots": {
+      "slots": 32,
+      "simulated_lru_misses": 199,
+      "simulated_lru_misses_per_s": 2.2111111111111112,
+      "engine_running_set_entries": 322,
+      "engine_running_set_entries_per_s": 3.577777777777778
+    },
+    "kv_after_run": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 984,
+      "block_size": 64,
+      "kv_tokens": 62976,
+      "kv_gib": 6.727
+    }
+  },
+  "throughput": {
+    "8": {
+      "spec": {
+        "concurrency": 8,
+        "duration_s": 60,
+        "input_len": 512,
+        "output_len": 128,
+        "sampler": "zipf:1.2",
+        "seed": 7,
+        "warm_s": 10,
+        "request_timeout_s": 600.0
+      },
+      "n_sent": 376,
+      "n_window": 304,
+      "window_s": 50,
+      "throughput_rps": 6.08,
+      "output_tok_s": 778.24,
+      "ttft_s": {
+        "p50": 0.16045518100145273,
+        "p90": 0.1951873576908838,
+        "p95": 0.20170073944755132,
+        "p99": 0.21526883428392463,
+        "mean": 0.1533951294152901,
+        "max": 0.2230737720092293,
+        "n": 304
+      },
+      "tpot_s": {
+        "p50": 0.008898319803016978,
+        "p90": 0.009406252573203024,
+        "p95": 0.009628393107087454,
+        "p99": 0.00992690313382415,
+        "mean": 0.008909147602130551,
+        "max": 0.010125941441093725,
+        "n": 304
+      },
+      "errors": 0,
+      "error_examples": [],
+      "wrong_model": 0,
+      "valid": true,
+      "wall_s": 60.47483009201824,
+      "guard": {
+        "tripped": false,
+        "reasons": [],
+        "mem_tripped": false,
+        "util_tripped": false,
+        "mem_growth_over_ref_mib": 0,
+        "mem_change_min_mib": 0,
+        "used_mib_max": 14676
+      }
+    },
+    "32": {
+      "spec": {
+        "concurrency": 32,
+        "duration_s": 60,
+        "input_len": 512,
+        "output_len": 128,
+        "sampler": "zipf:1.2",
+        "seed": 7,
+        "warm_s": 10,
+        "request_timeout_s": 600.0
+      },
+      "n_sent": 825,
+      "n_window": 640,
+      "window_s": 50,
+      "throughput_rps": 12.8,
+      "output_tok_s": 1638.4,
+      "ttft_s": {
+        "p50": 0.24118824300239794,
+        "p90": 0.27281925559800585,
+        "p95": 0.2870188622036948,
+        "p99": 0.3492030970827912,
+        "mean": 0.2310613767603627,
+        "max": 0.4066479689790867,
+        "n": 640
+      },
+      "tpot_s": {
+        "p50": 0.01682103004335888,
+        "p90": 0.01797188714737399,
+        "p95": 0.018268562889338,
+        "p99": 0.01900148472869008,
+        "mean": 0.01685349278474043,
+        "max": 0.019893362165536863,
+        "n": 640
+      },
+      "errors": 0,
+      "error_examples": [],
+      "wrong_model": 0,
+      "valid": true,
+      "wall_s": 61.573886157013476,
+      "guard": {
+        "tripped": false,
+        "reasons": [],
+        "mem_tripped": false,
+        "util_tripped": false,
+        "mem_growth_over_ref_mib": 0,
+        "mem_change_min_mib": 0,
+        "used_mib_max": 14676
+      }
+    }
+  },
+  "dense": {
+    "target": 0.95,
+    "coarse": {
+      "goodput_rps": 14.270485380032653,
+      "upper_bound_rps": 15.562074655812117,
+      "status": "ok",
+      "target_attainment": 0.95,
+      "rel_precision": 0.15,
+      "probes": [
+        {
+          "rate": 8,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 1.0,
+          "ttft_p99": 0.1646346197066044,
+          "tpot_p99": 0.015209517619124794,
+          "send_lag_p99": 0.0032379323760936283,
+          "attempt": 0,
+          "stationary": true,
+          "pass": true
+        },
+        {
+          "rate": 12,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 1.0,
+          "ttft_p99": 0.18917090859001576,
+          "tpot_p99": 0.024464468665835338,
+          "send_lag_p99": 0.0022558933933052934,
+          "attempt": 0,
+          "stationary": true,
+          "pass": true
+        },
+        {
+          "rate": 24,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 0.060263653483992465,
+          "ttft_p99": 18.93205693270639,
+          "tpot_p99": 0.03170869849138943,
+          "send_lag_p99": 0.004933451588895395,
+          "attempt": 0,
+          "stationary": false,
+          "pass": false
+        },
+        {
+          "rate": 16.97056274847714,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 0.8081081081081081,
+          "ttft_p99": 1.8941034620364294,
+          "tpot_p99": 0.032082175482366984,
+          "send_lag_p99": 0.004306017773404494,
+          "attempt": 0,
+          "stationary": false,
+          "pass": false
+        },
+        {
+          "rate": 14.270485380032653,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 1.0,
+          "ttft_p99": 0.2918784181057686,
+          "tpot_p99": 0.02959280897989708,
+          "send_lag_p99": 0.0033722324229153245,
+          "attempt": 0,
+          "stationary": true,
+          "pass": true
+        },
+        {
+          "rate": 15.562074655812117,
+          "dir": null,
+          "valid": false,
+          "invalid_reasons": [
+            "8 of 664 sends late by > 5 ms (allowed 7; p99 send lag 5.15 ms)"
+          ],
+          "attainment": 0.9774096385542169,
+          "ttft_p99": 1.2202689564346814,
+          "tpot_p99": 0.03159368829719638,
+          "send_lag_p99": 0.005150263454352011,
+          "attempt": 0,
+          "stationary": false
+        },
+        {
+          "rate": 15.562074655812117,
+          "dir": null,
+          "valid": true,
+          "invalid_reasons": [],
+          "attainment": 0.9789156626506024,
+          "ttft_p99": 1.2149738268865153,
+          "tpot_p99": 0.03161874410903492,
+          "send_lag_p99": 0.0031938293050969707,
+          "attempt": 1,
+          "stationary": false,
+          "pass": false
+        }
+      ]
+    },
+    "grid": [
+      13.8506,
+      14.5431,
+      15.2703,
+      16.0338
+    ],
+    "order": [
+      [
+        15.2703,
+        0
+      ],
+      [
+        14.5431,
+        1
+      ],
+      [
+        13.8506,
+        0
+      ],
+      [
+        15.2703,
+        1
+      ],
+      [
+        15.2703,
+        2
+      ],
+      [
+        13.8506,
+        1
+      ],
+      [
+        14.5431,
+        0
+      ],
+      [
+        16.0338,
+        0
+      ],
+      [
+        14.5431,
+        2
+      ],
+      [
+        16.0338,
+        2
+      ],
+      [
+        13.8506,
+        2
+      ],
+      [
+        16.0338,
+        1
+      ]
+    ],
+    "duration_s": 60,
+    "exclude_first_s": 15,
+    "probes": [
+      {
+        "rate": 15.2703,
+        "repeat": 0,
+        "valid": true,
+        "stationary": false,
+        "attainment": 0.9913169319826338,
+        "n": 691,
+        "fails": {
+          "ttft": 6,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6236012207527976,
+        "ttft_p99": 0.9446555683819943,
+        "tpot_p99": 0.032316513479605694
+      },
+      {
+        "rate": 14.5431,
+        "repeat": 1,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 610,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.612410986775178,
+        "ttft_p99": 0.26722874352153286,
+        "tpot_p99": 0.028494638802238924
+      },
+      {
+        "rate": 13.8506,
+        "repeat": 0,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 629,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6215666327568667,
+        "ttft_p99": 0.4788888524835575,
+        "tpot_p99": 0.03047429328977761
+      },
+      {
+        "rate": 15.2703,
+        "repeat": 1,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 650,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6154628687690742,
+        "ttft_p99": 0.5367274354691502,
+        "tpot_p99": 0.029947310687610182
+      },
+      {
+        "rate": 15.2703,
+        "repeat": 2,
+        "valid": true,
+        "stationary": true,
+        "attainment": 0.9277286135693216,
+        "n": 678,
+        "fails": {
+          "ttft": 49,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6276703967446592,
+        "ttft_p99": 1.2352904966556828,
+        "tpot_p99": 0.0313919629488969
+      },
+      {
+        "rate": 13.8506,
+        "repeat": 1,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 581,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.5442522889114954,
+        "ttft_p99": 0.25011427023613925,
+        "tpot_p99": 0.026863140532266586
+      },
+      {
+        "rate": 14.5431,
+        "repeat": 0,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 661,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6144455747711088,
+        "ttft_p99": 0.6947864072801494,
+        "tpot_p99": 0.031154870611063652
+      },
+      {
+        "rate": 16.0338,
+        "repeat": 0,
+        "valid": true,
+        "stationary": false,
+        "attainment": 0.5791666666666667,
+        "n": 720,
+        "fails": {
+          "ttft": 303,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6256358087487284,
+        "ttft_p99": 1.9764220608395535,
+        "tpot_p99": 0.03215563077606099
+      },
+      {
+        "rate": 14.5431,
+        "repeat": 2,
+        "valid": true,
+        "stationary": true,
+        "attainment": 0.9984544049459042,
+        "n": 647,
+        "fails": {
+          "ttft": 1,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6266531027466937,
+        "ttft_p99": 0.8484237473830724,
+        "tpot_p99": 0.031237922210432402
+      },
+      {
+        "rate": 16.0338,
+        "repeat": 2,
+        "valid": true,
+        "stationary": false,
+        "attainment": 0.8016759776536313,
+        "n": 716,
+        "fails": {
+          "ttft": 142,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.62970498474059,
+        "ttft_p99": 1.6116735912137825,
+        "tpot_p99": 0.031796300934692275
+      },
+      {
+        "rate": 13.8506,
+        "repeat": 2,
+        "valid": true,
+        "stationary": true,
+        "attainment": 1.0,
+        "n": 619,
+        "fails": {
+          "ttft": 0,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6195320447609359,
+        "ttft_p99": 0.5244644238657415,
+        "tpot_p99": 0.03082578999307979
+      },
+      {
+        "rate": 16.0338,
+        "repeat": 1,
+        "valid": true,
+        "stationary": false,
+        "attainment": 0.9705014749262537,
+        "n": 678,
+        "fails": {
+          "ttft": 20,
+          "tpot": 0,
+          "both": 0,
+          "error": 0,
+          "length": 0
+        },
+        "kv_usage_max": 0.6276703967446592,
+        "ttft_p99": 1.0935017243685894,
+        "tpot_p99": 0.03198571780454972
+      }
+    ],
+    "fit": {
+      "rates": [
+        13.8506,
+        14.5431,
+        15.2703,
+        16.0338
+      ],
+      "attainment": [
+        1.0,
+        0.9994786235662148,
+        0.9727587914809311,
+        0.7800378429517503
+      ]
+    },
+    "goodput_rps": 15.360463199321634,
+    "crossing_status": "ok",
+    "bootstrap": {
+      "n_boot": 1000,
+      "block_s": 10.0,
+      "statuses": {
+        "ok": 1000,
+        "above_grid": 0,
+        "below_grid": 0
+      },
+      "ci95": [
+        15.03995787837107,
+        15.616014357805486
+      ],
+      "median": 15.365499869598704
+    },
+    "repeat_spread": {
+      "13.8506": {
+        "n": 3,
+        "mean": 1.0,
+        "sd": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "14.5431": {
+        "n": 3,
+        "mean": 0.9994848016486347,
+        "sd": 0.0008923497205403608,
+        "min": 0.9984544049459042,
+        "max": 1.0
+      },
+      "15.2703": {
+        "n": 3,
+        "mean": 0.9730151818506517,
+        "sd": 0.03945888832155869,
+        "min": 0.9277286135693216,
+        "max": 1.0
+      },
+      "16.0338": {
+        "n": 3,
+        "mean": 0.7837813730821838,
+        "sd": 0.196280145948255,
+        "min": 0.5791666666666667,
+        "max": 0.9705014749262537
+      }
+    }
+  },
+  "adapter_check_end": {
+    "checked": [
+      "a0000",
+      "a0064",
+      "a0127"
+    ],
+    "model_field": {
+      "None": {
+        "got": "Qwen/Qwen3-1.7B",
+        "want": "Qwen/Qwen3-1.7B"
+      },
+      "a0000": {
+        "got": "a0000",
+        "want": "a0000"
+      },
+      "a0064": {
+        "got": "a0064",
+        "want": "a0064"
+      },
+      "a0127": {
+        "got": "a0127",
+        "want": "a0127"
+      }
+    },
+    "effect_vs_base": {
+      "a0000": 0.49095933663083313,
+      "a0064": 0.7873910986884268,
+      "a0127": 0.8267993835407257
+    },
+    "min_pairwise": 0.7704329505345328,
+    "failures": [],
+    "ok": true
+  },
+  "ok": true,
+  "kv_final": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 984,
+    "block_size": 64,
+    "kv_tokens": 62976,
+    "kv_gib": 6.727
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 11,
+    "mem_limit_mib": 768
+  }
+}

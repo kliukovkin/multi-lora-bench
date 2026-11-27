@@ -7,7 +7,7 @@ matrices/pilot2.events.jsonl (groups A-D), matrices/pilot2-v029.events.jsonl (gr
 matrices/stage0b-dense.events.jsonl (group F).
 
 Goodput of a configuration = the 95 %-attainment crossing of an isotonic (decreasing) fit over all of its valid
-dense probes, pooled across the cells listed for it (e.g. the 3 interleaved rounds of group B). CI = block
+dense probes, pooled across the cells listed for it (e.g. the 6 interleaved rounds of group B). CI = block
 bootstrap (10 s blocks within each probe, 1000 replicates). Ratio CI = percentile interval of the ratio of
 independent bootstrap replicates of numerator and denominator. A crossing above the highest grid rate is a
 lower bound (">="); below the lowest, an upper bound ("<").
@@ -183,7 +183,8 @@ def main():
             st = status(m, c)
             P(f"| {n} | {z} | {ml} | {gstr(g)} | {kv(m, c) or '—'} | {tp(m, c, 8) or '—'} | {tp(m, c, 32) or '—'} | "
               f"`{c}` ({m}{'' if st == 'done' else ', ' + str(st)}) |")
-            if g:
+            # n20-z1.2: the pilot's ml16 cell is an above-grid bound, superseded by the re-centred re-measurement
+            if g and not (n == 20 and z == "1.2" and m == "pilot"):
                 cand.append((g["g"] if g["status"] != "below_grid" else 0, ml, m, c, g))
         dflt = goodput([("pilot", f"native-n{n}-z{z}")])
         if n == 20 and z == "1.2":   # the re-centred grid replaces the pilot's above-grid lower bound
@@ -213,9 +214,9 @@ def main():
     for (n, z), v in best.items():
         P(f"| {n} | {z} | {gstr(v['default'])} | {gstr(v['best'])} ({v['best_ml']}) | reloads: bound only (PILOT.md) | "
           f"{gstr(base2 or base)} | {rstr(base2 or base, v['default'])} | {rstr(base2 or base, v['best'])} | — |")
-    P(f"\nbase = group B pooled (3 rounds) where available, else the pilot's base cell; the n = 1 row is {n1_night}. "
+    P(f"\nbase = group B pooled (rounds 1-6) where available, else the pilot's base cell; the n = 1 row is {n1_night}. "
       "Bare base serves no adapter.\n")
-    P("### n = 1, pilot (night 1) vs group B (3 interleaved rounds, night 2)\n")
+    P("### n = 1, pilot (night 1) vs group B (interleaved rounds, night 2)\n")
     P("| configuration | night 1 (pilot, 4 rates × 3) | night 2 (pooled rounds) | rates night 2 |")
     P("|---|---|---|---|")
     for k in ("native", "merged", "base"):
@@ -246,11 +247,20 @@ def main():
             ("base ÷ native (base serves no adapter)", 1, "—", n1["base"], n1["native"], n1["native"])]
     for (n, z), v in best.items():
         rows.append(("base ÷ native (base serves no adapter)", n, z, base2 or base, v["default"], v["best"]))
+    for (n, z), v in best.items():   # same engine, only the GPU adapter-slot setting differs
+        rows.append(("native-best ÷ native-default (max_loras only)", n, z, v["best"], v["default"], v["default"]))
     for name, n, z, a, d, bst in rows:
         r_b = (a["g"] / bst["g"]) if a and bst else None
         lo = ratio_ci(a, bst)
         verdict = "—" if r_b is None else ("yes" if (lo and lo[0] >= 1.3) else ("point ≥ 1.3, CI reaches below" if r_b >= 1.3 else "no"))
         P(f"| {name} | {n} | {z} | {rstr(a, d)} | {rstr(a, bst)} | {verdict} |")
+    P("\nIn the native-best ÷ native-default rows, both columns show the same ratio (best over default).\n")
+    # drift bracket: base measured on night 1 (pilot) vs night 2 (group B pooled)
+    P("Drift bracket for base ÷ native-best (base reference from night 1 vs night 2):\n")
+    P("| n | Zipf | native-best | base night 1 ÷ native-best | base night 2 ÷ native-best |")
+    P("|---|---|---|---|---|")
+    for (n, z), v in best.items():
+        P(f"| {n} | {z} | {gstr(v['best'])} | {rstr(base, v['best'])} | {rstr(base2 or base, v['best'])} |")
     P("")
     # ---------------------------------------------------------------- version point
     P("### Version sensitivity (group E: vLLM 0.29.0 vs 0.34.0, native, max_loras 16)\n")

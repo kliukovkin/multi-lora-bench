@@ -1,7 +1,7 @@
-# Handoff: multi-lora-bench (state at 2026-11-26 08:00 PST, Task 5: baseline pilot done, GO)
+# Handoff: multi-lora-bench (state at 2026-11-27 07:10 PST, Task 6: pilot 2 done, GO on a narrowed claim)
 
 Read this first, then docs/DESIGN.md (how things are measured) and docs/DECISIONS.md (why).
-STAGE0.md, STAGE0B.md and PILOT.md hold the results so far. **Stage-0 numbers never go into the paper.**
+STAGE0.md, STAGE0B.md, PILOT.md and PILOT2.md hold the results so far. **Stage-0 numbers never go into the paper.**
 
 ## Direction (changed 2026-11-25, Task 5)
 
@@ -178,10 +178,20 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
 - Old releases on this box: only 0.34.0 runs (0.29.0 and 0.9.0.1 fail at startup; reasons in PILOT.md and
   docs/BASELINES.md).
 
+## Finished (Task 6)
+
+- PILOT2.md: **GO on a narrowed claim**. Bare base ÷ native-best is 1.54–1.93× at 128 adapters, 1.28–1.44×
+  at 20 and 1.13–1.23× at 1. native-best ÷ native-default (max_loras only) is 1.21× / 1.41× at 128 adapters
+  and 1.00× at 20. Adapter-serving configurations with no reloads stay below 1.3×: merged ÷ native at n = 1 is
+  1.13–1.20× per round, and merged on 2 copies reaches ≤ 0.79× of native-n2.
+- vLLM 0.29.0 runs on this box (within 2–5 % of 0.34.0). SGLang dense cell: 14.05 [13.79–14.22] vs vLLM 13.21.
+- Guard rules C43 (owner standing rule: memory-only trips retry, utilization trips pause and auto-resume), C44
+  (send-lag-only fails, cell reopen), C45, C46.
+
 ## Half done
 
-- **SGLang dense cell** (`matrices/stage0b-dense.yaml`, cell `sglang-dense-z1.2`): 4 of 15 dense probes
-  plus the coarse bracket are done. Goodput ≥ 13.27 req/s (lower bound). **Resume (GPU, needs go-ahead):**
+- (done 2026-11-27, PILOT2.md group F) **SGLang dense cell** (`matrices/stage0b-dense.yaml`, cell `sglang-dense-z1.2`): was 4 of 15 dense probes
+  plus the coarse bracket. Goodput ≥ 13.27 req/s (lower bound). **Resume (GPU, needs go-ahead):**
   `source env.sh && .venv-bench/bin/python -m bench.matrix matrices/stage0b-dense.yaml --deadline HH:MM`.
   The vLLM cell is `cell_done` and gets skipped; SGLang reuses its 4 valid dense probes and 6 coarse probes
   (~60 min left). Note that C22 (touch-all) is now the default. The resumed probes will run with touched
@@ -208,17 +218,22 @@ Always run `source env.sh` first. Every command below is a GPU run, so on the st
   Chain: `scripts/run_pilot2_night.sh` (idle wait, deadline 07:45). Report: `scripts/analysis/pilot2_report.py`
   -> PILOT2.md. Design: DECISIONS C41; 0.29.0 toolchain fix: C42.
 - PILOT.md now has the pairwise table restricted to adapter-serving configurations.
+- Ran 2026-11-26 15:09 → 2026-11-27 07:02 (owner pauses 15:31–19:10, 21:39–23:53). All cells done. Logs:
+  `logs/pilot2_night.1531-trip.log`, `logs/pilot2_night.1901-2139.log`, `logs/pilot2_night.log`.
+- The chain now pauses and resumes by itself on persistent utilization trips (`WINDOW_START_H` sets the
+  window start). pilot2.yaml is run 3 times; later passes skip done cells and reopen undetermined ones (C44).
 
 ## Open items
 
 - **Pilot cells not completed** (see PILOT.md "Not completed"): rerun them with the same command; finished
   cells are skipped. merged-n20-z0.8 failed on a CUDA "unknown error" inside a reload; whether that recurs is open.
-- **vLLM 0.29.0 on this box:** make the venv's CUDA wheels consistent (some 13.5 component still emits PTX 9.5),
-  then rerun `--only v0.29.0-pin-cudahome`. 0.9.0.1 is not fixable without changing the release (Triton).
+- vLLM 0.29.0 runs since 2026-11-27 (C42). 0.9.0.1 is not fixable without changing the release (Triton).
+- **Night-to-night drift** of up to ~8 % (PILOT2.md caveats; cause unknown). Interleave compared configurations
+  within a round and compare within rounds.
+- v029-native-n1 is a lower bound (grid too low); native-n1 night 2 pooled is a below-grid bound (rounds 1 and 6 slow).
 - **Closed-loop throughput for slow configurations:** a longer window, or completions over wall time as the
   official metric for cells whose latency exceeds the window.
-- **Native vs bare base at n = 20, Zipf 1.2** is a bracket (1.28–1.35×): native's dense grid was too low.
-  A rerun with a grid centred near 19.5 req/s pins it.
+- Native vs bare base at n = 20, Zipf 1.2: pinned by the re-centred cell (18.58 [18.56–18.63], PILOT2.md).
 - **Stray caches outside the repo** (left in place, not deleted): `~/.nv` (436 MB CUDA JIT cache from earlier
   runs) and `~/.cache/uv` (2 MB). New compile caches go to `./.cache`.
 

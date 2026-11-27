@@ -1,0 +1,107 @@
+{
+  "goodput_rps": 13.086092791983091,
+  "upper_bound_rps": 14.270485380032653,
+  "status": "ok",
+  "target_attainment": 0.95,
+  "rel_precision": 0.15,
+  "probes": [
+    {
+      "rate": 8,
+      "dir": "results/20261127T045410Z_vllm_pilot2-native-n128-z0.8-ml32/probes/03_coarse_8.0000",
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 1.0,
+      "ttft_p99": 0.14006872449086225,
+      "tpot_p99": 0.01729454603394508,
+      "send_lag_p99": 0.0025812890279709394,
+      "attempt": 0,
+      "stationary": true,
+      "pass": true
+    },
+    {
+      "rate": 12,
+      "dir": "results/20261127T045410Z_vllm_pilot2-native-n128-z0.8-ml32/probes/04_coarse_12.0000",
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 1.0,
+      "ttft_p99": 0.3571909360198092,
+      "tpot_p99": 0.028401570486694973,
+      "send_lag_p99": 0.0031419228883204833,
+      "attempt": 0,
+      "stationary": true,
+      "pass": true
+    },
+    {
+      "rate": 24,
+      "dir": null,
+      "valid": false,
+      "invalid_reasons": [
+        "18 of 1062 sends late by > 5 ms (allowed 11; p99 send lag 5.77 ms)"
+      ],
+      "attainment": 0.0800376647834275,
+      "ttft_p99": 25.28167679912386,
+      "tpot_p99": 0.03298715303692551,
+      "send_lag_p99": 0.005766281964487166,
+      "attempt": 0,
+      "stationary": false,
+      "pass": false,
+      "counted_as_fail": "send-lag only; attainment <= 0.089 even if late sends passed (C44)"
+    },
+    {
+      "rate": 16.97056274847714,
+      "dir": null,
+      "valid": false,
+      "invalid_reasons": [
+        "10 of 740 sends late by > 5 ms (allowed 8; p99 send lag 6.63 ms)"
+      ],
+      "attainment": 0.2918918918918919,
+      "ttft_p99": 6.887001235787016,
+      "tpot_p99": 0.03314861948378238,
+      "send_lag_p99": 0.006625906446683247,
+      "attempt": 0,
+      "stationary": false,
+      "pass": false,
+      "counted_as_fail": "send-lag only; attainment <= 0.297 even if late sends passed (C44)"
+    },
+    {
+      "rate": 14.270485380032653,
+      "dir": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 0.767479674796748,
+      "ttft_p99": 2.2539428102316976,
+      "tpot_p99": 0.0320120289210573,
+      "send_lag_p99": 0.004616766931383618,
+      "attempt": 0,
+      "stationary": false,
+      "pass": false
+    },
+    {
+      "rate": 13.086092791983091,
+      "dir": null,
+      "valid": false,
+      "invalid_reasons": [
+        "8 of 568 sends late by > 5 ms (allowed 6; p99 send lag 5.12 ms)"
+      ],
+      "attainment": 0.9806338028169014,
+      "ttft_p99": 1.1757977785954588,
+      "tpot_p99": 0.030649423052989476,
+      "send_lag_p99": 0.005116538528538686,
+      "attempt": 0,
+      "stationary": false
+    },
+    {
+      "rate": 13.086092791983091,
+      "dir": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 0.9841549295774648,
+      "ttft_p99": 1.0506100832842524,
+      "tpot_p99": 0.030345176557057416,
+      "send_lag_p99": 0.0032745654237962365,
+      "attempt": 1,
+      "stationary": true,
+      "pass": true
+    }
+  ]
+}

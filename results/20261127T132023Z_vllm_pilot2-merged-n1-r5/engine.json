@@ -1,0 +1,166 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 12.0,
+    "max_loras": 16,
+    "max_cpu_loras": 128,
+    "max_lora_rank": 16,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 105,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_knob",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {},
+    "baseline": "merged",
+    "copies": null,
+    "catalog": [
+      "a0000"
+    ],
+    "merged_dir": "adapters/qwen3-1.7b-r16-all-128/merged",
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "copies": 1,
+        "gpu_memory_utilization_per_copy": 0.7537,
+        "gpu_memory_utilization_total": 0.7537
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 11.979,
+      "loaded_peak_footprint_gib": 11.979,
+      "calibrated_on": "loaded_peak",
+      "footprint_gib": 11.979,
+      "error_gib": -0.021,
+      "startup_s": 27.2,
+      "kv": {
+        "source": "sum over copies of /metrics vllm:cache_config_info",
+        "copies": 1,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094,
+        "per_copy": [
+          {
+            "source": "/metrics vllm:cache_config_info",
+            "num_gpu_blocks": 1184,
+            "block_size": 64,
+            "kv_tokens": 75776,
+            "kv_gib": 8.094
+          }
+        ]
+      }
+    }
+  ],
+  "guard_calibration": {
+    "used_min_mib": 2129,
+    "used_max_mib": 2129,
+    "swing_mib": 0,
+    "baseline_mib": 2129,
+    "util_pct_max": 0,
+    "mem_limit_mib": 768,
+    "n_samples": 249,
+    "foreign_mem_mib": 2129,
+    "foreign_mem_abs_max_mib": 3072
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 1804,
+    "free": 14174
+  },
+  "mapped_knobs": {
+    "copies": 1,
+    "gpu_memory_utilization_per_copy": 0.7537,
+    "gpu_memory_utilization_total": 0.7537
+  },
+  "baseline": "merged",
+  "pool_config": "/home/rogger/multi-lora-bench/results/20261127T132023Z_vllm_pilot2-merged-n1-r5/pool_config.0.json",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-bench/bin/python",
+    "-m",
+    "bench.engines.swap_proxy",
+    "/home/rogger/multi-lora-bench/results/20261127T132023Z_vllm_pilot2-merged-n1-r5/pool_config.0.json"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 27.2,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 14071,
+    "free": 1907
+  },
+  "kv_before_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "adapter_register_ms": {
+    "a0000": 0.09
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 14071,
+    "free": 1907
+  },
+  "footprint_gib": 11.979,
+  "budget_error_gib": -0.021,
+  "kv_after_register": {
+    "source": "sum over copies of /metrics vllm:cache_config_info",
+    "copies": 1,
+    "kv_tokens": 75776,
+    "kv_gib": 8.094,
+    "per_copy": [
+      {
+        "source": "/metrics vllm:cache_config_info",
+        "num_gpu_blocks": 1184,
+        "block_size": 64,
+        "kv_tokens": 75776,
+        "kv_gib": 8.094
+      }
+    ]
+  },
+  "swap_transient": {
+    "before_mib": 14396,
+    "peak_mib": 15062,
+    "per_copy_transient_mib": 666,
+    "copies": 1,
+    "transient_mib": 666,
+    "requests": 2,
+    "seconds": -0.84,
+    "n_samples": 31
+  },
+  "budget_calibrated": null,
+  "guard_ref_used_mib": 14414,
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 1804,
+    "free": 14174
+  }
+}

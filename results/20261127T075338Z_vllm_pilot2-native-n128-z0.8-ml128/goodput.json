@@ -1,0 +1,64 @@
+{
+  "goodput_rps": 8.853455357602572,
+  "upper_bound_rps": 9.797958971132712,
+  "status": "ok",
+  "target_attainment": 0.95,
+  "rel_precision": 0.15,
+  "probes": [
+    {
+      "rate": 8,
+      "dir": "results/20261127T031817Z_vllm_pilot2-native-n128-z0.8-ml128/probes/03_coarse_8.0000",
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 1.0,
+      "ttft_p99": 0.1521556712803346,
+      "tpot_p99": 0.0212122887841611,
+      "send_lag_p99": 0.0020279970337579553,
+      "attempt": 0,
+      "stationary": true,
+      "pass": true
+    },
+    {
+      "rate": 12,
+      "dir": null,
+      "valid": false,
+      "invalid_reasons": [
+        "8 of 528 sends late by > 5 ms (allowed 6; p99 send lag 6.81 ms)"
+      ],
+      "attainment": 0.14015151515151514,
+      "ttft_p99": 6.401583879506008,
+      "tpot_p99": 0.03184881607743162,
+      "send_lag_p99": 0.00680995805572608,
+      "attempt": 0,
+      "stationary": false,
+      "pass": false,
+      "counted_as_fail": "send-lag only; attainment <= 0.153 even if late sends passed (C44)"
+    },
+    {
+      "rate": 9.797958971132712,
+      "dir": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 0.9812646370023419,
+      "ttft_p99": 1.0731742801797475,
+      "tpot_p99": 0.027871366842483963,
+      "send_lag_p99": 0.0038920892310343866,
+      "attempt": 0,
+      "stationary": false,
+      "pass": false
+    },
+    {
+      "rate": 8.853455357602572,
+      "dir": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "attainment": 1.0,
+      "ttft_p99": 0.1643816102815342,
+      "tpot_p99": 0.02360529975366584,
+      "send_lag_p99": 0.0032783498787135215,
+      "attempt": 0,
+      "stationary": true,
+      "pass": true
+    }
+  ]
+}
