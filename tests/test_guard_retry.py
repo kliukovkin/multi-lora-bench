@@ -65,3 +65,25 @@ def test_evaluate_kinds():
     assert not v["tripped"]                       # 700 < 768 margin
     v = G.evaluate([{"used_mib": 1800, "util_pct": 0}], 1000, 0, th, [[{"used_mib": 1000, "util_pct": 20}]])
     assert v["mem_tripped"] and v["util_tripped"]
+
+
+def test_send_lag_only_fail_counts_as_fail(tmp_path):
+    from bench.goodput import search
+
+    def probe(rate, d):
+        if rate <= 8:
+            return {"valid": True, "invalid_reasons": [], "slo_attainment": 1.0, "ttft_s": {}, "tpot_s": {},
+                    "send_lag_s": {}, "stationary": True}
+        return {"valid": False, "invalid_reasons": ["late"], "slo_attainment": 0.14, "ttft_s": {}, "tpot_s": {},
+                "send_lag_s": {}, "stationary": False, "invalid_only_send_lag": True,
+                "attainment_ub_if_late_passed": 0.16}
+    r = search(probe, tmp_path, lo=8, hi=12, rel_precision=0.5, max_probes=4, mkdir=False)
+    assert r["goodput_rps"] == 8 and r["upper_bound_rps"] == 12
+
+
+def test_cell_reopen(tmp_path):
+    ev = M.Events(tmp_path / "e.jsonl")
+    ev.add(event="cell_done", cell="x")
+    assert ev.cell_done("x")
+    ev.add(event="cell_reopen", cell="x", reason="t")
+    assert not ev.cell_done("x")

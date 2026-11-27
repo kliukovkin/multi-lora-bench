@@ -57,7 +57,13 @@ class Events:
         self.events.append(ev)
 
     def cell_done(self, cell_id):
-        return any(e["event"] == "cell_done" and e["cell"] == cell_id for e in self.events)
+        """Done = a cell_done event not followed by a cell_reopen (C44: a done cell with an undetermined
+        result is reopened by appending an event; the events file is append-only)."""
+        done = False
+        for e in self.events:
+            if e.get("cell") == cell_id and e["event"] in ("cell_done", "cell_reopen"):
+                done = e["event"] == "cell_done"
+        return done
 
     def probe_done(self, cell_id, key):
         for e in self.events:
@@ -416,6 +422,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         if c.get("dense"):
             from .goodput import dense
             result["dense"] = dense(ctx, base, c["dense"], run_dir)
+            if str(result["dense"].get("status", "")).startswith("coarse search did not bracket: undetermined"):
+                # C44: no goodput number came out; fail the cell (non-fatal) so a later pass reruns it
+                raise RuntimeError(f"dense: {result['dense']['status']}")
         if c.get("throughput") and not cap_min:
             result["throughput"] = closed_probe(ctx, c, base)
         result["adapter_check_end"] = check_adapters(engine, catalog, tok)
@@ -468,6 +477,16 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     return result
 
 
+def _undetermined(events: Events, cell_id: str) -> bool:
+    """C44: a cell recorded done whose dense search never bracketed (pre-C44 send-lag-only invalid probes)."""
+    last = [e for e in events.events if e.get("cell") == cell_id and e["event"] == "cell_done"][-1]
+    try:
+        r = json.loads((REPO / last["dir"] / "result.json").read_text())
+    except (OSError, ValueError):
+        return False
+    return str((r.get("dense") or {}).get("status", "")).startswith("coarse search did not bracket: undetermined")
+
+
 def parse_deadline(s: str | None) -> float | None:
     if not s:
         return None
@@ -496,6 +515,8 @@ def main(argv=None):
     for cell in order:
         if a.only and cell["id"] not in a.only:
             continue
+        if events.cell_done(cell["id"]) and _undetermined(events, cell["id"]):
+            events.add(event="cell_reopen", cell=cell["id"], reason="C44: done before C44 with an undetermined dense result")
         if events.cell_done(cell["id"]):
             print(f"=== cell {cell['id']}: done, skipping", flush=True)
             continue

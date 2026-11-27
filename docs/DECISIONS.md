@@ -463,3 +463,21 @@ main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's samp
   to the desktop). Every trip is a `guard_trip` event in the matrix events file. PILOT2.md flags valid probes whose
   growth exceeded the old 256 MiB margin.
 - Tests: `tests/test_guard_retry.py`.
+
+### C44: send-lag-only invalid probes that fail anyway count as fails; undetermined cells are reopened
+- **Trigger:** pilot2 `native-n128-z0.8-ml128` (2026-11-26 19:27-19:30): the coarse probe at 12 req/s was
+  invalid twice, only because 9-10 of 528 sends were > 5 ms late (6 allowed, p99 5.5 ms) at attainment
+  0.14-0.16 (TTFT p99 6 s against a 1 s SLO). The search ended "undetermined", and the cell was still recorded
+  `cell_done` with no goodput number. The client lags a few ms under heavy overload.
+- **Rule:** the probe summary carries `attainment_ub_if_late_passed`, the attainment if every late-sent request
+  had passed the SLO. A probe invalid *only* by the send-lag gate whose bound is still below target is counted as a
+  fail by the coarse search: lateness cannot have caused that failure. Lagged passes stay invalid, as do lagged
+  probes in the dense grid (excluded from the fit).
+- A cell whose dense search did not bracket because of invalid probes now fails (non-fatal, `cell_failed`) instead
+  of being done. Events gain `cell_reopen` (append-only file), and a matrix pass reopens cells recorded done before
+  C44 with that status. The night chain runs pilot2.yaml a second time to pick these cells up. The z0.8-ml128 cell
+  was reopened by hand at 19:35, and its valid probes (cold, closed c8/c32, coarse 8) are reused.
+- **Also noted** (no harness change): a cell resumed after the 15:31 trip reused the cached memory knob (0.7537), and
+  the desktop held 296 MiB less, so its second launch got 22528 KV tokens against 20480 at the first.
+  PILOT2.md reports that cell's crossing pooled and from the first launch only. Later ml128 launches also show
+  22528.

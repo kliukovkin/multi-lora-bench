@@ -38,6 +38,13 @@ def search(probe: Callable[[float, Path], dict], run_dir: Path, lo: float, hi: f
             if s["valid"]:
                 h["pass"] = s["slo_attainment"] >= target and s.get("stationary") is not False
                 return h["pass"]
+            # C44: invalid only because of late sends, and below target even if every late-sent request had
+            # passed: a fail that the lag cannot have caused (overloaded rates; the client lags under overload)
+            ub = s.get("attainment_ub_if_late_passed")
+            if s.get("invalid_only_send_lag") and ub is not None and ub < target:
+                h["pass"] = False
+                h["counted_as_fail"] = f"send-lag only; attainment <= {ub:.3f} even if late sends passed (C44)"
+                return False
         return None
 
     status, best, upper = "ok", None, None

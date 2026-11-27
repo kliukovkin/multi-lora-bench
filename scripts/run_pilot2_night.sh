@@ -36,6 +36,7 @@ run() {
   done
 }
 run matrices/pilot2.yaml
+run matrices/pilot2.yaml   # C44: second pass reruns reopened/failed cells (done cells skipped, valid probes reused)
 grep -q '"cell_done", "cell": "v0.29.0-pin-cudahome"' matrices/versions-smoke.events.jsonl 2>/dev/null \
   || run matrices/versions-smoke.yaml --only v0.29.0-pin-cudahome
 if grep -q '"cell_done", "cell": "v0.29.0-pin-cudahome"' matrices/versions-smoke.events.jsonl; then

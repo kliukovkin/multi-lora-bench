@@ -353,6 +353,11 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
                        f"{bad_model[0].resp_model!r} for adapter {bad_model[0].adapter!r})")
     good = [r for r in scored if not r.error]
     ok = [r for r in scored if r.slo_fail is None]
+    # C44: upper bound on attainment if every late-sent request had passed. A probe invalid only because of
+    # late sends whose bound is still below the SLO target fails regardless of the lag (bench/goodput.py).
+    late_fail = sum(1 for r in scored if r.slo_fail is not None and (r.send_lag_s or 0) > SEND_LAG_P99_LIMIT_S)
+    att_ub_late = (len(ok) + late_fail) / n if n else None
+    only_lag = bool(reasons) and lag_flag is not None and reasons == [lag_flag]
     fails = {k: sum(1 for r in scored if r.slo_fail == k) for k in ("ttft", "tpot", "both", "error", "length")}
     st = stationarity(recs, engine_waiting=engine_waiting, t_from=spec.exclude_first_s)
     buckets = {}
@@ -365,6 +370,7 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
     span = meta["run_end_s"]
     return {
         "valid": not reasons, "invalid_reasons": reasons,
+        "attainment_ub_if_late_passed": att_ub_late, "invalid_only_send_lag": only_lag,
         "stationary": st["stationary"], "stationarity": st,
         "n_planned": len(recs), "n_scored": n, "exclude_first_s": spec.exclude_first_s,
         "n_errors": len(errors), "n_drain_timeouts": len(errors) - len(hard_errors), "n_completion_mismatch": len(bad_out), "n_prompt_mismatch": len(bad_in),
