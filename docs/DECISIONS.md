@@ -477,6 +477,11 @@ main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's samp
   of being done. Events gain `cell_reopen` (append-only file), and a matrix pass reopens cells recorded done before
   C44 with that status. The night chain runs pilot2.yaml a second time to pick these cells up. The z0.8-ml128 cell
   was reopened by hand at 19:35, and its valid probes (cold, closed c8/c32, coarse 8) are reused.
+- Same cause, second form: `native-n128-z0.8-ml64` (19:58) bracketed 12 (pass) / 24 (fail), and its midpoint 16.97 was
+  invalid twice by send lag. The old search kept the stale bracket, so the dense grid sat at 15.8-18.3 req/s, where
+  every point fails. The reopen test therefore also covers any cell whose coarse status is `undetermined`. On the rerun
+  the valid coarse probes are reused, 16.97 counts as a fail and the search bisects below it. The old grid's valid
+  probes stay in the pool as real data above the knee.
 - **Also noted** (no harness change): a cell resumed after the 15:31 trip reused the cached memory knob (0.7537), and
   the desktop held 296 MiB less, so its second launch got 22528 KV tokens against 20480 at the first.
   PILOT2.md reports that cell's crossing pooled and from the first launch only. Later ml128 launches also show

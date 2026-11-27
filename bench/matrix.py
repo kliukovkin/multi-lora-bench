@@ -478,13 +478,16 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
 
 
 def _undetermined(events: Events, cell_id: str) -> bool:
-    """C44: a cell recorded done whose dense search never bracketed (pre-C44 send-lag-only invalid probes)."""
+    """C44: a cell recorded done whose coarse search ended undetermined (pre-C44 send-lag-only invalid probes):
+    either no grid at all, or a grid centred on a stale bracket (z0.8-ml64: grid at 16.97 req/s, all fails)."""
     last = [e for e in events.events if e.get("cell") == cell_id and e["event"] == "cell_done"][-1]
     try:
         r = json.loads((REPO / last["dir"] / "result.json").read_text())
     except (OSError, ValueError):
         return False
-    return str((r.get("dense") or {}).get("status", "")).startswith("coarse search did not bracket: undetermined")
+    d = r.get("dense") or {}
+    return (str(d.get("status", "")).startswith("coarse search did not bracket: undetermined")
+            or str((d.get("coarse") or {}).get("status", "")).startswith("undetermined"))
 
 
 def parse_deadline(s: str | None) -> float | None:
