@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO))
 from bench.stats import block_bootstrap_crossing, crossing, isotonic_decreasing  # noqa: E402
 
 TARGET = 0.95
+ROUNDS = (1, 2, 3, 4, 5, 6)   # group B rounds; 4-6 are the C46 extension
 N_BOOT = 1000
 
 
@@ -53,8 +54,13 @@ def status(m, cell):
     return st
 
 
-def dense_inputs(m, cell):
-    """Valid dense probes of a cell (latest per key): fit points and bootstrap inputs."""
+# C45: extension cells pooled with their parent cell
+EXTRA = {("pilot2", "native-n128-z0.8-ml32"): [("pilot2", "native-n128-z0.8-ml32-low")]}
+
+
+def dense_inputs(m, cell, dir_prefix=None):
+    """Valid dense probes of a cell (latest per key): fit points and bootstrap inputs. dir_prefix keeps only
+    probes from run directories starting with it (one launch of a resumed cell)."""
     d = done_dir(m, cell)
     if d is None:
         return [], []
@@ -68,7 +74,7 @@ def dense_inputs(m, cell):
             latest[e["key"]] = e
     pts, boot = [], []
     for k, e in latest.items():
-        if not e.get("valid"):
+        if not e.get("valid") or (dir_prefix and not e["dir"].startswith(dir_prefix)):
             continue
         rate = float(k.split(":")[1])
         rq = REPO / e["dir"] / "requests.jsonl"
@@ -84,11 +90,11 @@ def dense_inputs(m, cell):
     return pts, boot
 
 
-def goodput(sources):
+def goodput(sources, dir_prefix=None):
     """sources: [(matrix, cell)]. Pooled point estimate, status, CI and bootstrap samples."""
     pts, boot = [], []
-    for m, c in sources:
-        p, b = dense_inputs(m, c)
+    for m, c in [x for src in sources for x in [src] + EXTRA.get(src, [])]:
+        p, b = dense_inputs(m, c, dir_prefix)
         pts += p
         boot += b
     if len({p[0] for p in pts}) < 2:
@@ -130,10 +136,20 @@ def rstr(a, b):
 
 
 def kv(m, cell):
-    d = done_dir(m, cell)
-    if d is None or not (d / "result.json").exists():
-        return None
-    return (json.loads((d / "result.json").read_text()).get("kv") or {}).get("kv_tokens")
+    """KV tokens of every launch whose probes are pooled for this cell (resumed cells / extensions: several)."""
+    vals = []
+    for mm, c in [(m, cell)] + EXTRA.get((m, cell), []):
+        dirs = []
+        for e in EV[mm]:
+            if e["event"] == "cell_start" and e["cell"] == c and e["dir"] not in dirs:
+                dirs.append(e["dir"])
+        for dd in dirs:
+            f = REPO / dd / "result.json"
+            if f.exists():
+                k = (json.loads(f.read_text()).get("kv") or {}).get("kv_tokens")
+                if k and k not in vals:
+                    vals.append(k)
+    return " / ".join(str(v) for v in vals) if vals else None
 
 
 def tp(m, cell, conc):
@@ -151,7 +167,7 @@ def main():
     P("## Native-default vs native-best vs merged vs base, per adapter count\n")
     P("Goodput, req/s at 95 % attainment, [95 % CI]. native-default = max_loras 16 (pilot, 2026-11-26 night 1).\n")
     base = goodput([("pilot", "base")])
-    base2 = goodput([("pilot2", f"base-r{i}") for i in (1, 2, 3)])
+    base2 = goodput([("pilot2", f"base-r{i}") for i in ROUNDS])
     P("| n | Zipf | max_loras | native goodput | KV tokens | c8 req/s | c32 req/s | source |")
     P("|---|---|---|---|---|---|---|---|")
     best = {}
@@ -176,10 +192,14 @@ def main():
         best[(n, z)] = {"default": dflt, "best": b[4] if b else None, "best_ml": b[1] if b else None,
                         "best_cell": (b[2], b[3]) if b else None}
     P("")
+    # C43/C44 note: ml128-z1.2 was resumed after the 15:31 trip on a launch with more KV (22528 vs 20480)
+    first = "results/20261126T230905Z"
+    g1 = goodput([("pilot2", "native-n128-z1.2-ml128")], dir_prefix=first)
+    P(f"native-n128-z1.2-ml128 from its first launch only (20480 KV tokens, probes before the 15:31 trip): {gstr(g1)}.\n")
     # ---------------------------------------------------------------- headline table
     P("### Summary per adapter count\n")
-    n1 = {"native": goodput([("pilot2", f"native-n1-r{i}") for i in (1, 2, 3)]),
-          "merged": goodput([("pilot2", f"merged-n1-r{i}") for i in (1, 2, 3)]), "base": base2}
+    n1 = {"native": goodput([("pilot2", f"native-n1-r{i}") for i in ROUNDS]),
+          "merged": goodput([("pilot2", f"merged-n1-r{i}") for i in ROUNDS]), "base": base2}
     n1_p = {"native": goodput([("pilot", "native-n1")]), "merged": goodput([("pilot", "merged-n1")]), "base": base}
     n2 = {"native": goodput([("pilot2", "native-n2")]), "merged": goodput([("pilot2", "merged-n2-k2")])}
     n1_night = "night 2" if n1["native"] else "night 1 (group B not run)"
@@ -196,7 +216,7 @@ def main():
     P(f"\nbase = group B pooled (3 rounds) where available, else the pilot's base cell; the n = 1 row is {n1_night}. "
       "Bare base serves no adapter.\n")
     P("### n = 1, pilot (night 1) vs group B (3 interleaved rounds, night 2)\n")
-    P("| configuration | night 1 (pilot, 4 rates × 3) | night 2 (pooled 3 rounds × 5 rates) | rates night 2 |")
+    P("| configuration | night 1 (pilot, 4 rates × 3) | night 2 (pooled rounds) | rates night 2 |")
     P("|---|---|---|---|")
     for k in ("native", "merged", "base"):
         P(f"| {k} | {gstr(n1_p[k])} | {gstr(n1[k])} | {', '.join(f'{r:g}' for r in (n1[k] or {}).get('rates', []))} |")
@@ -205,7 +225,18 @@ def main():
     # per-round values (drift check)
     P("Per round (night 2): " + "; ".join(
         f"{k} r{i}: {gstr(goodput([('pilot2', f'{k}-n1-r{i}' if k != 'base' else f'base-r{i}')]))}"
-        for i in (1, 2, 3) for k in ("native", "merged", "base")) + "\n")
+        for i in ROUNDS for k in ("native", "merged", "base")) + "\n")
+    # C46: within-round ratios (each round's 3 cells ran back to back, so slow drift cancels)
+    P("Within-round ratios (night 2; each round's three cells ran back to back):\n")
+    P("| round | native | merged | base | merged ÷ native | base ÷ native |")
+    P("|---|---|---|---|---|---|")
+    for i in ROUNDS:
+        g = {k: goodput([("pilot2", f"{k}-n1-r{i}" if k != "base" else f"base-r{i}")]) for k in ("native", "merged", "base")}
+        if all(v is None for v in g.values()):
+            continue
+        P(f"| r{i} | {gstr(g['native'])} | {gstr(g['merged'])} | {gstr(g['base'])} | {rstr(g['merged'], g['native'])} | "
+          f"{rstr(g['base'], g['native'])} |")
+    P("")
     # ---------------------------------------------------------------- spreads surviving native-best
     P("### Spreads after native-best\n")
     P("| comparison | n | Zipf | with native-default | with native-best | ≥ 1.3× with native-best? |")
@@ -240,6 +271,26 @@ def main():
         d = done_dir("stage0b-dense", "sglang-dense-z1.2")
         dn = json.loads((d / "result.json").read_text()).get("dense") or {}
         P(f"goodput {dn.get('goodput_rps')} req/s, CI {(dn.get('bootstrap') or {}).get('ci95')}, status {dn.get('crossing_status')}\n")
+    # ---------------------------------------------------------------- foreign memory flags (C43)
+    P("### Valid probes with desktop memory growth above the old 256 MiB margin (C43)\n")
+    flagged = []
+    for e in EV["pilot2"]:
+        if e["event"] != "probe_done" or not e.get("valid"):
+            continue
+        f = REPO / e["dir"] / "summary.json"
+        if not f.exists():
+            continue
+        g = json.loads(f.read_text()).get("guard") or {}
+        if (g.get("mem_growth_over_ref_mib") or 0) > 256:
+            flagged.append((e["cell"], e["key"], g["mem_growth_over_ref_mib"], g.get("foreign_mem_est_max_mib")))
+    if flagged:
+        P("| cell | probe | growth over reference, MiB | est. foreign memory, MiB |")
+        P("|---|---|---|---|")
+        for row in flagged:
+            P("| " + " | ".join(str(x) for x in row) + " |")
+    else:
+        P("None.")
+    P(f"\n{len(flagged)} flagged valid probes in total.\n")
     # ---------------------------------------------------------------- cell status
     P("### Cell status (night 2)\n")
     import yaml

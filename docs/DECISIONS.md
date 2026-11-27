@@ -494,3 +494,21 @@ The C44 rerun of `native-n128-z0.8-ml32` bracketed coarse at 13.09 (pass) / 14.2
 12.2, 4 points at 2.5 % steps, 3 repeats) is appended to pilot2.yaml, so the chain's second pass runs it after
 group D. The report pools its probes with the parent cell's. The launches differ (the KV tokens are recorded for
 both), and PILOT2.md states this.
+
+### C46: group B extension (rounds 4-6) and within-round ratios
+- **Problem:** group B's grids (2 % steps around the night-1 knees, 21.8 and 25.8) were too narrow. Round 1
+  (01:14-01:38) ran slow for all three configurations alike: at the lowest rates, native reached 0.32, merged 0.56
+  and base 0.52 attainment. Rounds 2 and 3 matched night 1. Host CPU, steal and the per-cell GPU snapshots show no
+  difference. In every pool (native, merged, base) the pooled isotonic crossing therefore falls below the lowest grid
+  rate, a bound only.
+- **Extension:** rounds 4-6 (seeds 104-106, rotated orders), 5 points at 3 % steps, centred at 21.2 (native,
+  19.98-22.49) and 25.0 (merged and base, 23.56-26.53), 1 repeat. They are appended to pilot2.yaml and run by a third
+  chain pass after group E and before group F (F still needs >= 75 min left).
+- **Report:**
+  - pools rounds 1-6;
+  - adds a within-round ratio table: each round's three cells ran back to back, so slow drift between rounds
+    cancels, which the pooled fit does not do;
+  - the r2 and r3 merged ÷ native ratios were 1.13 and 1.18.
+- **Note on the C43 memory flags:** all 19 flagged probes are in `merged-n2-k2`. Its growth is a constant +274-276
+  MiB from the first probe to the last. That is the second copy's allocation after the post-warmup reference, our
+  engine and not the desktop; the estimated desktop level stays 2398 MiB.

@@ -42,5 +42,6 @@ grep -q '"cell_done", "cell": "v0.29.0-pin-cudahome"' matrices/versions-smoke.ev
 if grep -q '"cell_done", "cell": "v0.29.0-pin-cudahome"' matrices/versions-smoke.events.jsonl; then
   run matrices/pilot2-v029.yaml
 else echo "SKIP group E: vLLM 0.29.0 smoke cell did not complete"; fi
+run matrices/pilot2.yaml   # C46: third pass runs group B rounds 4-6 (appended to pilot2.yaml after the second pass loaded it)
 if [ "$(left_min)" -ge 75 ]; then run matrices/stage0b-dense.yaml; else echo "SKIP group F sglang dense ($(left_min) min left)"; fi
 echo "CHAIN DONE $(date +%T)"
