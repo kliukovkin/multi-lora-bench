@@ -25,15 +25,42 @@ TICK = os.sysconf("SC_CLK_TCK")
 @dataclass
 class GuardThresholds:
     foreign_mem_abs_max_mib: int = 3072     # pre-launch: total used with no engine of ours (desktop seen at 1.5-2.6 GiB; was 2560 until 2026-11-26, C35)
-    margin_mib: int = 256                   # memory limits are  desktop swing + margin  (owner decision, 2026-11-24)
+    margin_mib: int = 768                   # memory limits are  desktop swing + margin  (256 from 2026-11-24; 768 from 2026-11-26, C43)
     idle_util_max_pct: float = 5.0          # GPU utilization while our engine is idle
     calibration_s: float = 60.0             # idle desktop sample before each cell, no engine of ours running
     idle_settle_s: float = 1.5              # NVML utilization is a trailing average; let our own work age out first
     idle_window_s: float = 3.0
+    mem_retry_wait_s: float = 60.0          # C43: a memory-only trip (utilization 0-5 %) invalidates the probe; wait, retry
+    mem_retries: int = 3                    #      up to this many times, then skip the cell (the chain continues)
+    util_quiet_s: float = 60.0              # C43: after a utilization trip, retry once utilization has been <= the limit
+    util_persist_s: float = 600.0           #      this long; still busy after util_persist_s -> stop (chain waits, resumes)
 
 
 class GuardTripped(RuntimeError):
-    """Raised when foreign load is detected; callers stop and report, never retry."""
+    """Foreign load that persisted (utilization) or could not be retried away: the matrix stops (exit 3) and the
+    night chain waits for 10 idle minutes before resuming it (C43)."""
+
+
+class CellSkip(RuntimeError):
+    """C43: memory-only trips kept recurring after the retries; this cell is skipped, the matrix continues."""
+
+
+def wait_util_quiet(th: GuardThresholds, period_s: float = 1.0) -> dict:
+    """C43: poll until utilization has stayed <= th.idle_util_max_pct for th.util_quiet_s in a row (our engine is
+    idle while this runs). Gives up after th.util_persist_s. Returns {"quiet": bool, "waited_s": ...}."""
+    t0 = time.time()
+    run_start = None
+    while time.time() - t0 < th.util_persist_s:
+        u = gpu_sample()["util_pct"]
+        now = time.time()
+        if u <= th.idle_util_max_pct:
+            run_start = run_start or now
+            if now - run_start >= th.util_quiet_s:
+                return {"quiet": True, "waited_s": round(now - t0, 1)}
+        else:
+            run_start = None
+        time.sleep(period_s)
+    return {"quiet": False, "waited_s": round(time.time() - t0, 1)}
 
 
 # ------------------------------------------------------------------ sampling --------------
@@ -113,10 +140,12 @@ def evaluate(gpu: list[dict], ref_used_mib: int | None, swing_mib: int, th: Guar
     """
     reasons = []
     growth = None
+    mem_trip = util_trip = False
     limit = mem_limit_mib(swing_mib, th)
     if ref_used_mib is not None and gpu:
         growth = max(x["used_mib"] for x in gpu) - ref_used_mib
         if growth > limit:
+            mem_trip = True
             reasons.append(f"GPU memory in use grew {growth} MiB above the post-warmup reference ({ref_used_mib} MiB) "
                            f"> limit {limit} MiB (desktop swing {swing_mib} + margin {th.margin_mib})")
     idle_max = []
@@ -125,8 +154,11 @@ def evaluate(gpu: list[dict], ref_used_mib: int | None, swing_mib: int, th: Guar
             m = max(x["util_pct"] for x in w)
             idle_max.append(m)
             if m > th.idle_util_max_pct:
+                util_trip = True
                 reasons.append(f"GPU utilization {m}% while our engine was idle > {th.idle_util_max_pct}%")
-    return {"tripped": bool(reasons), "reasons": reasons, "mem_growth_over_ref_mib": growth, "mem_limit_mib": limit,
+    return {"tripped": bool(reasons), "reasons": reasons, "mem_tripped": mem_trip, "util_tripped": util_trip,
+            "mem_growth_over_ref_mib": growth, "mem_limit_mib": limit,
+            "mem_change_min_mib": (min(x["used_mib"] for x in gpu) - ref_used_mib) if (ref_used_mib is not None and gpu) else None,
             "used_mib_max": max((x["used_mib"] for x in gpu), default=None), "idle_util_max_pct": idle_max,
             "n_gpu_samples": len(gpu)}
 
@@ -141,7 +173,8 @@ def summarize_calibration(samples: list[dict], th: GuardThresholds) -> dict:
         reasons.append(f"{hi} MiB of GPU memory in use before launch > {th.foreign_mem_abs_max_mib} MiB")
     if util > th.idle_util_max_pct:
         reasons.append(f"GPU utilization {util}% before launch > {th.idle_util_max_pct}%")
-    return {"tripped": bool(reasons), "reasons": reasons, "used_min_mib": lo, "used_max_mib": hi,
+    return {"tripped": bool(reasons), "reasons": reasons, "mem_tripped": hi > th.foreign_mem_abs_max_mib,
+            "util_tripped": util > th.idle_util_max_pct, "used_min_mib": lo, "used_max_mib": hi,
             "swing_mib": hi - lo, "baseline_mib": hi, "util_pct_max": util,
             "foreign_mem_mib": hi, "foreign_mem_abs_max_mib": th.foreign_mem_abs_max_mib,
             "mem_limit_mib": mem_limit_mib(hi - lo, th), "n_samples": len(samples)}
@@ -169,7 +202,8 @@ def postrun_verdict(samples: list[dict], baseline_mib: int, swing_mib: int, th: 
     util = max(x["util_pct"] for x in samples)
     if util > th.idle_util_max_pct:
         reasons.append(f"GPU utilization {util}% after our engine exited > {th.idle_util_max_pct}%")
-    return {"tripped": bool(reasons), "reasons": reasons, "residual_mib": residual, "mem_limit_mib": limit,
+    return {"tripped": bool(reasons), "reasons": reasons, "mem_tripped": residual > limit,
+            "util_tripped": util > th.idle_util_max_pct, "residual_mib": residual, "mem_limit_mib": limit,
             "util_pct_max": util}
 
 

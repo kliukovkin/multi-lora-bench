@@ -84,19 +84,45 @@ class Ctx:
             s["reused_from"] = prev["dir"]
             print(f"    [{key}] reused from {prev['dir']}", flush=True)
             return s
-        self.check_time(spec.duration_s + 120)
-        out = self.run_dir / "probes" / f"{self.n:02d}_{key.replace(':', '_')}"
-        self.n += 1
-        out.mkdir(parents=True, exist_ok=False)
-        s = run_probe(self.engine, self.catalog, spec, self.slo, out, self.vocab)
-        self.events.add(event="probe_done", cell=self.cell_id, key=key, dir=str(out.relative_to(REPO)),
-                        valid=s["valid"], stationary=s["stationary"], attainment=s["slo_attainment"])
-        print(f"    [{key}] rate={spec.rate:g} valid={s['valid']} stationary={s['stationary']} "
-              f"attain={s['slo_attainment']:.3f} fails={s['slo_fail_terms']} kv_max={(s['engine_metrics'] or {}).get('kv_usage')}",
-              flush=True)
-        if s.get("guard", {}).get("tripped"):
-            raise G.GuardTripped(f"{out}: " + "; ".join(s["guard"]["reasons"]))
-        return s
+        def once():
+            self.check_time(spec.duration_s + 120)
+            out = self.run_dir / "probes" / f"{self.n:02d}_{key.replace(':', '_')}"
+            self.n += 1
+            out.mkdir(parents=True, exist_ok=False)
+            s = run_probe(self.engine, self.catalog, spec, self.slo, out, self.vocab)
+            self.events.add(event="probe_done", cell=self.cell_id, key=key, dir=str(out.relative_to(REPO)),
+                            valid=s["valid"], stationary=s["stationary"], attainment=s["slo_attainment"],
+                            guard_tripped=s["guard"]["tripped"], mem_growth_over_ref_mib=s["guard"]["mem_growth_over_ref_mib"])
+            print(f"    [{key}] rate={spec.rate:g} valid={s['valid']} stationary={s['stationary']} "
+                  f"attain={s['slo_attainment']:.3f} fails={s['slo_fail_terms']} kv_max={(s['engine_metrics'] or {}).get('kv_usage')}",
+                  flush=True)
+            return s, out, s["guard"]
+        return guarded_retry(self, key, once)
+
+
+def guarded_retry(ctx, key: str, once):
+    """C43 (owner rule, 2026-11-26): a memory-only trip (utilization 0-5 %) marks the probe invalid, waits 60 s and
+    retries it, up to 3 times, then skips the cell (CellSkip; the matrix continues). A utilization trip waits for
+    60 s of quiet (<= 5 %) and retries; utilization still busy after 10 min stops the matrix (GuardTripped)."""
+    for attempt in range(GUARD.mem_retries + 1):
+        s, out, g = once()
+        if not g["tripped"]:
+            return s
+        why = f"{out}: " + "; ".join(g["reasons"])
+        ctx.events.add(event="guard_trip", cell=ctx.cell_id, key=key, attempt=attempt, util=g.get("util_tripped", False),
+                       reasons=g["reasons"])
+        if attempt == GUARD.mem_retries:
+            raise G.CellSkip(f"guard tripped on {GUARD.mem_retries + 1} attempts of {key}; last: {why}")
+        if g.get("util_tripped"):
+            print(f"  GUARD (utilization) on {key}, attempt {attempt}: waiting for {GUARD.util_quiet_s:.0f} s of quiet", flush=True)
+            w = G.wait_util_quiet(GUARD)
+            if not w["quiet"]:
+                raise G.GuardTripped(f"utilization still above {GUARD.idle_util_max_pct}% after {w['waited_s']} s; {why}")
+        else:
+            print(f"  GUARD (memory only) on {key}, attempt {attempt}: probe invalid, retry in {GUARD.mem_retry_wait_s:.0f} s",
+                  flush=True)
+            time.sleep(GUARD.mem_retry_wait_s)
+    raise AssertionError("unreachable")
 
 
 def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> dict:
@@ -131,8 +157,14 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     waiting = [(t, v) for t, v in em["series"]["waiting"]]
     s = summarize(recs, spec, slo, meta, catalog=catalog, engine_waiting=waiting, expected_model=engine.response_model,
                   lag_gate=getattr(engine, "send_lag_gate", "invalidate"))
-    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_growth_over_ref_mib", "idle_util_max_pct")}
+    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_tripped", "util_tripped", "mem_growth_over_ref_mib",
+                                          "mem_change_min_mib", "mem_limit_mib", "used_mib_max", "idle_util_max_pct")}
     s["guard"]["swap_transient_allowance_mib"] = transient
+    # C43: observed foreign memory per probe = pre-launch desktop level + any growth over the post-warmup
+    # reference (our engine's footprint is constant once warmed up, so the change is attributed to the desktop)
+    base_fm = engine.info["guard_calibration"].get("foreign_mem_mib")
+    s["guard"]["foreign_mem_prelaunch_mib"] = base_fm
+    s["guard"]["foreign_mem_est_max_mib"] = (base_fm + max(0, verdict["mem_growth_over_ref_mib"] or 0)) if base_fm is not None else None
     if quiet:
         s["guard"]["waited_for_quiet_engine_s"] = quiet
     s["host_cpu"] = G.cpu_summary(mon.cpu)
@@ -175,7 +207,7 @@ def check_adapters(engine, catalog, tok) -> dict:
 
 def closed_probe(ctx, c: dict, base: dict) -> dict:
     """Fixed-concurrency throughput (Task 5 pilot), once per concurrency level; results under probes/."""
-    from .loadgen.closed import ClosedSpec, run_closed, summarize_closed
+    from .loadgen.closed import ClosedSpec
     t = c["throughput"]
     out = {}
     for conc in t.get("concurrency", [16]) if isinstance(t.get("concurrency"), list) else [t.get("concurrency", 16)]:
@@ -187,38 +219,45 @@ def closed_probe(ctx, c: dict, base: dict) -> dict:
         cs = ClosedSpec(concurrency=conc, duration_s=t.get("duration", 60), input_len=base["input_len"],
                         output_len=base["output_len"], sampler=base["sampler"], seed=base.get("seed", 0) + 7,
                         warm_s=t.get("warm", 10))
-        ctx.check_time(cs.duration_s + 120)
-        d = ctx.run_dir / "probes" / f"{ctx.n:02d}_closed_c{conc}"
-        ctx.n += 1
-        d.mkdir(parents=True)
-        st0 = ctx.engine.probe_stats()
-        mon = G.Monitor(engine_pgid=ctx.engine.proc.pid if ctx.engine.proc else None)
-        mon.start()
-        try:
-            recs, meta = asyncio.run(run_closed(cs, ctx.catalog, ctx.vocab, ctx.engine.base_url, ctx.engine.model_field,
-                                                ctx.engine.extra_request_fields()))
-        finally:
-            mon.stop()
-        s = summarize_closed(recs, cs, meta, expected_model=ctx.engine.response_model)
-        st1 = ctx.engine.probe_stats()
-        if st0 and st1 and "swaps" in st0:
-            s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3)}
-        ref = ctx.engine.info.get("guard_ref_used_mib")
-        # C38: the closed-loop probe gets the same measured swap-transient allowance as open-loop probes
-        transient = (ctx.engine.info.get("swap_transient") or {}).get("transient_mib", 0)
-        verdict = G.evaluate(mon.gpu, ref_used_mib=ref, swing_mib=ctx.engine.info["guard_calibration"]["swing_mib"] + transient,
-                             th=GUARD, idle_windows=[])
-        s["guard"] = {k: verdict[k] for k in ("tripped", "reasons")}
-        if verdict["tripped"]:
-            s["valid"] = False
-        write_jsonl(d / "requests.jsonl", recs)
-        write_json(d / "summary.json", s)
-        ctx.events.add(event="probe_done", cell=ctx.cell_id, key=key, dir=str(d.relative_to(REPO)), valid=s["valid"])
-        print(f"    [{key}] {s['throughput_rps']:.2f} req/s, {s['output_tok_s']:.0f} tok/s, valid={s['valid']}", flush=True)
-        if verdict["tripped"]:
-            raise G.GuardTripped(f"{d}: " + "; ".join(verdict["reasons"]))
+        def once(cs=cs, key=key, conc=conc):
+            return _closed_once(ctx, cs, key, conc)
+        s = guarded_retry(ctx, key, once)
         out[str(conc)] = s
     return out
+
+
+def _closed_once(ctx, cs, key, conc):
+    from .loadgen.closed import run_closed, summarize_closed
+    ctx.check_time(cs.duration_s + 120)
+    d = ctx.run_dir / "probes" / f"{ctx.n:02d}_closed_c{conc}"
+    ctx.n += 1
+    d.mkdir(parents=True)
+    st0 = ctx.engine.probe_stats()
+    mon = G.Monitor(engine_pgid=ctx.engine.proc.pid if ctx.engine.proc else None)
+    mon.start()
+    try:
+        recs, meta = asyncio.run(run_closed(cs, ctx.catalog, ctx.vocab, ctx.engine.base_url, ctx.engine.model_field,
+                                            ctx.engine.extra_request_fields()))
+    finally:
+        mon.stop()
+    s = summarize_closed(recs, cs, meta, expected_model=ctx.engine.response_model)
+    st1 = ctx.engine.probe_stats()
+    if st0 and st1 and "swaps" in st0:
+        s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3)}
+    ref = ctx.engine.info.get("guard_ref_used_mib")
+    # C38: the closed-loop probe gets the same measured swap-transient allowance as open-loop probes
+    transient = (ctx.engine.info.get("swap_transient") or {}).get("transient_mib", 0)
+    verdict = G.evaluate(mon.gpu, ref_used_mib=ref, swing_mib=ctx.engine.info["guard_calibration"]["swing_mib"] + transient,
+                         th=GUARD, idle_windows=[])
+    s["guard"] = {k: verdict[k] for k in ("tripped", "reasons", "mem_tripped", "util_tripped", "mem_growth_over_ref_mib",
+                                          "mem_change_min_mib", "used_mib_max")}
+    if verdict["tripped"]:
+        s["valid"] = False
+    write_jsonl(d / "requests.jsonl", recs)
+    write_json(d / "summary.json", s)
+    ctx.events.add(event="probe_done", cell=ctx.cell_id, key=key, dir=str(d.relative_to(REPO)), valid=s["valid"])
+    print(f"    [{key}] {s['throughput_rps']:.2f} req/s, {s['output_tok_s']:.0f} tok/s, valid={s['valid']}", flush=True)
+    return s, d, s["guard"]
 
 
 def prep(engine, catalog, vocab, run_dir, opts):
@@ -290,13 +329,25 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     result = {"cell": cell_id}
     fatal = None
     try:
-        cal = G.calibrate(GUARD)
-        write_json(run_dir / "guard_calibration.json", cal)
+        for attempt in range(GUARD.mem_retries + 1):     # C43: pre-launch trips retry like probe trips
+            cal = G.calibrate(GUARD)
+            write_json(run_dir / ("guard_calibration.json" if attempt == 0 else f"guard_calibration_retry{attempt}.json"), cal)
+            if not cal["tripped"]:
+                break
+            events.add(event="guard_trip", cell=cell_id, key="pre-launch", attempt=attempt, util=cal["util_tripped"],
+                       reasons=cal["reasons"])
+            if attempt == GUARD.mem_retries:
+                raise G.CellSkip("pre-launch guard tripped on every attempt: " + "; ".join(cal["reasons"]))
+            if cal["util_tripped"]:
+                print(f"  GUARD (utilization) pre-launch: waiting for quiet", flush=True)
+                if not G.wait_util_quiet(GUARD)["quiet"]:
+                    raise G.GuardTripped("pre-launch: utilization stayed busy: " + "; ".join(cal["reasons"]))
+            else:
+                print(f"  GUARD (memory only) pre-launch: retry in {GUARD.mem_retry_wait_s:.0f} s", flush=True)
+                time.sleep(GUARD.mem_retry_wait_s)
         engine.info["guard_calibration"] = {k: cal[k] for k in ("used_min_mib", "used_max_mib", "swing_mib", "baseline_mib",
                                                                 "util_pct_max", "mem_limit_mib", "n_samples",
                 "foreign_mem_mib", "foreign_mem_abs_max_mib")}
-        if cal["tripped"]:
-            raise G.GuardTripped("pre-launch: " + "; ".join(cal["reasons"]))
         wl = {"input_len": c["input_len"], "output_len": c["output_len"], "sampler": c.get("sampler", "zipf:1.2")}
         if c.get("high_water", True):
             after = lambda e, k: high_water(e, adapters, vocab, run_dir / f"high_water_{k}", wl)  # noqa: E731
@@ -377,6 +428,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
         else:
             result["stopped"] = f"deadline: {e}"
             fatal = "deadline"
+    except G.CellSkip as e:
+        result["error"] = f"CellSkip: {e}"
+        print(f"  CELL SKIPPED: {e}", flush=True)
     except G.GuardTripped as e:
         result["error"] = f"GuardTripped: {e}"
         fatal = "guard"
@@ -398,8 +452,9 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
             post = G.postrun_check(gc_["baseline_mib"], gc_["swing_mib"], GUARD)
             write_json(run_dir / "guard_postrun.json", post)
             result["postrun_guard"] = {k: post[k] for k in ("tripped", "reasons", "residual_mib", "mem_limit_mib")}
-            if post["tripped"]:
-                result["valid"] = False
+            # C43: a memory-only residual is recorded, not fatal (each probe carries its own verdict); a
+            # utilization trip after exit waits for quiet and stops the matrix only if it persists
+            if post.get("util_tripped") and not G.wait_util_quiet(GUARD)["quiet"]:
                 fatal = fatal or "guard"
         write_json(run_dir / "engine.json", engine.info)
         write_json(run_dir / "result.json", result)

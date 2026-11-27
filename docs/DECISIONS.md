@@ -441,3 +441,25 @@ The PTX 9.5 error came from `nvidia-nvvm` 13.5.37 (cicc), with `nvidia-cuda-crt`
 also at 13.5.37, against nvcc 13.2.78 / cuda-toolkit 13.2.1 / torch cu132. Pinned all three to 13.2.78, as in the
 main venv; nvjitlink stays 13.5.37 as in the main venv. FlashInfer 0.6.18's sampling op now builds on the CPU
 (ninja, sm_120f). Lockfile env/vllm-0.29.0.lock.txt regenerated. The runtime test is the first cell of group E.
+
+## C43 — Guard after the 2026-11-26 15:31 trip: 768 MiB in-run margin, retries instead of stops (2026-11-26)
+- **Trigger:** pilot2 cell `native-n128-z1.2-ml128`, probe `dense:9.0893:r2`, tripped the in-run memory check:
+  +330 MiB over the post-warmup reference (limit 256), seen only in the 3 s post-probe idle window at 0-4 %
+  utilization. Desktop memory with no engine of ours moved 2582 -> 2375 -> 2094 MiB over the same half hour.
+  The chain sat stopped from 15:31 until the owner's decision.
+- **Owner decision, standing rule:**
+  - in-run memory margin 256 -> **768 MiB** (`GuardThresholds.margin_mib`; also the post-run residual limit);
+  - a **memory-only trip** (utilization 0-5 %) marks that probe invalid, waits 60 s and retries it, up to 3 times;
+    a 4th trip skips the cell (`CellSkip`, recorded as `cell_failed`) and the matrix continues; pre-launch
+    calibration trips retry the same way;
+  - a **utilization trip** (> 5 % while our engine is idle) waits until utilization has been <= 5 % for 60 s, then
+    retries; if it is still busy after 10 min the matrix exits 3 and the chain polls until the GPU has been idle
+    for 10 min, then resumes the same matrix by itself (finished cells skipped, valid probes reused). Utilization
+    spikes therefore still invalidate probes;
+  - a post-run memory residual is recorded but no longer stops the matrix; a post-run utilization trip waits as above.
+- **Recorded per probe** (`summary.json` `guard`): `mem_growth_over_ref_mib`, `mem_change_min_mib`, `used_mib_max`,
+  `mem_tripped`, `util_tripped`, `foreign_mem_prelaunch_mib`, `foreign_mem_est_max_mib` (pre-launch desktop level
+  plus any growth over the reference; our engine's footprint is constant after warmup, so growth is attributed
+  to the desktop). Every trip is a `guard_trip` event in the matrix events file. PILOT2.md flags valid probes whose
+  growth exceeded the old 256 MiB margin.
+- Tests: `tests/test_guard_retry.py`.
