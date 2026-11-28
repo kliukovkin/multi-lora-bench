@@ -558,3 +558,18 @@ both), and PILOT2.md states this.
 After Goal 2 (CPU-side, GPU idle), more regime-(a) rounds (`matrices/nightrun-ext.yaml`, same cell and workload)
 run until 07:00. Night 2's slow rounds came at 01:14-01:38 and around 04:00-05:00 PST, and the core ABA block ends
 ~00:40. Without the extension, the verdict could miss a time-of-night effect.
+
+### C49: end of the night run; drift read on attainment and TPOT, not only on the 95 % crossing
+- The extension's 30 cells finished at 05:10. No further GPU work was started: the remaining time went to the
+  write-up, the red-team pass and the push before 07:30.
+  - Rejected: more rounds of the same cell. The trend was already clear over 7 h.
+  - Rejected: a GPU microbenchmark with no early-night baseline to compare against.
+  - The one test that would discriminate needs a WSL/VM or Windows restart between rounds (`wsl --shutdown`).
+    That ends this session and is the owner's call.
+- **Drift metrics.** The 95 % crossing hardly moves (−0.7 %). It falls between the 18.40 and 19.14 grid points,
+  where attainment at 18.40 stays ≥ 0.98. So the verdict is also read on:
+  - attainment at 19.14 (first quarter of the regime-(a) rounds against the last: 0.82 → 0.56);
+  - TPOT p50 at 17.01 (20.9 → 21.8 ms);
+  - TTFT p50 at 18.40.
+  These were all recorded per round from the start. Only the reading is added, and nothing in the goodput code
+  changed.
