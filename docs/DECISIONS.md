@@ -573,3 +573,53 @@ run until 07:00. Night 2's slow rounds came at 01:14-01:38 and around 04:00-05:0
   - TTFT p50 at 18.40.
   These were all recorded per round from the start. Only the reading is added, and nothing in the goodput code
   changed.
+
+### C50: sidecar off/on/off test of NVML counter read bias under load
+- **Why.** The red team found that the 2 s telemetry sidecar reads `nvmlDeviceGetTotalEnergyConsumption` in every
+  probe window. Two further observations make that a problem for the counter figures:
+  - at idle, 1 s polling already reads +2-8 % over the unpolled counter;
+  - the meter's counter ÷ power-integral ratio drifts 0.952 → 0.938 over the night.
+  So the meter's two-read counter J may carry a sidecar-read bias.
+- **Test.** Three fresh-server rounds of the reference cell (y01, y02, y03), ~05:22-05:50, inside the window and
+  before the 07:00 GPU cutoff:
+  - y01 and y03: telemetry sidecar and Windows counters off;
+  - y02: the 2 s sidecar on.
+  - Compare the counter ÷ power-integral ratio per probe.
+- **Cost:** ~25 GPU-min. The goodput code is unchanged.
+
+### C51: the speed-up at 05:30-05:46, and six more rounds
+- **Result of C50.** The counter ÷ power ratio did not follow the sidecar: y01 (off) 0.941, y02 (on) 0.982,
+  y03 (off) 1.007. In the same 25 min the system got much faster, with no change on our side:
+  - TPOT p50 at 17.01: 21.67 → 18.37 → 18.16 ms;
+  - goodput 18.48 → 19.24 → ≥ 19.90 (the top of the grid);
+  - engine CPU 1.032 → 1.095 cores.
+  The energy-ratio change and the speed change move together. Any sidecar effect is ≤ ~1 %: y02 sits within 0.01
+  of the y01/y03 midpoint.
+- **Follow-up.** Rounds z01-z06 (`matrices/nightrun-post.yaml`), 05:50-06:45, deadline 06:52, before the 07:00 GPU
+  cutoff:
+  - with the 2 s sidecar and the Windows counters on (`telemetry_post.jsonl`, `wincounters_post.jsonl`);
+  - to see whether the fast state holds, and what host variable changed with it.
+  - The workload is unchanged, so the grid may now sit below the knee (above_grid bound). That is accepted: TPOT and
+    attainment carry the signal.
+
+### C52: the guest clock ran 5-6 % fast all night; recentred rounds with a correct clock
+- **Finding.** The WSL2 guest clock (clocksource `tsc`) ran fast against the host all night, and the wall clock was
+  stepped back about every 30 s. The 2 s telemetry timestamps show it:
+  - steps of about −1.5 to −2.2 s per 30 s;
+  - guest fast by 5.04 % (22:00), 5.20 %, 5.42 %, 5.87 %, 6.03 %, 6.15 % (04:00-05:10).
+  - The NVML counter ÷ power-integral ratio is an independent clock check, because the counter is integrated on
+    the GPU and the power integral uses guest `time.monotonic`. It says the same: 0.952 at a01 (5.0 %), 0.938 at
+    x30 (6.6 %).
+  - After Windows' NTP sync at 05:32:02 the steps shrank to −0.6 s per 30 s (y02, ratio 0.982), then stopped:
+    no steps after 05:48, and y03 ratio 1.007.
+  - At 05:56, guest `time.monotonic` agrees with the Windows clock to 0.003 % over 150 s.
+- **Effect.** `time.monotonic` paces the open-loop sends and times every latency. With the clock x % fast:
+  - the real offered rate is x % above nominal;
+  - every latency is measured x % long, so the SLOs are effectively x % tighter.
+  The night's slow "drift" is the growth of x from 5.0 % to 6.2 %, and the 05:32 speed-up is x going to 0.
+- **Rounds w01-w05** (`matrices/nightrun-post2.yaml`), same cell and workload. The grid is recentred at 19.6
+  (18.12-21.20) because the old grid tops out at 19.90 and y03 already passed it. They give a crossing in real
+  time.
+  - z01 is kept (old grid, correct clock), and z02 is interrupted at the switch. Partial files are kept.
+- **Not corrected in place.** No earlier result file is changed. NIGHTRUN.md gives a first-order clock-corrected
+  view: real rate = nominal × (1 + x).

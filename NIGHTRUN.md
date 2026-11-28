@@ -7,19 +7,25 @@ and C48.
 
 ## Bottom line
 
-- **Drift:** it reproduces as a slow creep, not as 8 %. Over 22:13–05:04:
-  - goodput −0.7 %;
-  - attainment at 19.14 req/s 0.82 → 0.56;
-  - TPOT p50 +4 %.
-  - Server and client restarts do not reset it. Thermal, clocks, power, server state and visible background load
-    do not track it; desktop GPU use only explains two short dips. WSL2 free memory and page cache move with time
-    and cannot be separated from it.
-  - Verdict: none of the candidates, with a VM-level cause suspected but untested.
-- **Energy:** at the knee, 0.11 J per output token (NVML counter) at ~243 W. Closed loop: 0.375 / 0.163 / 0.101
-  J/token at concurrency 4 / 16 / 64. The two NVML sources differ by a constant 5 %, and on WSL2 the counter must
-  not be polled.
-- **Goal 2:** S-LoRA reached run, Punica reached run, dLoRA failed to build. In none of the three does the "vLLM
-  baseline" serve a trained adapter.
+- **Drift: cause found.**
+  - The WSL2 guest clock (`tsc`) ran **5.0 % fast at 22:00, rising to 6.2 % by 05:00**. All pacing and latencies
+    use it, so the real load was x % above nominal and the SLOs were x % tighter.
+  - That growth is the whole "drift": nominal goodput fell 18.64 → 18.46, attainment at 19.14 fell 0.82 → 0.56 and
+    TPOT rose 4 %. Clock-corrected goodput is flat at 19.54–19.60 real req/s.
+  - Windows' NTP sync at 05:32 fixed the clock, and the cell then ran WFAST. Details: Verdict, C50–C52.
+  - Thermal, WSL2 memory and page cache, server state and background load are not the cause. Desktop GPU use
+    coincides with two short dips (b:r07, b:r08).
+  - **Every absolute number from this box may carry an unknown clock error** ("Needs the author" 2).
+- **Energy:**
+  - Counter J/token, which does not depend on the clock: 0.11 at the knee in open loop; 0.375 / 0.163 / 0.101 at
+    concurrency 4 / 16 / 64 in closed loop.
+  - The apparent 5 % gap between the two NVML sources was the clock. With the clock fixed they agree within ~1 %.
+  - On WSL2 the counter must not be polled fast: reads inflate it.
+- **Goal 2:**
+  - S-LoRA reached run, up to its first CUDA op.
+  - Punica reached run, with a stand-in config, then hung.
+  - dLoRA failed to build.
+  - In none of the three does the "vLLM baseline" serve a trained adapter.
 
 ## What ran
 
@@ -28,6 +34,9 @@ and C48.
 | Goal 1 + 1b core | 22:09–00:37 | `matrices/nightrun-drift.yaml`, order a01–a04, b (10 rounds + closed-loop sweep), a05–a08 | 18 rounds, all valid; 1 utilization pause (00:00–00:12, see below) |
 | Goal 2 | 00:40–00:53 | S-LoRA, Punica, dLoRA baseline smoke tests in separate venvs (`third_party/goal2/`, git-ignored) | see Goal 2 |
 | Goal 1 extension (C48) | 01:02–05:10 | `matrices/nightrun-ext.yaml`, fresh-server rounds x01… | 30 rounds x01–x30, 01:06–05:10, all valid. No foreign GPU process, no guard trip. Goodput 18.45–18.54, drifting down; attainment at 19.14 0.78 → 0.56 (see the hourly table). The 30 cells finished at 05:10 and no further GPU work was started (C49) |
+| C50 sidecar test | 05:21–05:47 | `matrices/nightrun-sidecar-y0{1,2,3}.yaml`: one round each with the 2 s telemetry sidecar off / on / off | 3 rounds, valid. Exposed the 05:32 speed-up and the guest clock error |
+| C51 | 05:47–05:56 | `matrices/nightrun-post.yaml` z01 (old grid, sidecars on) | z01 valid, above the grid (≥ 19.90). z02 was interrupted at 05:56 when switching to C52; its partial dir is kept |
+| C52 | 05:57–WEND | `matrices/nightrun-post2.yaml` w01…: grid recentred at 19.6 (18.12–21.20), sidecars on | WSUMMARY |
 
 **Reference cell:** native vLLM, 20 adapters, Zipf 1.2, 16 slots (max_loras 16). Night 2 measured it at 18.58
 [18.56–18.63] (`native-n20-z1.2-recentred`).
@@ -46,7 +55,7 @@ and C48.
   - NVML temperature, SM/memory clocks, power, utilization, memory and throttle reasons;
   - WSL2 MemFree, MemAvailable and page cache (Cached);
   - CPU busy, steal and PSI, plus `/proc/cpuinfo` MHz.
-- `wincounters.jsonl`, every ~17 s (Windows host):
+- `wincounters.jsonl`, every ~18 s, median 17.7 (Windows host):
   - per-process GPU-engine utilization;
   - CPU %, CPU performance % (actual clock against nominal) and available memory.
 - `snapshots.jsonl`, at every cell and round boundary: top processes and the Windows GPU process list.
@@ -63,8 +72,8 @@ and C48.
 
 ### Per-round table (core block)
 
-Telemetry columns are means over the round's probe windows (load only). TPOT p50 is at the lowest rate, 17.01,
-where nothing queues, so it is a direct decode-speed measure.
+Telemetry columns are means over the round's probe windows (load only). TPOT p50 is at the lowest rate, 17.01, where queueing is least. It is a decode-speed proxy at a fixed load, not pure
+per-token compute, because TPOT depends on batch size: it is ~21 ms here and ~25 ms at 18.40 and above.
 
 All 48 rounds. The full table, with memory clock, CPU busy, CPU MHz (WSL2 reports a fixed 4400) and Windows CPU %, is in `results/nightrun-2026-11-27/report.md`. Rounds x01–x30 are the extension (C48), all regime (a).
 
@@ -123,19 +132,97 @@ Across the 48 rounds goodput ranges 18.34–18.77 (sd 0.080). Regime (a): n 38, 
 
 ### Verdict
 
-**The drift reproduces in kind but not in size. No measured variable other than time tracks it.**
+**Cause found: the WSL2 guest clock.** It ran 5.0–6.2 % fast against real time all night. The slow "drift" is that
+error growing. Thermal, WSL2 memory or page cache, server state and background load are not the cause, though
+desktop GPU use coincides with two short dips. The drift reproduces only as a measurement artefact. Corrected for
+the clock, the reference cell does not drift. Details are in C52.
+
+**How it was found** (05:20–06:00, after the red-team pass; C50–C52):
+1. **A test of the energy sidecar (C50).**
+   - Three rounds, y01–y03, with the 2 s telemetry sidecar off, on, then off, to see whether its counter reads
+     bias the energy figures.
+   - The NVML counter ÷ power-integral ratio rose 0.941 → 0.982 → 1.007, regardless of the sidecar.
+   - In the same 25 min the cell got much faster, with no change on our side:
+     - TPOT p50 at 17.01: 21.67 → 18.37 → 18.16 ms;
+     - goodput 18.48 → 19.24 → ≥ 19.90 (above the grid).
+2. **Windows' event log** shows an NTP sync at **05:32:02** that stepped the host clock back 1.32 s. The last
+   slow probe started at 05:28:55, and the first fast one at 05:32:36.
+3. **The guest wall clock was stepped back about every 30 s all night.** The 2 s telemetry intervals read
+   ~0.3 s instead of 2.0 s, and journald logged "Time jumped backwards" throughout. Adding up the steps per hour
+   gives how fast the guest clock ran (table below).
+   - After 05:32 the steps shrank (−0.6 s per 30 s). Since 05:48 there are none.
+   - At 05:56 the guest `time.monotonic` agrees with the Windows clock to 0.003 % over 150 s.
+4. **The NVML ratio is an independent clock check.** The counter is integrated by the GPU. The power integral
+   multiplies NVML power samples by guest `time.monotonic` intervals. So counter ÷ integral = real time ÷ guest
+   time.
+   - Per round, this estimate and the telemetry-step estimate correlate at r = 0.94. The NVML estimate is
+     0.3 points higher on average.
+   - With the clock fixed, the ratio is 1.00–1.01 (y03, z01, w-rounds).
+
+**Why it looks like drift:**
+- `time.monotonic` paces the open-loop sends and times every latency.
+- With the guest clock x % fast, "17.01 req/s" really offered 17.01 × (1 + x) req/s.
+- Every latency was also read x % long, so the 1 s TTFT and 50 ms TPOT SLOs were x % tighter in real time.
+- x grew from 5.0 % to 6.2 % over the night, so the same nominal cell got slightly harder every hour.
+
+**Clock error and clock-corrected goodput by hour** (rounds b:r07–r09 with desktop GPU use excluded):
+
+| hour PST | rounds | guest clock fast by (telemetry steps) | same, from NVML ratio | goodput, nominal | goodput × (1 + x), real req/s |
+|---|---|---|---|---|---|
+| 22:00 | 7 | 5.05 % | 5.17 % | 18.64 | 19.58 |
+| 23:00 | 5 | 5.06 % | 5.33 % | 18.60 | 19.54 |
+| 00:00 | 3 | 5.43 % | 5.67 % | 18.54 | 19.54 |
+| 01:00 | 7 | 5.62 % | 5.94 % | 18.50 | 19.54 |
+| 02:00 | 7 | 5.83 % | 6.23 % | 18.49 | 19.56 |
+| 03:00 | 8 | 6.05 % | 6.42 % | 18.47 | 19.58 |
+| 04:00 | 7 | 6.12 % | 6.51 % | 18.46 | 19.59 |
+| 05:00 | 1 | 6.16 % | 6.65 % | 18.46 | 19.60 |
+
+- To first order (real rate = nominal × (1 + x)), goodput is **flat at 19.54–19.60 real req/s all night**.
+  - Per round it is 19.42–19.72 (sd 0.048; dips excluded, `results/nightrun-2026-11-27/clock.md`).
+  - Spearman ρ vs time is +0.27, against −0.92 nominal.
+- This first-order view keeps the fast-clock SLOs, which are x % tighter in real terms.
+- WRESULT
+
+**What this does to the earlier candidates:**
+- None of them is needed.
+  - Thermal, clocks and power were flat or only weakly correlated.
+  - Server and client restarts could not reset a VM clock, and they did not.
+  - WSL2 MemFree and page cache, Windows available memory and the slow TPOT creep simply moved with time, and
+    time is now the clock error.
+- **The b:r07/b:r08 dips:**
+  - They are temporally coincident with desktop `dwm` use.
+  - They also coincide with two Windows session-state transitions (Kernel-Power event 566, at 23:23:17 and
+    23:33:18).
+  - The clock error is the same in those rounds as in their neighbours (5.15–5.25 % from telemetry steps), so
+    the dips are a separate,
+    desktop-side effect. The mechanism is unverified.
+
+**Relation to night 2:**
+- Night 2's up-to-8 % swings (PILOT2.md caveats) are plausibly the same mechanism: a guest clock error that changes
+  during the night.
+- Night 2 recorded no host timestamps, so this cannot be checked.
+- Unless the clock was checked, every absolute rate and latency from this box is in guest seconds (see "Needs the
+  author").
+
+### First reading (before the clock finding; kept for the record)
+
+Written at 05:15, before C50–C52. Its per-candidate results still stand. Its conclusion, "no variable could be
+separated from time", is superseded: time was the clock error.
+
+**The drift reproduces in kind but not in size. No measured variable could be separated from time.** Some covary with it: WSL2 MemFree and page cache strongly, SM clock and power weakly (ρ −0.4 to −0.5). Partial Spearman given time is about 0 for all of them, for example SM clock −0.00 and MemFree −0.11 (red-team recomputation).
 
 **Size:**
 - **Goodput (the 95 % crossing) barely moves.** First against last quarter of the 38 regime-(a) rounds:
   18.59 → 18.46 (−0.7 %). All 48 rounds lie within 18.34–18.77 (spread 2.3 %). That is nowhere near night 2's 8 %.
 - **The crossing lies between the 18.40 and 19.14 grid points**, and attainment at 18.40 stays ≥ 0.98 in every
   round without desktop load. So it is insensitive to this kind of drift (C49).
-- **Just above the knee, the drift is large:**
-  - attainment at 19.14 falls 0.82 → 0.56;
+- **Just above the knee, the drift is large** (first against last quarter of the regime-(a) rounds):
+  - attainment at 19.14 falls 0.82 → 0.56 (−0.26 absolute, −32 % relative);
   - TPOT p50 at 17.01 rises 20.9 → 21.8 ms (+4 %);
   - TTFT p50 at 18.40 roughly doubles, 124 → ~290 ms.
 
-**Time of night (all 48 rounds, binned by start hour):**
+**Time of night (all 48 rounds, binned by start hour).** The 23:00 row includes the three rounds with desktop GPU use (b:r07–r09). Without them, its 5 rounds give goodput 18.60, attainment at 19.14 0.843 and TPOT 20.89 ms:
 
 | hour PST | rounds | goodput mean (min–max) | att @ 19.14 mean | TPOT p50 @ 17.01 ms | TTFT p50 @ 18.40 ms | SM MHz | util % |
 |---|---|---|---|---|---|---|---|
@@ -149,9 +236,14 @@ Across the 48 rounds goodput ranges 18.34–18.77 (sd 0.080). Regime (a): n 38, 
 | 05:00 | 1 (x30) | 18.46 | 0.563 | 21.74 | 259 | 2698 | 88.5 |
 
 **Shape:**
-- A slow, roughly monotone creep: TPOT p50 rises about 0.18 ms/h (0.9 %/h) from 22:13 to 05:04. Spearman ρ vs
-  time is 0.93 for TPOT and −0.92 for goodput over the 38 regime-(a) rounds; it is 0.87 and −0.85 within the
-  extension alone.
+- **The creep is not linear.** Linear fits of TPOT p50:
+  - 0.18 ms/h over the regime-(a) rounds (0.9 %/h), and 0.14 ms/h over all 48 rounds;
+  - by extension block: x01–x10 0.10, x11–x20 0.27, x21–x30 0.09 ms/h.
+  - It rises mostly before ~03:00 and is flat at 21.7–21.8 ms after that.
+- **There are also two steps:** a04 → b:r01 (20.68 → 20.92 ms in 8 min, onto the long-lived server), and a08 →
+  x01 (21.12 → 21.33 ms, across the Goal 2 gap and the 01:04 restart).
+- **Spearman ρ vs time** is 0.93 for TPOT and −0.92 for goodput over the 38 regime-(a) rounds, and 0.87 and −0.85
+  within the extension alone.
 - 38 fresh servers did not reset it.
 - Restarting the client and runner process did not reset it either (00:12 after the pause, and 01:04).
 - The regime-(b) rounds on one server sit on the same line. Within (b), TPOT vs round index gives ρ 0.33
@@ -164,7 +256,7 @@ Across the 48 rounds goodput ranges 18.34–18.77 (sd 0.080). Regime (a): n 38, 
   - ρ vs TPOT within the extension: −0.05.
   - Throttle reasons in all telemetry samples are only 0x400. That bit is constant and is also set at idle; no
     thermal or power-cap bit was ever set.
-- **GPU clock and power: not enough.**
+- **GPU clock and power: weakly correlated, too small to explain it.**
   - Mean SM clock drifts 2741 → ~2700 MHz (−1.5 %; ρ −0.43 vs TPOT). The memory clock is flat.
   - −1.5 % of clock cannot produce +4 % TPOT plus a doubled TTFT. Power is flat at 246–256 W.
 - **WSL2 memory and page cache: cannot be separated from time.**
@@ -175,21 +267,31 @@ Across the 48 rounds goodput ranges 18.34–18.77 (sd 0.080). Regime (a): n 38, 
 - **Server state: no.** It drifts with fresh servers. The long-lived server does not drift faster, and at the same
   time of night (a) ≈ (b).
 - **Background load: causes the dips, not the trend.**
-  - The dips: b:r07 and b:r08 coincide with Windows `dwm` GPU use of 1.8–1.9 %. Attainment at 19.14 was 0.39 and
-    0.38, against 0.80–0.85 for the neighbouring rounds, and TPOT was 21.1 and 23.1 ms. b:r09 also saw dwm
-    (0.9 %) and the Windows `claude` process (0.8 %).
+  - The dips: b:r07 and b:r08 are **temporally coincident** with Windows `dwm` 3D use of 0.5–2.1 %.
+    - It shows in b:r07's 17.69, 18.40 and 19.14 probes and in all of r08, but not in b:r07's 17.01 and 19.90
+      probes or in b:r10.
+    - The Windows counters sample only every ~18 s (median 17.7), so 3–4 samples per probe.
+    - How 1–2 % of desktop GPU use would cut attainment this much is unverified (no control was run). dwm may stand
+      in for other desktop activity.
+    - Effect sizes: attainment at 19.14 was 0.39 and 0.38, against 0.80–0.85 for the neighbouring rounds, and
+      TPOT was 21.1 and 23.1 ms.
+    - b:r09 also saw dwm (0.9 %) and the Windows `claude` process (0.8 %).
   - No trend from the desktop:
-    - from 00:12 to the end, the Windows GPU-engine counters show no foreign GPU process;
-    - foreign GPU memory fell (2750 → 2140 MiB);
+    - from 00:12 to the end, the Windows GPU-engine counters show no desktop application on the GPU. The only
+      non-VM entries are 17 samples of `System` (pid 4) copy-engine use, ≤ 3.7 %. Possibly our own VM's DMA; none
+      fall inside a probe window.
+    - The Windows counters have a gap 00:37–01:04 (Goal 2);
+    - foreign GPU memory fell (2750 → 2140 MiB, from the guard's pre-launch estimate in each probe summary);
     - Windows CPU % and CPU performance % are flat (ρ ≈ 0).
   - Windows available memory correlates within the extension (ρ −0.86) but not over all regime-(a) rounds (ρ 0.00).
     It jumped from 6.4 to 8.4 GB at 01:04, and TPOT did not reset.
 
 **What is left (indicative only):**
-- While each decode step got slower, two things went down slightly:
-  - mean GPU utilization during probes, 89.5 → 88.5 %;
-  - engine-process CPU, 1.049 → 1.035 cores at 17.01.
-- At a fixed request rate that suggests the added time is spent with both the GPU and the engine process waiting,
+- While each decode step got slower, two things went down slightly. First 9 against last 9 regime-(a) rounds:
+  - mean GPU utilization during probes 89.2 → 88.6 % (round-to-round SD 0.58);
+  - engine-process CPU 1.046 → 1.036 cores at 17.01 (SD 0.007).
+- Both changes are close to the noise floor.
+- **Speculation:** at a fixed request rate that would suggest the added time is spent with both the GPU and the engine process waiting,
   on the host↔GPU path (WSL2 GPU paravirtualization, VM or driver state), not in slower compute.
 - This is not shown. The discriminating test is a `wsl --shutdown` or a reboot between rounds, which is the
   owner's call ("Needs the author").
@@ -200,8 +302,8 @@ Tonight shows the same two ingredients at a smaller scale:
 - short dips that coincide with desktop GPU use.
 The engine guard cannot see that desktop use while our engine holds the GPU at ~90 %. Night 2's size is not
 reproduced. For comparisons this keeps C-series practice: interleave configurations within a round and compare
-ratios within a round. Absolute goodput across hours carries a ~1 %, and above-knee attainment a ~30 %, time-of-night
-term on this box.
+ratios within a round. On this box, absolute goodput across hours carries a ~1 % time-of-night term, and attainment at 19.14 about
+−0.26 absolute (−32 %).
 
 ## Goal 1b: NVML energy
 
@@ -218,13 +320,18 @@ term on this box.
 - Closed-loop probes: 60 s including 10 s warm, measured at 60.4–63.9 s.
 
 **Counter resolution and a WSL2 quirk:**
-- When polled, the counter updates every ~104–105 ms (two idle checks, 17:30 and 22:09). The smallest increment
-  seen was 4.2–5.4 J while polled every 2 ms.
+- When polled, the counter updates every 103.8 / 105.5 / 106.9 ms (medians of the idle checks at 17:30, 22:09 and
+  01:02; core min/max 95/115 ms). Those are guest-clock times, so at the clock error then (x ≈ 5 %) the real period
+  is ≈ 100 ms.
+- The smallest increment seen was 4.2–5.4 J, while polled every 2 ms, which is the inflating regime. The quantum
+  without polling is unknown.
 - Its rate is **inflated by frequent reads** on this WSL2 driver (621.24). Read twice over 15 s it gives
   16.5–17.7 W against power.draw 17.3–18.1 W. Polled every 0.25 s it gives 20–23 W; every 50 ms, 32–45 W; every
   2 ms, 75–77 W, while power.draw stays at 17–19 W.
-- The meter therefore never polls the counter: two reads per window. The 2 s telemetry sidecar is within the
-  range where reads add no bias (checked at 1 s).
+- The meter therefore never polls the counter: two reads per window.
+- The 2 s telemetry sidecar did read it during every probe. C50 bounds that effect to ≤ ~1 % (see Reading).
+- The unpolled "counter < power.draw" gap at idle (16.5 vs 17.4 W) is itself largely clock error: counter W
+  divides by guest time.
 - Boundary error: each read can be up to one update period stale. That is ≤ 2 × 0.105 s × ~250 W ≈ 50 J, or
   ≤ 0.35 % of a ~15 kJ window.
 
@@ -236,7 +343,9 @@ term on this box.
   Idle power comes from a 3–4.5 s window just before each probe; it ranges 21–71 W because the GPU is still
   leaving its loaded power state, so treat net J per token as indicative only.
 
-**Open-loop probes: all 48 rounds (240 probes), by offered rate.** Each row is the mean of 48 probes.
+**Open-loop probes: all 48 rounds (240 probes), by offered rate.** Each row is the mean of 48 probes. Per-probe
+energy is in each probe summary (`energy` key). Over the night, J/token at 18.40 moves only
+0.1102 → 0.1093 (first 8 against last 8 regime-(a) rounds, −1 %). Counter mean power at 19.14 moves 246 → 243 W.
 
 | rate req/s | n probes | window s | counter J | power-integral J | counter ÷ power | mean power W | J / output token (counter) | J / token (power) | net J / token (power − idle) | J / request (counter) | idle W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -248,10 +357,13 @@ term on this box.
 
 **Closed-loop sweep of the reference cell:**
 - It ran on the regime-(b) server right after its 10 rounds, 23:44–23:47 PST.
+- **One probe per level (n = 1), no CI.**
 - Concurrency: low = 4, medium = 16, saturated = 64 (= max_batch_size).
+- The idle baseline before c=16 and c=64 (70.6 W) was taken while the GPU was still leaving its loaded state, so
+  the net J/token column is **not comparable across levels**. Use the gross columns.
 - req/s and tok/s are post-warm-up throughput.
 - J figures, and the tokens and requests they are divided by, cover the whole window including the 10 s warm-up.
-- The Windows counters show chrome at 2.3 % 3D for one 17 s sample during the c=4 probe. The guard did not trip.
+- The Windows counters show chrome at 2.3 % 3D for one ~18 s sample during the c=4 probe. The guard did not trip.
 
 | concurrency | window s | req/s | output tok/s | counter J | power-integral J | mean power W (counter) | J / output token (counter) | J / token (power) | net J / token | J / request (counter) | idle W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -260,24 +372,38 @@ term on this box.
 | 64 | 63.9 | 18.64 | 2386 | 15619 | 16475 | 244.5 | 0.101 | 0.106 | 0.077 | 12.9 | 70.5 |
 
 **Reading:**
-- The two NVML sources differ by a constant ratio: counter ÷ power integral = 0.936–0.955 over all 240 open-loop
-  probes (0.944 mean), and 0.947–0.949 in the sweep.
-- Which one is closer to the truth needs an external meter (see "Needs the author").
-- J per token falls with load. In the closed loop it goes from 0.375 at concurrency 4 to 0.163 at 16 and 0.101 at
-  64, a 3.7× range, while mean power rises only from 191 to 245 W.
-- In the open-loop grid, between 17 and 20 req/s near the knee, it moves 0.115 → 0.106 J/token.
+- **The two NVML sources differ because of the guest clock, not the meter.**
+  - Counter ÷ power integral was 0.936–0.955 over the 240 night probes, falling as the clock error grew.
+  - With the clock fixed it is 1.00–1.01 (y03 1.007, z01 1.0045; the w rounds are in the C52 block below).
+  - So the counter and power.draw agree within ~1 %. An external meter is still the only ground truth.
+- **What is clock-independent:**
+  - J per output token and J per request **from the counter**: GPU-integrated energy over a token or request count.
+- **What is clock-affected, by the factor 1 + x with x = 5.0–6.2 %:**
+  - counter mean power, which divides by a guest-time window: understated by x;
+  - every power-integral J, which multiplies by guest-time intervals: overstated by x;
+  - the real load, which was x % above the nominal rate.
+  - Example: the open-loop 18.40 row really ran at ~19.4 req/s and ~256 W.
+- **J per token falls with load.**
+  - Closed loop: 0.375 J/token at concurrency 4, 0.163 at 16 and 0.101 at 64, a 3.7× range. Mean power rose only
+    191 → 245 W (nominal; ×1.052 real at 23:45).
+  - Open-loop grid near the knee: 0.115 → 0.106 J/token from 17 to 20 nominal req/s.
+  - Over the night J/token at 18.40 moves 0.1102 → 0.1093. Its real load rose slightly as x grew, so this is not a
+    clean drift measure.
+- **The sidecar's 2 s counter reads add at most ~1 %.** y02 (sidecar on) sits within 0.01 of the y01/y03 midpoint.
+  The idle checks did show polling at 1 s reading +2–8 % over two unpolled reads. Part of that may itself be clock
+  error, since those checks also time with guest `time.monotonic`.
 
 ## Goal 2: what the published "vLLM baseline" loads
 
 Smoke level only; nothing was benchmarked. Each system has its own venv. The notes, with path:line citations,
 verbatim errors and the commands run, are in `docs/goal2/{slora,punica,dlora}.md`. I spot-checked the key lines
 against the clones (S-LoRA `benchmarks/launch_server.py:87-104`, Punica `benchmarks/bench_textgen_lora.py:514`
-and `:537-541`, dLoRA `vllm/worker/worker.py:98-106` and `:598-603`).
+and `:537-541`, dLoRA `vllm/worker/worker.py:98-106` and `:601-606`).
 
 | system (commit) | status | exact reason | what the "vLLM baseline" loads |
 |---|---|---|---|
-| S-LoRA (`c1ddf48`) | **reached run** | `launch_server.py --backend vllm-packed` with vLLM 0.2.7 / torch 2.1.2+cu121 started its vLLM API servers. Each printed its engine config (`model='huggyllama/llama-7b', dtype=float16, max_seq_len=2048, tp=1`), then died before loading weights: `CUDA error: no kernel image is available` (torch supports up to sm_90; this card is sm_120) | m identical copies of the plain base model (`huggyllama/llama-7b`, or `-13b` for S3) in fp16, `--gpu-memory-utilization` (0.95 or 0.92)/m, `--swap-space 0`. **No adapter weights, merged or otherwise.** Adapter names only route requests to ports. The vLLM version is pinned nowhere (0.2.x inferred) |
-| Punica (`591b598`) | **reached run** | `benchmarks.bench_textgen_lora --system vllm_backbone` with vllm 0.2.1.post1 / torch 2.0.1+cu117. The model repo it names (`decapoda-research/llama-13b-hf`) is deleted from the Hub, so the agent supplied a reconstructed config.json stand-in to get past it. vLLM then loaded the config and tokenizer and hung on the GPU: sm_120 not supported (torch up to sm_86), `no kernel image`; killed by `timeout 300` | **Random weights** (`load_format="dummy"`), fp16, with model shape overridden by a config hack. **No LoRA at all.** One base model, and it only batches requests that share an adapter index (one adapter at a time, switching free). `--lora-rank` is unused. vLLM 0.2.1 defaults; the script caps batch size at 32 in the sweep. No pinned version |
+| S-LoRA (`c1ddf48`) | **reached run** (launcher and vLLM servers started, printed their config; died at the first CUDA op, no weights loaded) | `launch_server.py --backend vllm-packed` with vLLM 0.2.7 / torch 2.1.2+cu121 started its vLLM API servers. Each printed its engine config (`model='huggyllama/llama-7b', dtype=float16, max_seq_len=2048, tp=1`), then died before loading weights: `CUDA error: no kernel image is available` (torch supports up to sm_90; this card is sm_120) | m identical copies of the plain base model (`huggyllama/llama-7b`, or `-13b` for S3) in fp16, `--gpu-memory-utilization` (0.95 or 0.92)/m, `--swap-space 0`. **No adapter weights, merged or otherwise.** Adapter names only route requests to ports. The vLLM version is pinned nowhere (0.2.x inferred) |
+| Punica (`591b598`) | **reached run, with a stand-in config** (got past config loading only via a reconstructed config.json; then hung, killed at 300 s) | `benchmarks.bench_textgen_lora --system vllm_backbone` with vllm 0.2.1.post1 / torch 2.0.1+cu117. The model repo it names (`decapoda-research/llama-13b-hf`) is deleted from the Hub, so the agent supplied a reconstructed config.json stand-in to get past it. vLLM then got past config and tokenizer loading and the process hung. The hang site is inferred to be the first GPU op, since sm_120 is not supported (torch up to sm_86, `no kernel image`). Killed by `timeout 300` | **Random weights** (`load_format="dummy"`), fp16, with model shape overridden by a config hack. **No LoRA at all.** One base model, and it only batches requests that share an adapter index (one adapter at a time, switching free). `--lora-rank` is unused. vLLM 0.2.1 defaults; the script caps batch size at 32 in the sweep. No pinned version |
 | dLoRA (`75f1c43`) | **failed to build** | pinned stack (py3.9, torch 2.1.0+cu121, CUDA 12.1 nvcc): `nvcc fatal : Unsupported gpu architecture 'compute_120'`. The pinned torch also cannot run any kernel here (`no kernel image`). The baseline never launched, so this row is code-read | Its "vLLM" is `--exec-type 1` (REPLICATED) in the authors' **fork of vLLM 0.1.4**, not stock vLLM. `NousResearch/Llama-2-{7,13,70}b-hf` with `--use-dummy-weights`. Every "LoRA model" is a **separate full copy of the base model** with its own random weights. 4 copies are kept on GPU for "7b", otherwise 2 (hard-coded, "only works for 80GB GPU"). The rest are swapped whole CPU↔GPU (LRU). `max_num_seqs=16`, `max_num_batched_tokens=4096`, `--swap-space 16`. The exec-type-1 = vLLM mapping comes from README order plus mode names, not from one line that says so |
 
 **What this means for the baselines claim (evidence level):**
@@ -293,19 +419,33 @@ and `:537-541`, dLoRA `vllm/worker/worker.py:98-106` and `:598-603`).
 ## Needs the author
 
 1. **The desktop was in use during the GPU window.**
-   - 23:21–23:33: dwm at 1–2 %, which made the b:r07 and b:r08 dips.
+   - 23:21–23:33: dwm at 0.5–2 %, coincident with the b:r07 and b:r08 dips.
    - 23:44–00:04: chrome at up to ~18 %. It tripped the a05 pre-launch guard at 23:48 (handled by C43 retry) and
      caused a persistent-utilization pause from 00:00 to 00:12. The chain resumed on its own.
    - b:r09: the Windows `claude` process at 0.8 %.
    - All reported rounds are valid, but during load our guard cannot see foreign use below about 5 % (the GPU is
      already at ~90 %). Only the Windows counters caught it. If night 2's slow rounds had desktop use, nothing then
      would have shown it.
-2. **The slow creep needs a VM-level test.** About +0.9 %/h in TPOT, −0.3 above-knee attainment over 7 h, with no
-   reset from server or client restarts. Next step: `wsl --shutdown` (or a reboot) between rounds at 03:00 on a
-   future night, to see whether it resets. That kills this environment, so it is your call and was not done.
-3. **Energy ground truth.** The two NVML sources differ by a constant 5 % (counter ÷ power integral = 0.936–0.955
-   over 240 probes). Only an external meter (wall or PCIe/12VHPWR) can say which is right. This matters before the
-   energy study.
+2. **Guest clock error (most important).**
+   - All night the WSL2 guest clock ran 5.0–6.2 % fast, and absolute rates and latencies are in guest seconds.
+   - Windows' NTP sync at 05:32 fixed it. Earlier nights recorded no host time, so their error is unknown and may
+     have changed during a night. That is a plausible cause of night 2's 8 % swings.
+   - What it affects in PILOT.md and PILOT2.md:
+     - absolute goodput (req/s) and latencies may be off by several %;
+     - within-round ratios between configurations are unaffected to first order, since every configuration in a
+       round shares the same x;
+     - comparisons across nights or hours are affected.
+   - I changed no earlier file. Suggestions (not done):
+     - a per-cell clock check in the harness: host time vs guest `time.monotonic` at cell start and end, flagging
+       |x| > 0.5 %;
+     - forcing a resync before each night (`w32tm /resync` on Windows needs admin, so it is your call);
+     - or pacing from a host-trusted clock.
+   - Why the guest TSC ran fast, and why a 1.3 s host NTP step fixed a 6 % rate error, is not understood.
+3. **Energy ground truth.**
+   - Once the clock is right, the counter and power.draw agree within ~1 %.
+   - Only an external meter (wall or PCIe/12VHPWR) can confirm the absolute level. This matters before the energy
+     study.
+   - The NVML energy ratio is a cheap clock monitor, worth keeping in every probe.
 4. **WSL2 counter quirk.** On driver 621.24 under WSL2, `nvmlDeviceGetTotalEnergyConsumption` is inflated by
    frequent reads (up to ~4× when polled every 2 ms). Any energy tool that polls the counter on this box is wrong.
    It is worth checking on native Linux, or reporting to NVIDIA. That is your decision; nothing was filed.
@@ -330,10 +470,15 @@ and `:537-541`, dLoRA `vllm/worker/worker.py:98-106` and `:598-603`).
   - `bench/energy.py` and `bench/matrix.py` (`--nvml-energy`, `rounds`, `snapshot_cmd`);
   - `scripts/nightrun/` (telemetry.py, wincounters.ps1, snapshot.sh, nvml_counter_check.py);
   - `scripts/run_nightrun.sh`;
+  - `scripts/nightrun/run_sidecar_test.sh`, `run_post.sh` and `run_post2.sh` (C50–C52);
   - `tests/test_energy.py`.
-- Matrices: `matrices/nightrun-drift.yaml`, `matrices/nightrun-ext.yaml` and their events files.
+- Matrices: `matrices/nightrun-{drift,ext,sidecar-y01,sidecar-y02,sidecar-y03,post,post2}.yaml` and their events files.
 - Results:
-  - `results/2026112[8]T*_vllm_nightrun-{drift,ext}-*/`;
-  - `results/nightrun-2026-11-27/`: telemetry, wincounters, snapshots, counter checks, report.md, rounds.json.
-- Logs (git-ignored): `logs/nightrun_core.log`, `logs/nightrun_ext.log`.
+  - `results/20261128T*_vllm_nightrun-{drift,ext,sidecar,post,post2}-*/`;
+  - `results/nightrun-2026-11-27/`:
+    - telemetry.jsonl (until 05:10), telemetry_sidecar_y02.jsonl and telemetry_post.jsonl;
+    - wincounters(_post).jsonl, snapshots, counter checks;
+    - report.md and rounds.json (core plus extension rounds only).
+  - `scripts/analysis/nightrun_clock.py` makes the clock tables.
+- Logs (git-ignored): `logs/nightrun_{core,ext,sidecar,post,post2}.log`.
 - Goal 2: `docs/goal2/*.md`. The clones and venvs (15 GB) stay in git-ignored `third_party/goal2/`.
