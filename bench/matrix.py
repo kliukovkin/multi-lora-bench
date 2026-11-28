@@ -39,6 +39,22 @@ from .repo_env import REPO, require_repo_env
 from .results import new_run_dir, snapshot_env, write_json
 
 LOADSPEC_FIELDS = {f.name for f in fields(LoadSpec)}
+# Night run 2026-11-27 (Goal 1b): NVML energy accounting, set by --nvml-energy; off by default, never read by goodput
+ENERGY = False
+
+
+def _energy_start():
+    from .energy import EnergyMeter
+    return EnergyMeter().start() if ENERGY else None
+
+
+def _energy_per_work(raw, recs, idle_e):
+    if raw is None:
+        return None
+    from .energy import per_work
+    ok = [r for r in recs if not r.error]
+    return per_work(raw, sum(r.completion_tokens or 0 for r in ok), len(ok), (idle_e or {}).get("power_mean_w")) | {
+        "idle_window": idle_e}
 
 
 class Deadline(Exception):
@@ -138,15 +154,19 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     quiet = {}
     if hasattr(engine, "wait_quiet"):          # pool engines: no queue, nothing in flight, no reload running
         quiet["pre_s"] = engine.wait_quiet()
+    em_idle = _energy_start()
     pre_idle = G.idle_window(GUARD)
+    idle_e = em_idle.stop() if em_idle else None
     mon = G.Monitor(engine_pgid=engine.proc.pid if engine.proc else None)
     scr = Scraper(engine.base_url)
     st0 = engine.probe_stats()
     mon.start()
     scr.start()
+    em = _energy_start()
     try:
         recs, meta = asyncio.run(run_plan(plan, spec, engine.base_url, engine.model_field, engine.extra_request_fields()))
     finally:
+        e_raw = em.stop() if em else None
         scr.stop()
         mon.stop()
     if hasattr(engine, "wait_quiet"):
@@ -173,6 +193,8 @@ def run_probe(engine, catalog, spec: LoadSpec, slo: SLO, out: Path, vocab) -> di
     s["guard"]["foreign_mem_est_max_mib"] = (base_fm + max(0, verdict["mem_growth_over_ref_mib"] or 0)) if base_fm is not None else None
     if quiet:
         s["guard"]["waited_for_quiet_engine_s"] = quiet
+    if e_raw is not None:
+        s["energy"] = _energy_per_work(e_raw, recs, idle_e)
     s["host_cpu"] = G.cpu_summary(mon.cpu)
     if verdict["tripped"]:
         s["valid"] = False
@@ -240,13 +262,21 @@ def _closed_once(ctx, cs, key, conc):
     d.mkdir(parents=True)
     st0 = ctx.engine.probe_stats()
     mon = G.Monitor(engine_pgid=ctx.engine.proc.pid if ctx.engine.proc else None)
+    em_idle = _energy_start()
+    if em_idle:
+        time.sleep(GUARD.idle_settle_s + GUARD.idle_window_s)
+    idle_e = em_idle.stop() if em_idle else None
     mon.start()
+    em = _energy_start()
     try:
         recs, meta = asyncio.run(run_closed(cs, ctx.catalog, ctx.vocab, ctx.engine.base_url, ctx.engine.model_field,
                                             ctx.engine.extra_request_fields()))
     finally:
+        e_raw = em.stop() if em else None
         mon.stop()
     s = summarize_closed(recs, cs, meta, expected_model=ctx.engine.response_model)
+    if e_raw is not None:
+        s["energy"] = _energy_per_work(e_raw, recs, idle_e)
     st1 = ctx.engine.probe_stats()
     if st0 and st1 and "swaps" in st0:
         s["swaps"] = {"n": st1["swaps"] - st0["swaps"], "s_total": round(st1["swap_s_total"] - st0["swap_s_total"], 3)}
@@ -321,6 +351,7 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     # whole WSL2 VM (client included). Late sends are recorded and flagged, not invalidating, for these cells.
     lag_gate = c.get("send_lag_gate", "record" if ec.baseline in ("merged", "swap") else "invalidate")
     print(f"=== cell {cell_id} -> {run_dir.relative_to(REPO)}", flush=True)
+    _hook(c, cell_id)
     t_cell0 = time.time()
     events.add(event="cell_start", cell=cell_id, dir=str(run_dir.relative_to(REPO)))
     snapshot_env(run_dir, ec.engine_venv or {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[c["engine"]])
@@ -419,7 +450,25 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
                 rel_precision=g.get("rel_precision", 0.10), max_probes=g.get("max_probes", 12), mkdir=False)
         if cap_min and c.get("throughput"):
             result["throughput"] = closed_probe(ctx, c, base)
-        if c.get("dense"):
+        if c.get("dense") and c.get("rounds"):
+            # Night run 2026-11-27, regime (b): `rounds` back-to-back dense rounds on this one server, each in its
+            # own subdirectory with its own event keys (cell id `<id>:r<k>`), identical workload every round
+            from .goodput import dense
+            result["dense_rounds"] = []
+            for k in range(1, int(c["rounds"]) + 1):
+                _hook(c, f"{cell_id}:r{k}")
+                rd = run_dir / f"round{k:02d}"
+                rd.mkdir(exist_ok=True)
+                rctx = Ctx(engine, catalog, vocab, slo, events, f"{cell_id}:r{k}", cell_deadline, rd)
+                t0 = time.time()
+                d = dense(rctx, base, c["dense"], rd)
+                result["dense_rounds"].append({"round": k, "t_start": t0, "t_end": time.time(),
+                                               "goodput_rps": d.get("goodput_rps"), "bootstrap": d.get("bootstrap")})
+                events.add(event="round_done", cell=cell_id, round=k, dir=str(rd.relative_to(REPO)),
+                           goodput_rps=d.get("goodput_rps"))
+                print(f"  round {k}: goodput {d.get('goodput_rps')} {d.get('bootstrap', {}).get('ci95') if d.get('bootstrap') else ''}",
+                      flush=True)
+        elif c.get("dense"):
             from .goodput import dense
             result["dense"] = dense(ctx, base, c["dense"], run_dir)
             if str(result["dense"].get("status", "")).startswith("coarse search did not bracket: undetermined"):
@@ -477,6 +526,14 @@ def run_cell(cell: dict, defaults: dict, events: Events, deadline: float | None,
     return result
 
 
+def _hook(c: dict, label: str):
+    """Night run 2026-11-27: optional snapshot command (`snapshot_cmd`) at each cell / round boundary, outside
+    any probe; its output is the command's business (scripts/nightrun/snapshot.sh appends a JSON line)."""
+    if c.get("snapshot_cmd"):
+        import subprocess
+        subprocess.run([*c["snapshot_cmd"].split(), label], cwd=REPO, timeout=60, check=False)
+
+
 def _undetermined(events: Events, cell_id: str) -> bool:
     """C44: a cell recorded done whose coarse search ended undetermined (pre-C44 send-lag-only invalid probes):
     either no grid at all, or a grid centred on a stale bracket (z0.8-ml64: grid at 16.97 req/s, all fails)."""
@@ -507,7 +564,10 @@ def main(argv=None):
     ap.add_argument("matrix", type=Path)
     ap.add_argument("--deadline", help="local HH:MM; no step starts that would end after it")
     ap.add_argument("--only", nargs="*", help="run only these cell ids")
+    ap.add_argument("--nvml-energy", action="store_true", help="record NVML energy per probe (summary key `energy`)")
     a = ap.parse_args(argv)
+    global ENERGY
+    ENERGY = a.nvml_energy
     spec = yaml.safe_load(a.matrix.read_text())
     name = spec["name"]
     events = Events(a.matrix.parent / f"{name}.events.jsonl")

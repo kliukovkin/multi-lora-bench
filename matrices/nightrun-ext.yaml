@@ -1,0 +1,66 @@
+name: nightrun-ext
+description: >-
+  Night run 2026-11-27, Goal 1 extension (C48): after Goal 2, regime (a) rounds (fresh server each, same
+  reference cell and workload as matrices/nightrun-drift.yaml) until the 07:00 deadline, so the time-of-night
+  axis covers the hours where night 2 ran slow (round 6, ~04:00-05:00 PST).
+defaults:
+  adapters: adapters/qwen3-1.7b-r16-all-128
+  n_adapters: 20
+  sampler: "zipf:1.2"
+  input_len: 512
+  output_len: 128
+  seed: 0
+  ttft_slo: 1.0
+  tpot_slo: 0.05
+  drain_timeout_s: 120
+  engine: vllm
+  cold_probe: false
+  throughput: null
+  snapshot_cmd: bash scripts/nightrun/snapshot.sh
+  engine_config:
+    memory_arm: equal_knob
+    gpu_budget_gib: 12.0
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 64
+  dense:
+    grid_centre: 18.4
+    grid_points: 5
+    step: 0.04
+    repeats: 1
+    duration: 60
+    exclude_first: 15
+    order_seed: 21
+    n_boot: 1000
+    min_requests: 30
+cells:
+- {id: x01}
+- {id: x02}
+- {id: x03}
+- {id: x04}
+- {id: x05}
+- {id: x06}
+- {id: x07}
+- {id: x08}
+- {id: x09}
+- {id: x10}
+- {id: x11}
+- {id: x12}
+- {id: x13}
+- {id: x14}
+- {id: x15}
+- {id: x16}
+- {id: x17}
+- {id: x18}
+- {id: x19}
+- {id: x20}
+- {id: x21}
+- {id: x22}
+- {id: x23}
+- {id: x24}
+- {id: x25}
+- {id: x26}
+- {id: x27}
+- {id: x28}
+- {id: x29}
+- {id: x30}

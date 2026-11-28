@@ -512,3 +512,49 @@ both), and PILOT2.md states this.
 - **Note on the C43 memory flags:** all 19 flagged probes are in `merged-n2-k2`. Its growth is a constant +274-276
   MiB from the first probe to the last. That is the second copy's allocation after the post-warmup reference, our
   engine and not the desktop; the estimated desktop level stays 2398 MiB.
+
+### C47: night run 2026-11-27 (branch nightrun-2026-11-27): drift design, NVML energy flag
+- **Reference cell:** native, 20 adapters, Zipf 1.2, max_loras 16, 12 GiB equal_knob (pilot2
+  `native-n20-z1.2-recentred`, 18.58 req/s). One **round** = one dense grid: 5 rates at 4 % steps centred at 18.4
+  (17.01-19.90; ±8 % covers the night-2 drift), 60 s each with the first 15 s excluded, 1 repeat. That gives an
+  isotonic crossing plus a block-bootstrap CI per round, as group B did.
+- **Identical workload every round** (seed 0, order_seed 21). This differs from group B, which used one seed per
+  round: here the question is whether the system drifts, so the workload is held fixed.
+- **Regimes:**
+  - (a) a fresh server per round (one cell each, with the full launch, calibration, high-water, touch and warmup);
+  - (b) one long-lived server, 10 rounds back to back in one cell (new `rounds` option in bench/matrix.py: each round
+    in its own subdirectory, with event keys `b:r<k>`).
+- **Order a01-a04, b, a05-a08 (ABA):** a time-of-night trend shows in (a) on both sides of (b), so it cannot be
+  mistaken for a server-state effect.
+- **Telemetry, outside the goodput code:**
+  - `scripts/nightrun/telemetry.py`, every 2 s: NVML temperature, clocks, power, energy counter, utilization,
+    memory, throttle reasons and pstate; /proc/meminfo free memory and page cache; CPU busy/steal; /proc/cpuinfo
+    MHz; PSI.
+  - `scripts/nightrun/wincounters.ps1`, every ~17 s: per-process Windows GPU-engine utilization, host CPU %,
+    CPU performance % (the actual clock against nominal) and available memory.
+  - `scripts/nightrun/snapshot.sh` (matrix option `snapshot_cmd`), at every cell and round boundary, never inside a
+    probe: top processes and the Windows GPU process list.
+  - The report joins the telemetry to each round by time.
+- **NVML energy (Goal 1b):**
+  - Turned on with `bench.matrix --nvml-energy` (module flag `ENERGY`, off by default). Each open-loop and
+    closed-loop probe then gets an `energy` key in its summary. Nothing in goodput reads it, and with the flag off
+    the code path is unchanged (tests/test_energy.py).
+  - `nvmlDeviceGetTotalEnergyConsumption` (mJ) is read once just before and once just after `run_plan`. A 50 ms
+    thread integrates `nvmlDeviceGetPowerUsage` over the same window, giving a second source.
+  - An idle window just before each probe gives idle power (net J/token = power integral minus idle power × window).
+  - J per output token = window energy ÷ completion tokens of all successful requests in the window (warm-up
+    seconds and drain included). J per request uses the same window.
+- **Counter quirk found before the run** (idle, `results/nightrun-2026-11-27/nvml_counter_check_idle_1745.json`):
+  - On WSL2 (driver 621.24) the counter's rate depends on how often it is read. Read twice over 15 s it gives
+    17.7 W against 18.0 W from power.draw. Polled every 1 s it gives 18.0, every 0.25 s 20.2, every 50 ms 32.1, and
+    every 2 ms 76.8.
+  - Polled continuously, it updates every ~0.104 s.
+  - So the meter never polls the counter: two reads per window. The 2 s telemetry sidecar's reads are within the
+    unbiased range.
+- **Energy sweep:** closed loop at concurrency 4 / 16 / 64 (64 = max_batch_size, saturated), 60 s each with 10 s
+  warm, on the regime-(b) server after its rounds. This is the only GPU time added for 1b.
+
+### C48: drift extension after Goal 2
+After Goal 2 (CPU-side, GPU idle), more regime-(a) rounds (`matrices/nightrun-ext.yaml`, same cell and workload)
+run until 07:00. Night 2's slow rounds came at 01:14-01:38 and around 04:00-05:00 PST, and the core ABA block ends
+~00:40. Without the extension, the verdict could miss a time-of-night effect.
