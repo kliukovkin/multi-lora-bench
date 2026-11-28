@@ -12,7 +12,7 @@ and C48.
     use it, so the real load was x % above nominal and the SLOs were x % tighter.
   - That growth is the whole "drift": nominal goodput fell 18.64 → 18.46, attainment at 19.14 fell 0.82 → 0.56 and
     TPOT rose 4 %. Clock-corrected goodput is flat at 19.54–19.60 real req/s.
-  - Windows' NTP sync at 05:32 fixed the clock, and the cell then ran WFAST. Details: Verdict, C50–C52.
+  - Windows' NTP sync at 05:32 fixed the clock, and the cell then measured 19.69–19.73 req/s (w01–w05, correct clock). Details: Verdict, C50–C52.
   - Thermal, WSL2 memory and page cache, server state and background load are not the cause. Desktop GPU use
     coincides with two short dips (b:r07, b:r08).
   - **Every absolute number from this box may carry an unknown clock error** ("Needs the author" 2).
@@ -36,7 +36,7 @@ and C48.
 | Goal 1 extension (C48) | 01:02–05:10 | `matrices/nightrun-ext.yaml`, fresh-server rounds x01… | 30 rounds x01–x30, 01:06–05:10, all valid. No foreign GPU process, no guard trip. Goodput 18.45–18.54, drifting down; attainment at 19.14 0.78 → 0.56 (see the hourly table). The 30 cells finished at 05:10 and no further GPU work was started (C49) |
 | C50 sidecar test | 05:21–05:47 | `matrices/nightrun-sidecar-y0{1,2,3}.yaml`: one round each with the 2 s telemetry sidecar off / on / off | 3 rounds, valid. Exposed the 05:32 speed-up and the guest clock error |
 | C51 | 05:47–05:56 | `matrices/nightrun-post.yaml` z01 (old grid, sidecars on) | z01 valid, above the grid (≥ 19.90). z02 was interrupted at 05:56 when switching to C52; its partial dir is kept |
-| C52 | 05:57–WEND | `matrices/nightrun-post2.yaml` w01…: grid recentred at 19.6 (18.12–21.20), sidecars on | WSUMMARY |
+| C52 | 05:57–06:39 | `matrices/nightrun-post2.yaml` w01…: grid recentred at 19.6 (18.12–21.20), sidecars on | 5 rounds w01–w05, all valid: goodput 19.69–19.73, clock error ≈ 0 (no wall steps; NVML ratio 1.003–1.006) |
 
 **Reference cell:** native vLLM, 20 adapters, Zipf 1.2, 16 slots (max_loras 16). Night 2 measured it at 18.58
 [18.56–18.63] (`native-n20-z1.2-recentred`).
@@ -182,7 +182,30 @@ the clock, the reference cell does not drift. Details are in C52.
   - Per round it is 19.42–19.72 (sd 0.048; dips excluded, `results/nightrun-2026-11-27/clock.md`).
   - Spearman ρ vs time is +0.27, against −0.92 nominal.
 - This first-order view keeps the fast-clock SLOs, which are x % tighter in real terms.
-- WRESULT
+**With the clock fixed (y03, z01, w01–w05; 05:41–06:39):**
+- The w rounds measured the cell directly, on a grid recentred at 19.6:
+  - goodput 19.69–19.73 req/s, all five crossings ok;
+  - CIs within 19.65–20.24.
+- That is 0.5–1 % above the first-order corrected night values. This fits, because the night's SLOs were x %
+  tighter in real time.
+- Night 2's 18.58 for this cell (`native-n20-z1.2-recentred`) matches tonight's nominal 18.6 at x ≈ 5 %. So it
+  is consistent with a ~5 % fast clock on night 2 as well; it is not proof.
+
+| round | start PST | clock x (steps / NVML) | goodput [95 % CI] | TPOT p50 @ lowest rate ms | grid |
+|---|---|---|---|---|---|
+| y01 | 05:24 | — / 6.3 % | 18.48 [18.44–18.75] | 21.67 | 17.01–19.90 |
+| y02 | 05:32 | 2.3 % / 1.8 % | 19.24 [19.19–19.52] | 18.37 | 17.01–19.90 |
+| y03 | 05:41 | — / −0.7 % | ≥ 19.90 (above grid) | 18.16 | 17.01–19.90 |
+| z01 | 05:50 | 0.0 % / −0.4 % | ≥ 19.90 (846/1000 boot above grid) | 17.94 | 17.01–19.90 |
+| w01 | 05:59 | 0.0 % / −0.4 % | 19.69 [19.65–19.91] | 20.06 | 18.12–21.20 |
+| w02 | 06:07 | 0.0 % / −0.3 % | 19.69 [19.65–19.91] | 20.00 | 18.12–21.20 |
+| w03 | 06:16 | 0.0 % / −0.4 % | 19.72 [19.66–20.07] | 20.09 | 18.12–21.20 |
+| w04 | 06:24 | 0.0 % / −0.6 % | 19.71 [19.65–20.01] | 20.00 | 18.12–21.20 |
+| w05 | 06:33 | 0.0 % / −0.4 % | 19.73 [19.66–20.24] | 20.00 | 18.12–21.20 |
+
+- y01 and y03 ran without the telemetry sidecar, so they have no step estimate.
+- The w rounds' TPOT is at 18.12 req/s, not 17.01.
+- Over the 40 min of w rounds, goodput moves +0.2 %.
 
 **What this does to the earlier candidates:**
 - None of them is needed.
@@ -374,7 +397,7 @@ energy is in each probe summary (`energy` key). Over the night, J/token at 18.40
 **Reading:**
 - **The two NVML sources differ because of the guest clock, not the meter.**
   - Counter ÷ power integral was 0.936–0.955 over the 240 night probes, falling as the clock error grew.
-  - With the clock fixed it is 1.00–1.01 (y03 1.007, z01 1.0045; the w rounds are in the C52 block below).
+  - With the clock fixed it is 1.003–1.007 (y03 1.007, z01 1.0045, w01–w05 1.003–1.006).
   - So the counter and power.draw agree within ~1 %. An external meter is still the only ground truth.
 - **What is clock-independent:**
   - J per output token and J per request **from the counter**: GPU-integrated energy over a token or request count.
