@@ -7,12 +7,13 @@ and C48.
 
 ## Bottom line
 
-- **Drift: cause found.**
-  - The WSL2 guest clock (`tsc`) ran **5.0 % fast at 22:00, rising to 6.2 % by 05:00**. All pacing and latencies
+- **Drift: a dominant explanation, quantitatively consistent (a residual is not excluded).**
+  - The WSL2 guest clock (`tsc`) ran **~5–6 % fast at 22:00, rising to ~6.5–7 % by 05:00** (two estimates). All pacing and latencies
     use it, so the real load was x % above nominal and the SLOs were x % tighter.
-  - That growth is the whole "drift": nominal goodput fell 18.64 → 18.46, attainment at 19.14 fell 0.82 → 0.56 and
-    TPOT rose 4 %. Clock-corrected goodput is flat at 19.54–19.60 real req/s.
-  - Windows' NTP sync at 05:32 fixed the clock, and the cell then measured 19.69–19.73 req/s (w01–w05, correct clock). Details: Verdict, C50–C52.
+  - That growth accounts for most of the "drift": nominal goodput fell 18.64 → 18.46, attainment at 19.14 fell
+    0.82 → 0.56 and TPOT rose 4 %. Clock-corrected goodput is 19.65–19.76 real req/s by hour (first order, still
+    +0.4 % over the night), against 19.69–19.73 measured once the clock was right.
+  - Windows' NTP sync at 05:32 fixed the clock. Details: Verdict, C50–C52.
   - Thermal, WSL2 memory and page cache, server state and background load are not the cause. Desktop GPU use
     coincides with two short dips (b:r07, b:r08).
   - **Every absolute number from this box may carry an unknown clock error** ("Needs the author" 2).
@@ -132,10 +133,11 @@ Across the 48 rounds goodput ranges 18.34–18.77 (sd 0.080). Regime (a): n 38, 
 
 ### Verdict
 
-**Cause found: the WSL2 guest clock.** It ran 5.0–6.2 % fast against real time all night. The slow "drift" is that
+**Dominant explanation: the WSL2 guest clock.** It ran ~5–7 % fast against real time all night. Most of the slow "drift" is that
 error growing. Thermal, WSL2 memory or page cache, server state and background load are not the cause, though
 desktop GPU use coincides with two short dips. The drift reproduces only as a measurement artefact. Corrected for
-the clock, the reference cell does not drift. Details are in C52.
+the clock, the reference cell shows no downward drift: corrected goodput is within ±0.5 % and matches the rounds
+with a correct clock. A small residual is not excluded (see the caveats below). Details are in C52.
 
 **How it was found** (05:20–06:00, after the red-team pass; C50–C52):
 1. **A test of the energy sidecar (C50).**
@@ -155,40 +157,48 @@ the clock, the reference cell does not drift. Details are in C52.
 4. **The NVML ratio is an independent clock check.** The counter is integrated by the GPU. The power integral
    multiplies NVML power samples by guest `time.monotonic` intervals. So counter ÷ integral = real time ÷ guest
    time.
-   - Per round, this estimate and the telemetry-step estimate correlate at r = 0.94. The NVML estimate is
-     0.3 points higher on average.
+   - Per round, this estimate and the telemetry-step estimate correlate at r = 0.94, but much of that is the shared
+     time trend; detrended it is r = 0.46. The NVML estimate is 0.4 points lower on average.
+   - With the clock fixed the ratio is 1.003–1.007, not 1.000. So the NVML estimate has a ~0.4–0.7 % offset of
+     its own, the same size as the gap between the two estimates.
    - With the clock fixed, the ratio is 1.00–1.01 (y03, z01, w-rounds).
 
 **Why it looks like drift:**
 - `time.monotonic` paces the open-loop sends and times every latency.
 - With the guest clock x % fast, "17.01 req/s" really offered 17.01 × (1 + x) req/s.
 - Every latency was also read x % long, so the 1 s TTFT and 50 ms TPOT SLOs were x % tighter in real time.
-- x grew from 5.0 % to 6.2 % over the night, so the same nominal cell got slightly harder every hour.
+- x grew by about 1.4 points over the night (steps 5.6 → 7.0 %, NVML 5.2 → 6.7 %), so the same nominal cell got
+  slightly harder every hour.
 
 **Clock error and clock-corrected goodput by hour** (rounds b:r07–r09 with desktop GPU use excluded):
 
-| hour PST | rounds | guest clock fast by (telemetry steps) | same, from NVML ratio | goodput, nominal | goodput × (1 + x), real req/s |
+| hour PST | rounds | guest clock fast by (telemetry steps) | same, from NVML ratio | goodput, nominal | goodput × (1 + x steps), real req/s |
 |---|---|---|---|---|---|
-| 22:00 | 7 | 5.05 % | 5.17 % | 18.64 | 19.58 |
-| 23:00 | 5 | 5.06 % | 5.33 % | 18.60 | 19.54 |
-| 00:00 | 3 | 5.43 % | 5.67 % | 18.54 | 19.54 |
-| 01:00 | 7 | 5.62 % | 5.94 % | 18.50 | 19.54 |
-| 02:00 | 7 | 5.83 % | 6.23 % | 18.49 | 19.56 |
-| 03:00 | 8 | 6.05 % | 6.42 % | 18.47 | 19.58 |
-| 04:00 | 7 | 6.12 % | 6.51 % | 18.46 | 19.59 |
-| 05:00 | 1 | 6.16 % | 6.65 % | 18.46 | 19.60 |
+| 22:00 | 7 | 5.62 % | 5.17 % | 18.64 | 19.69 |
+| 23:00 | 5 | 5.63 % | 5.33 % | 18.60 | 19.65 |
+| 00:00 | 3 | 6.09 % | 5.67 % | 18.54 | 19.66 |
+| 01:00 | 7 | 6.34 % | 5.94 % | 18.50 | 19.67 |
+| 02:00 | 7 | 6.60 % | 6.23 % | 18.49 | 19.71 |
+| 03:00 | 8 | 6.89 % | 6.42 % | 18.47 | 19.74 |
+| 04:00 | 7 | 6.97 % | 6.51 % | 18.46 | 19.75 |
+| 05:00 | 1 | 7.02 % | 6.65 % | 18.46 | 19.76 |
 
-- To first order (real rate = nominal × (1 + x)), goodput is **flat at 19.54–19.60 real req/s all night**.
-  - Per round it is 19.42–19.72 (sd 0.048; dips excluded, `results/nightrun-2026-11-27/clock.md`).
+- To first order (real rate = nominal × (1 + x steps)), goodput is **19.65–19.76 real req/s by hour**, with no
+  downward trend.
+  - Per round it is 19.51–19.85 (sd 0.060; dips excluded, `results/nightrun-2026-11-27/clock.md`).
+  - It rises +0.4 % over the night. That could be over-correction, since the NVML estimate is 0.4 points lower,
+    or a small real effect.
   - Spearman ρ vs time is +0.27, against −0.92 nominal.
 - This first-order view keeps the fast-clock SLOs, which are x % tighter in real terms.
 **With the clock fixed (y03, z01, w01–w05; 05:41–06:39):**
 - The w rounds measured the cell directly, on a grid recentred at 19.6:
   - goodput 19.69–19.73 req/s, all five crossings ok;
   - CIs within 19.65–20.24.
-- That is 0.5–1 % above the first-order corrected night values. This fits, because the night's SLOs were x %
-  tighter in real time.
-- Night 2's 18.58 for this cell (`native-n20-z1.2-recentred`) matches tonight's nominal 18.6 at x ≈ 5 %. So it
+- That agrees with the first-order corrected night values (19.65–19.76) to within ±0.4 %. The first-order view
+  corrects the rate only. The night's SLOs were also ~6 % tighter in real time. That effect is not modelled,
+  and it would push the corrected night values down. So the close match suggests the rate term dominates.
+- Speculative: night 2's 18.58 for this cell (`native-n20-z1.2-recentred`) matches tonight's nominal 18.6 at
+  x ≈ 5–6 %. So it
   is consistent with a ~5 % fast clock on night 2 as well; it is not proof.
 
 | round | start PST | clock x (steps / NVML) | goodput [95 % CI] | TPOT p50 @ lowest rate ms | grid |
@@ -221,8 +231,26 @@ the clock, the reference cell does not drift. Details are in C52.
     the dips are a separate,
     desktop-side effect. The mechanism is unverified.
 
+**Caveats (second red-team pass):**
+- **The night-time evidence that `time.monotonic` ran fast is inferred.**
+  - The telemetry steps are wall-clock (CLOCK_REALTIME) steps. They would also appear with a correct monotonic
+    clock and a drifting realtime offset.
+  - The direct check of monotonic against host time was made only after the fix (05:56).
+  - The NVML ratio supports monotonic being fast during the night. That argument assumes the counter-vs-power.draw
+    calibration did not change with GPU state, and it carries the 0.4–0.7 % offset noted above.
+  - The load generator paces and times everything with `time.perf_counter()`, which is CLOCK_MONOTONIC
+    (`bench/loadgen/runner.py`, `closed.py`). So a fast monotonic clock affects every probe.
+- **Quantitative check, using the fixed-clock TPOT-vs-rate slope (~1.9–2.7 ms per req/s in z01 and w01):**
+  - The rate term plus the clock term predict the 05:32 TPOT drop (21.67 → 18.16 ms) to within ~0.4 ms.
+  - They predict a01's 20.67 ms as ~20.6 ms.
+  - They predict only ~+3.6–3.9 % of the night's +5.2 % TPOT rise. About 1.3 points are unexplained.
+- **The b:r07/b:r08 dips are not explained by the clock.**
+- **The first version of `nightrun_clock.py` had the wrong denominator** in the step estimate (2N − step instead
+  of 2N + step). It understated x by about x², and the red team found it. The figures here are from the fixed
+  script.
+
 **Relation to night 2:**
-- Night 2's up-to-8 % swings (PILOT2.md caveats) are plausibly the same mechanism: a guest clock error that changes
+- Speculative: night 2's up-to-8 % swings (PILOT2.md caveats) could be the same mechanism, a guest clock error that changes
   during the night.
 - Night 2 recorded no host timestamps, so this cannot be checked.
 - Unless the clock was checked, every absolute rate and latency from this box is in guest seconds (see "Needs the
@@ -401,14 +429,14 @@ energy is in each probe summary (`energy` key). Over the night, J/token at 18.40
   - So the counter and power.draw agree within ~1 %. An external meter is still the only ground truth.
 - **What is clock-independent:**
   - J per output token and J per request **from the counter**: GPU-integrated energy over a token or request count.
-- **What is clock-affected, by the factor 1 + x with x = 5.0–6.2 %:**
+- **What is clock-affected, by the factor 1 + x with x ≈ 5–7 %:**
   - counter mean power, which divides by a guest-time window: understated by x;
   - every power-integral J, which multiplies by guest-time intervals: overstated by x;
   - the real load, which was x % above the nominal rate.
-  - Example: the open-loop 18.40 row really ran at ~19.4 req/s and ~256 W.
+  - Example: the open-loop 18.40 row really ran at ~19.5 req/s and ~258 W.
 - **J per token falls with load.**
   - Closed loop: 0.375 J/token at concurrency 4, 0.163 at 16 and 0.101 at 64, a 3.7× range. Mean power rose only
-    191 → 245 W (nominal; ×1.052 real at 23:45).
+    191 → 245 W (nominal; ×1.05–1.06 real at 23:45).
   - Open-loop grid near the knee: 0.115 → 0.106 J/token from 17 to 20 nominal req/s.
   - Over the night J/token at 18.40 moves 0.1102 → 0.1093. Its real load rose slightly as x grew, so this is not a
     clean drift measure.
@@ -450,7 +478,7 @@ and `:537-541`, dLoRA `vllm/worker/worker.py:98-106` and `:601-606`).
      already at ~90 %). Only the Windows counters caught it. If night 2's slow rounds had desktop use, nothing then
      would have shown it.
 2. **Guest clock error (most important).**
-   - All night the WSL2 guest clock ran 5.0–6.2 % fast, and absolute rates and latencies are in guest seconds.
+   - All night the WSL2 guest clock ran ~5–7 % fast, and absolute rates and latencies are in guest seconds.
    - Windows' NTP sync at 05:32 fixed it. Earlier nights recorded no host time, so their error is unknown and may
      have changed during a night. That is a plausible cause of night 2's 8 % swings.
    - What it affects in PILOT.md and PILOT2.md:

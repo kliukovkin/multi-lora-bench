@@ -623,3 +623,8 @@ run until 07:00. Night 2's slow rounds came at 01:14-01:38 and around 04:00-05:0
   - z01 is kept (old grid, correct clock), and z02 is interrupted at the switch. Partial files are kept.
 - **Not corrected in place.** No earlier result file is changed. NIGHTRUN.md gives a first-order clock-corrected
   view: real rate = nominal × (1 + x).
+- **Correction (06:45, second red-team pass).** The per-hour step estimates above came from a script with the wrong
+  denominator, which understated x by about x². Fixed values: guest fast by 5.62 % (22:00) → 7.02 % (05:00) from the
+  steps, and 5.17 → 6.65 % from the NVML ratio. Clock-corrected goodput is 19.65-19.76 by hour; the w01-w05 rounds
+  with a correct clock measured 19.69-19.73. The case that monotonic itself ran fast during the night rests on the
+  NVML ratio plus the post-fix check (NIGHTRUN.md, Verdict caveats).

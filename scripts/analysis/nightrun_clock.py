@@ -2,7 +2,8 @@
 
 Two independent estimates of x = how fast the WSL2 guest clock ran against real time:
   * telemetry steps: telemetry.py targets a 2 s guest-wall period; backward wall-clock steps show up as short
-    intervals. x = -sum(steps) / (guest wall elapsed - sum(steps)) over the round's window.
+    intervals. each loop iteration takes 2 s of guest monotonic time, and the wall clock (kept on real time by the steps)
+    advances 2N + sum(steps), so x = -sum(steps) / (2N + sum(steps)) over the round's window.
   * NVML: counter J (integrated on the GPU) / power-integral J (NVML power x guest time.monotonic intervals)
     = real time / guest time, so x = 1/ratio - 1, averaged over the round's probes.
 First-order correction: real rate = nominal rate x (1 + x) (the SLOs stay x % tighter in real time).
@@ -51,7 +52,7 @@ def x_steps(t0, t1):
             continue
         d = dt[m]
         step = np.where(np.abs(d - 2.0) > 0.2, d - 2.0, 0.0).sum()
-        return -step / (len(d) * 2.0 - step)
+        return -step / (len(d) * 2.0 + step)   # monotonic elapsed 2N; real = guest wall elapsed = 2N + step (step < 0)
     return None
 
 
