@@ -115,7 +115,7 @@ def join_telemetry(rounds):
             tot = 0.0
             for pid, eng in (w.get("gpu") or {}).items():
                 name = pid.split(":", 1)[1] if ":" in pid else ""
-                if name.lower().startswith("vmmem"):
+                if name.lower().startswith(("vmmem", "vmwp")):   # our engine: the WSL VM worker
                     continue
                 u = sum(eng.values())
                 tot += u

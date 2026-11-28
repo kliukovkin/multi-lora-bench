@@ -1,6 +1,6 @@
 # Night run 2026-11-27 (Goal 1): Windows-host sampler, one JSON line per sample on stdout (every 15 s).
 # Per-process GPU engine utilization (all engine types, summed per pid, > 0.5 %), host CPU time, CPU performance
-# (% of nominal clock; > 100 = boost), available memory. Our engine appears as the WSL VM's process.
+# (% of nominal clock; > 100 = boost), available memory. Our engine appears as the WSL VM worker process (vmwp).
 $ErrorActionPreference = 'SilentlyContinue'
 $ctrs = '\GPU Engine(*)\Utilization Percentage', '\Processor(_Total)\% Processor Time',
         '\Processor Information(_Total)\% Processor Performance', '\Memory\Available MBytes'

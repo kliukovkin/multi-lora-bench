@@ -1,0 +1,46 @@
+{
+  "cell": "a06",
+  "kv": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 1072,
+    "block_size": 64,
+    "kv_tokens": 68608,
+    "kv_gib": 7.328
+  },
+  "calibration": {
+    "attempt": 0,
+    "log": "server.log",
+    "knobs": {
+      "gpu_memory_utilization": 0.7537
+    },
+    "budget_adjust_gib": 0.0,
+    "ready_footprint_gib": 11.942,
+    "loaded_peak_footprint_gib": 12.646,
+    "calibrated_on": "loaded_peak",
+    "footprint_gib": 12.646,
+    "error_gib": 0.646,
+    "startup_s": 25.3,
+    "kv": {
+      "source": "/metrics vllm:cache_config_info",
+      "num_gpu_blocks": 1072,
+      "block_size": 64,
+      "kv_tokens": 68608,
+      "kv_gib": 7.328
+    }
+  },
+  "prep": {},
+  "error": "GuardTripped: /home/rogger/multi-lora-bench/results/20261128T075744Z_vllm_nightrun-drift-a06/warmup: GPU utilization 9% while our engine was idle > 5.0%",
+  "kv_final": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 1072,
+    "block_size": 64,
+    "kv_tokens": 68608,
+    "kv_gib": 7.328
+  },
+  "postrun_guard": {
+    "tripped": false,
+    "reasons": [],
+    "residual_mib": 66,
+    "mem_limit_mib": 768
+  }
+}
