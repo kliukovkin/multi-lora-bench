@@ -1,0 +1,41 @@
+name: b2-rehearsal
+description: >-
+  Paper 1, stage B2 rehearsal (A100 80 GB, Qwen3-8B, vLLM 0.34.0): one round of every cell type of the main
+  run with a coarse search, to find the knees and to exercise launch, merged copies and the guard on this box.
+  Not paper numbers.
+defaults:
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 201
+  ttft_slo: 1.0
+  tpot_slo: 0.05
+  drain_timeout_s: 120
+  cold_probe: false
+  throughput: null
+  engine_config:
+    memory_arm: equal_knob
+    gpu_budget_gib: 72.0
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 128
+  dense:
+    coarse: {lo: 4, hi: 16, duration: 45, rel_precision: 0.15, max_probes: 8}
+    grid_points: 4
+    step: 0.05
+    repeats: 1
+    duration: 60
+    exclude_first: 15
+    order_seed: 201
+    n_boot: 1000
+    min_requests: 30
+  wall_cap_min: 50
+cells:
+- {id: base, engine: vllm, n_adapters: 1, sampler: uniform, engine_config: {baseline: base}}
+- {id: native-n1, engine: vllm, n_adapters: 1, sampler: uniform}
+- {id: merged-n1, engine: vllm, n_adapters: 1, sampler: uniform, high_water: false, engine_config: {baseline: merged}}
+- {id: native-n128-z0.8-ml16, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 16}}
+- {id: native-n128-z0.8-ml64, engine: vllm, n_adapters: 128, sampler: "zipf:0.8", engine_config: {max_loras: 64}}
+- {id: native-n2, engine: vllm, n_adapters: 2, sampler: uniform}
+- {id: merged-n2-k2, engine: vllm, n_adapters: 2, sampler: uniform, high_water: false,
+   engine_config: {baseline: merged, copies: 2}}
