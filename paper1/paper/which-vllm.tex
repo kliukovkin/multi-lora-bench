@@ -78,7 +78,7 @@ Artifact & Name given by the authors & What the artifact runs \\
 \midrule
 S-LoRA [RUN] & ``vLLM-packed'': merged weights, several vLLM workers on one GPU under MPS (paper) & $N$ separate vLLM API servers, all loading the same unmodified base model; GPU memory split evenly \\
 Punica [RUN] & ``vLLM (w/o LoRA)'' (figure); \texttt{vllm\_backbone} (code); vLLM (README text) & one engine, base model with dummy weights, no adapter; a batch holds requests of one adapter id, as in the harness's other baselines \\
-dLoRA [CODE] & ``vLLM'' (paper abstract, evaluation guide) & full copies of the base model inside each worker of a fork of vLLM 0.1.4; 4 copies (7B) or 2 resident on the GPU, others kept in host memory; one forward pass per copy in turn \\
+dLoRA [CODE] & ``vLLM (uniform allocation)'': independent full-model instances representing merged LoRA models, with uniform resource allocation and host--GPU model weight swapping when GPU memory is insufficient (authors' wording) & full copies of the base model inside each worker of a fork of vLLM 0.1.4; 4 copies (7B) or 2 resident on the GPU, others kept in host memory; one forward pass per copy in turn \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -121,6 +121,8 @@ Uniform & 12 & 92 & 446--448 \\
 \subsection{dLoRA: replicated models in a forked engine}
 
 dLoRA ships a modified copy of vLLM 0.1.4 with three execution types; its evaluation guide maps type 1 (\texttt{REPLICATED}) to ``vLLM''. In that mode each worker holds $\texttt{num\_models}/\texttt{num\_groups}$ full copies of the base model, keeps a hard-coded number on the GPU (4 if the model name contains ``7b'', otherwise 2), and moves a copy between host and GPU when a request needs a non-resident one. Copies with pending requests are executed one after another within a step. In the guide's end-to-end setting (128 models in 32 groups, or 32 in 8 for 70B) a worker holds four copies, so for 7B all are resident and nothing moves; movement between host and GPU occurs for 13B and 70B, and for 7B in the scaling experiment at 64 and 128 models. All three execution types, the proposed system included, are launched with dummy base weights. We did not execute this artifact: its scripts assume a Slurm cluster with up to 32 GPUs.
+
+The dLoRA authors read this description and confirmed it as consistent with the intended design. In their words, the baseline, called ``vLLM (uniform allocation)'' in the paper, represents the conventional way to serve several LoRA models with vLLM at a time when the release dLoRA was built on had no native multi-LoRA support: each LoRA model is treated as an independent LLM with its adapter conceptually merged into the base model, and resources are allocated uniformly. Copies of the base model with dummy weights stand for the merged models, because merged inference has the same architecture, computational cost and weight memory footprint as the base model. They also point out that the absence of weight swapping in the 7B end-to-end experiment is stated in Section~7.2 of their paper.
 
 \section{Version Sensitivity of a Published Baseline}\label{sec:version}
 
@@ -278,7 +280,7 @@ The version result in \S\ref{sec:version} is a deterministic start-up behaviour 
 
 Scripts, pinned environments, raw logs and per-request latencies: \url{https://github.com/kliukovkin/multi-lora-bench} (directory \texttt{paper1/}). Package pins needed to run 2023 vLLM releases today (Python 3.10, matching torch, xformers and transformers versions) are listed in the repository.
 
-\paragraph{Right of reply.} The authors of the three artifacts were sent this text before posting and asked to correct it.
+\paragraph{Right of reply.} The authors of the three artifacts were sent this text before posting and asked to correct it. The dLoRA authors replied; their description of the baseline is used in Table~\ref{tab:identity} and \S\ref{sec:identity}. We thank Bingyang Wu for checking our reading of the dLoRA artifact.
 
 \paragraph{Use of AI tools.} The author used a large language model assistant (Claude, Anthropic) for writing and reviewing the run scripts, for operating the rented machines, and for drafting parts of the text. The author checked the results and takes full responsibility for the content.
 
