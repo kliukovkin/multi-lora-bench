@@ -1,0 +1,483 @@
+name: b2-main
+description: 'Paper 1, stage B2 main run: 5 rounds x 8 baseline configurations, Qwen3-8B, A100 80 GB, vLLM 0.34.0, grid centred on the rehearsal knee; last 3 cells repeat round 1''s seed. Edited 2026-12-05
+  06:55 UTC: grid centres lowered for cells not yet run (many crossings fell below the grid), ml64 and merged-n2-k2 dropped from rounds 4-5, cells with suffix b repeat a below-grid cell with the same seed
+  and a lower grid.'
+defaults:
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 201
+  ttft_slo: 1.0
+  tpot_slo: 0.05
+  drain_timeout_s: 120
+  cold_probe: false
+  throughput: null
+  engine_config:
+    memory_arm: equal_knob
+    gpu_budget_gib: 72.0
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 128
+  dense:
+    coarse:
+      lo: 4
+      hi: 16
+      duration: 45
+      rel_precision: 0.15
+      max_probes: 8
+    grid_points: 5
+    step: 0.05
+    repeats: 1
+    duration: 60
+    exclude_first: 15
+    order_seed: 0
+    n_boot: 1000
+    min_requests: 30
+  wall_cap_min: 40
+cells:
+- id: base-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 301
+    grid_centre: 14.44
+- id: native-n1-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 301
+    grid_centre: 11.81
+- id: merged-n1-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 301
+    grid_centre: 14.46
+- id: native-n128-z0.8-ml16-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 301
+    grid_centre: 4.56
+- id: native-n128-z0.8-ml32-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 32
+  dense:
+    order_seed: 301
+    grid_centre: 4.97
+- id: native-n128-z0.8-ml64-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 64
+  dense:
+    order_seed: 301
+    grid_centre: 5.42
+- id: native-n2-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 301
+    grid_centre: 11.81
+- id: merged-n2-k2-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 301
+    grid_centre: 9.11
+- id: native-n1-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 302
+    grid_centre: 11.81
+- id: merged-n1-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 302
+    grid_centre: 14.46
+- id: native-n128-z0.8-ml16-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 302
+    grid_centre: 4.56
+- id: native-n128-z0.8-ml32-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 32
+  dense:
+    order_seed: 302
+    grid_centre: 4.97
+- id: native-n128-z0.8-ml64-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 64
+  dense:
+    order_seed: 302
+    grid_centre: 5.42
+- id: native-n2-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 302
+    grid_centre: 11.81
+- id: merged-n2-k2-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 302
+    grid_centre: 9.11
+- id: base-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 302
+    grid_centre: 14.44
+- id: merged-n1-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 303
+    grid_centre: 14.46
+- id: native-n128-z0.8-ml16-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 303
+    grid_centre: 4.56
+- id: native-n128-z0.8-ml32-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 32
+  dense:
+    order_seed: 303
+    grid_centre: 4.97
+- id: native-n128-z0.8-ml64-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 64
+  dense:
+    order_seed: 303
+    grid_centre: 5.42
+- id: native-n2-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 303
+    grid_centre: 11.81
+- id: merged-n2-k2-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 303
+    grid_centre: 8.2
+- id: base-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 303
+    grid_centre: 14.0
+- id: native-n1-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 303
+    grid_centre: 10.8
+- id: native-n128-z0.8-ml16-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 304
+    grid_centre: 4.05
+- id: native-n128-z0.8-ml32-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 32
+  dense:
+    order_seed: 304
+    grid_centre: 5.3
+- id: native-n2-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 304
+    grid_centre: 10.9
+- id: base-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 304
+    grid_centre: 14.0
+- id: native-n1-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 304
+    grid_centre: 10.8
+- id: merged-n1-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 304
+    grid_centre: 14.0
+- id: native-n128-z0.8-ml32-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 32
+  dense:
+    order_seed: 305
+    grid_centre: 5.3
+- id: native-n2-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 305
+    grid_centre: 10.9
+- id: base-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 305
+    grid_centre: 14.0
+- id: native-n1-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 305
+    grid_centre: 10.8
+- id: merged-n1-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 305
+    grid_centre: 14.0
+- id: native-n128-z0.8-ml16-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 305
+    grid_centre: 4.05
+- id: base-r1-rep
+  engine: vllm
+  seed: 301
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 301
+    grid_centre: 14.0
+- id: native-n1-r1-rep
+  engine: vllm
+  seed: 301
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 301
+    grid_centre: 10.8
+- id: native-n128-z0.8-ml16-r1-rep
+  engine: vllm
+  seed: 301
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 301
+    grid_centre: 4.05
+- id: native-n128-z0.8-ml16-r1b
+  engine: vllm
+  seed: 301
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 301
+    grid_centre: 4.05
+- id: native-n128-z0.8-ml16-r2b
+  engine: vllm
+  seed: 302
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 302
+    grid_centre: 4.05
+- id: native-n128-z0.8-ml16-r3b
+  engine: vllm
+  seed: 303
+  n_adapters: 128
+  sampler: zipf:0.8
+  engine_config:
+    max_loras: 16
+  dense:
+    order_seed: 303
+    grid_centre: 4.05
+- id: native-n1-r2b
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  dense:
+    order_seed: 302
+    grid_centre: 10.8
+- id: merged-n1-r2b
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+  dense:
+    order_seed: 302
+    grid_centre: 14.0
+- id: base-r2b
+  engine: vllm
+  seed: 302
+  n_adapters: 1
+  sampler: uniform
+  engine_config:
+    baseline: base
+  dense:
+    order_seed: 302
+    grid_centre: 14.0
+- id: native-n2-r2b
+  engine: vllm
+  seed: 302
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 302
+    grid_centre: 10.9

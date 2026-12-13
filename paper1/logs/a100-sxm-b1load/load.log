@@ -1,0 +1,57 @@
+== start 2026-12-04T21:12:40Z
+NVIDIA A100-SXM4-80GB, 81920 MiB, 595.112.07
+SLORA_COMMIT c1ddf488781ea7f551cd0bb07bfd097124c93411
+STREAM_PATCH_LINES 1
+PORT8001 free
+== vllm 0.2.4 2026-12-04T21:12:45Z
+IMPORT_OK vllm 0.2.4 torch 2.1.1+cu121
+WARNING 12-04 21:14:37 ray_utils.py:35] Failed to import Ray with ModuleNotFoundError("No module named 'ray.air.util.torch_dist'"). For distributed inference, please install Ray with `pip install ray pandas pyarrow`.
+Using Python 3.10.22 environment at: /root/venv
+MPS up
+CELL_START v024_n1_s42 elapsed_s:129
+LAUNCH v024_n1_s42 N:1 blocks: 7970  serving: 1 mps: on gpu_used: 77447
+EXIT v024_n1_s42 0 CELL v024_n1_s42 completed 3000 of 3000 timed_out False thr 7.23 avg_lat 84.53 avg_first 84.53 attain 0.022 first_chunk_p50 88.56 status {"8000:200":3000} errors 0
+CELL_START v024_n2_s42 elapsed_s:593
+LAUNCH v024_n2_s42 N:2 blocks: 3151 3151  serving: 2 mps: on gpu_used: 77542
+EXIT v024_n2_s42 0 CELL v024_n2_s42 completed 3000 of 3000 timed_out False thr 9.186 avg_lat 28.5 avg_first 28.5 attain 0.082 first_chunk_p50 27.57 status {"8000:200":1485,"8001:200":1515} errors 0
+CELL_START v024_n4_s42 elapsed_s:958
+LAUNCH v024_n4_s42 N:4 blocks: 666 666 666 666  serving: 4 mps: on gpu_used: 75684
+EXIT v024_n4_s42 0 CELL v024_n4_s42 completed 3000 of 3000 timed_out False thr 6.181 avg_lat 100.06 avg_first 100.06 attain 0.0143 first_chunk_p50 98.54 status {"8000:200":766,"8001:200":719,"8003:200":761,"8002:200":754} errors 0
+CELL_START v024_n5_s42 elapsed_s:1481
+LAUNCH v024_n5_s42 N:5 blocks: 199 199 199 199 199  serving: 5 mps: on gpu_used: 76037
+EXIT v024_n5_s42 0 CELL v024_n5_s42 completed 1200 of 1200 timed_out False thr 2.534 avg_lat 170.33 avg_first 170.33 attain 0.005 first_chunk_p50 169.44 status {"8000:200":261,"8004:200":253,"8001:200":232,"8003:200":233,"8002:200":221} errors 0
+CELL_START v024_n2_s42_stream elapsed_s:1994
+LAUNCH v024_n2_s42_stream N:2 blocks: 3151 3151  serving: 2 mps: on gpu_used: 77543
+EXIT v024_n2_s42_stream 0 CELL v024_n2_s42_stream completed 3000 of 3000 timed_out False thr 9.134 avg_lat 28.62 avg_first 7.55 attain 0.5323 first_chunk_p50 3.2 status {"8000:200":1485,"8001:200":1515} errors 0
+CELL_START v024_n1_s42_stream elapsed_s:2361
+LAUNCH v024_n1_s42_stream N:1 blocks: 7970  serving: 1 mps: on gpu_used: 77448
+EXIT v024_n1_s42_stream 0 CELL v024_n1_s42_stream completed 3000 of 3000 timed_out False thr 7.232 avg_lat 78.63 avg_first 45.78 attain 0.1837 first_chunk_p50 42.51 status {"8000:200":3000} errors 0
+CELL_START v024_n2_s43 elapsed_s:2814
+LAUNCH v024_n2_s43 N:2 blocks: 3151 3151  serving: 2 mps: on gpu_used: 77543
+EXIT v024_n2_s43 0 CELL v024_n2_s43 completed 3000 of 3000 timed_out False thr 8.727 avg_lat 28.31 avg_first 28.3 attain 0.0823 first_chunk_p50 26.84 status {"8001:200":1550,"8000:200":1450} errors 0
+CELL_START v024_n2_s44 elapsed_s:3197
+LAUNCH v024_n2_s44 N:2 blocks: 3151 3151  serving: 2 mps: on gpu_used: 77543
+EXIT v024_n2_s44 0 CELL v024_n2_s44 completed 3000 of 3000 timed_out False thr 9.155 avg_lat 21.52 avg_first 21.52 attain 0.124 first_chunk_p50 20.68 status {"8000:200":1497,"8001:200":1503} errors 0
+CELL_START v024_n2_s42_nomps elapsed_s:3567
+LAUNCH v024_n2_s42_nomps N:2 blocks: 3151 3151  serving: 2 mps: off gpu_used: 77515
+EXIT v024_n2_s42_nomps 0 CELL v024_n2_s42_nomps completed 3000 of 3000 timed_out False thr 8.261 avg_lat 49.05 avg_first 49.05 attain 0.0267 first_chunk_p50 49.4 status {"8000:200":1485,"8001:200":1515} errors 0
+== vllm 0.2.5 2026-12-04T22:18:41Z
+IMPORT_OK vllm 0.2.5 torch 2.1.2+cu121
+WARNING 12-04 22:20:28 ray_utils.py:35] Failed to import Ray with ModuleNotFoundError("No module named 'ray.air.util.torch_dist'"). For distributed inference, please install Ray with `pip install ray pandas pyarrow`.
+Using Python 3.10.22 environment at: /root/venv
+MPS up
+CELL_START v025_n1_s42 elapsed_s:4080
+LAUNCH v025_n1_s42 N:1 blocks: 7873  serving: 1 mps: on gpu_used: 76679
+EXIT v025_n1_s42 0 CELL v025_n1_s42 completed 3000 of 3000 timed_out False thr 6.869 avg_lat 89.31 avg_first 89.31 attain 0.021 first_chunk_p50 89.96 status {"8000:200":3000} errors 0
+CELL_START v025_n2_s42 elapsed_s:4555
+LAUNCH v025_n2_s42 N:2 blocks: 1349 3  serving: 2 mps: on gpu_used: 38016
+EXIT v025_n2_s42 0 CELL v025_n2_s42 completed 2854 of 3000 timed_out True thr 3.171 avg_lat 9.8 avg_first 9.8 attain 0.349 first_chunk_p50 9.44 status {"8001:200":1369,"8000:200":1485,"8001:exception":146} errors 0
+CELL_START v025_n2_s43 elapsed_s:5514
+LAUNCH v025_n2_s43 N:2 blocks: 1354 3  serving: 2 mps: on gpu_used: 38016
+EXIT v025_n2_s43 0 CELL v025_n2_s43 completed 2770 of 3000 timed_out True thr 3.077 avg_lat 19.52 avg_first 19.52 attain 0.2014 first_chunk_p50 16.54 status {"8000:200":1220,"8001:200":1550,"8000:exception":230} errors 0
+CELL_START v025_n4_s42 elapsed_s:6473
+LAUNCH v025_n4_s42 N:4 blocks: 0 0 0 0  serving: 0 mps: on gpu_used: 41
+EXIT v025_n4_s42 not_run no worker serving
+== done 2026-12-04T23:01:05Z
+Runpod config file not found, please run `runpodctl config` to create it
+pod "8favtwxhs6gkzu" stopped

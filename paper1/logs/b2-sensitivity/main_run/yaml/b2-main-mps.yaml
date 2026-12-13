@@ -1,0 +1,135 @@
+name: b2-main-mps
+description: 'Paper 1, stage B2: merged 2 copies vs native at 2 adapters under the MPS daemon, 5 rounds.'
+defaults:
+  adapters: adapters/qwen_qwen3-8b-r16-all-128
+  input_len: 512
+  output_len: 128
+  seed: 201
+  ttft_slo: 1.0
+  tpot_slo: 0.05
+  drain_timeout_s: 120
+  cold_probe: false
+  throughput: null
+  engine_config:
+    memory_arm: equal_knob
+    gpu_budget_gib: 72.0
+    max_loras: 16
+    max_cpu_loras: 128
+    max_batch_size: 128
+  dense:
+    coarse:
+      lo: 4
+      hi: 16
+      duration: 45
+      rel_precision: 0.15
+      max_probes: 8
+    grid_points: 5
+    step: 0.05
+    repeats: 1
+    duration: 60
+    exclude_first: 15
+    order_seed: 0
+    n_boot: 1000
+    min_requests: 30
+  wall_cap_min: 40
+cells:
+- id: native-n2-mps-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 301
+    grid_centre: 10.9
+- id: merged-n2-k2-mps-r1
+  engine: vllm
+  seed: 301
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 301
+    grid_centre: 13.0
+- id: merged-n2-k2-mps-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 302
+    grid_centre: 13.0
+- id: native-n2-mps-r2
+  engine: vllm
+  seed: 302
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 302
+    grid_centre: 10.9
+- id: native-n2-mps-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 303
+    grid_centre: 10.9
+- id: merged-n2-k2-mps-r3
+  engine: vllm
+  seed: 303
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 303
+    grid_centre: 13.0
+- id: merged-n2-k2-mps-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 304
+    grid_centre: 13.0
+- id: native-n2-mps-r4
+  engine: vllm
+  seed: 304
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 304
+    grid_centre: 10.9
+- id: native-n2-mps-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 2
+  sampler: uniform
+  dense:
+    order_seed: 305
+    grid_centre: 10.9
+- id: merged-n2-k2-mps-r5
+  engine: vllm
+  seed: 305
+  n_adapters: 2
+  sampler: uniform
+  high_water: false
+  engine_config:
+    baseline: merged
+    copies: 2
+  dense:
+    order_seed: 305
+    grid_centre: 13.0

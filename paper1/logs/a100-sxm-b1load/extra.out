@@ -1,0 +1,11 @@
+== extra start 2026-12-04T23:04:15Z NVIDIA A100-SXM4-80GB
+IMPORT_OK vllm 0.2.5 torch 2.1.2+cu121
+WARNING 12-04 23:05:44 ray_utils.py:35] Failed to import Ray with ModuleNotFoundError("No module named 'ray.air.util.torch_dist'"). For distributed inference, please install Ray with `pip install ray pandas pyarrow`.
+LEN_PATCH 1
+LAUNCH blocks 1357 3  serving 2
+CELL x025_n2_s42_len completed 2868 of 3000 timed_out True thr 3.186 avg_lat 11.32 avg_first 11.32 attain 0.2873 first_chunk_p50 10.6 status {"8000:200":1353,"8001:200":1515,"8000:exception":132} errors 0
+PORT 8000 sent 1485 answered 1353 not_answered 132 empty_body 1269 (max_latency 31.28, prompt_len min 45) partial 66 full 18 full_latency_p50 11.1 full_under6s 3 median_gen_chars_per_requested_token -0.00 min_out_chars 139
+PORT 8001 sent 1515 answered 1515 not_answered 0 empty_body 0 (max_latency -1.00, prompt_len min -) partial 5 full 1510 full_latency_p50 13.2 full_under6s 277 median_gen_chars_per_requested_token 3.61 min_out_chars 145
+== extra done 2026-12-04T23:21:23Z
+Runpod config file not found, please run `runpodctl config` to create it
+pod "8favtwxhs6gkzu" stopped

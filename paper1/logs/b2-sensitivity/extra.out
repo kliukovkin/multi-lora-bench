@@ -1,0 +1,88 @@
+nohup: ignoring input
+7:MAIN="${1:-b2-rehearsal}"; MPS="${2-b2-rehearsal-mps}"; LIMIT_S="${3:-18000}"
+DONE_CHAIN
+SOURCE_COMMIT
+b2-main-mps.events.jsonl
+b2-main.events.jsonl
+b2-rehearsal-mps.events.jsonl
+b2-rehearsal.events.jsonl
+chain.log
+matrix_b2-main-mps_1.log
+matrix_b2-main-mps_2.log
+matrix_b2-main_1.log
+matrix_b2-main_2.log
+matrix_b2-rehearsal-mps_1.log
+matrix_b2-rehearsal-mps_2.log
+matrix_b2-rehearsal_1.log
+matrix_b2-rehearsal_2.log
+results_full.tgz
+results_small.tgz
+stage.log
+summary.txt
+yaml
+[b2 13:42:14 +1s] start; gpu NVIDIA A100-SXM4-80GB, 81920 MiB, 595.112.07; cuda 13.2; disk 160G free
+[b2 13:42:14 +1s] gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; git: git version 2.43.0
+[b2 13:42:40 +27s] vllm 0.34.0 2.14.0+cu132 True
+[b2 13:42:42 +29s] model download
+[b2 13:43:38 +85s] adapters (r16, 128)
+[b2 15:03:08 +4855s] merged checkpoints (2 adapters + base)
+[b2 15:06:11 +5038s] unit tests: ................                                                         [100%]
+[b2 15:06:12 +5039s] disk after provisioning: 101G; free 60G
+[b2 15:06:17 +5044s] matrix b2-extra pass 1
+[b2 19:59:53 +22660s] matrix b2-extra pass 1 exit 0: 17 cells started
+SUMMARY b2-extra merged-n2-k2-x3 cell_done goodput 7.7451 ci [7.700178434641224, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 278016 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n2-x3 cell_done goodput 11.280465645161291 ci [10.99767494623656, 11.495307476635514] coarse 10.374716437208077 11.313708498984761 status ok kv_tokens 382976 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x1 cell_done goodput 7.674893722910217 ci [7.612621259917823, 8.368628477940806] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x2 cell_done goodput 7.7451 ci [7.736319047619047, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x4 cell_done goodput 9.2105 ci [9.027984202777048, 9.2105] coarse 8.0 8.724061861322062 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x5 cell_done goodput 7.999213079178887 ci [7.764443322487059, 9.2105] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra base-x2 cell_done goodput None ci [12.793092422398114, 13.473518210868372] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 396288 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n1-x2 cell_done goodput None ci [12.790227802369753, 13.47316542409697] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 400896 knobs {"copies": 1, "gpu_memory_utilization_per_copy": 0.9, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n1-x2 cell_done goodput 10.238371585365854 ci [10.05038275, 10.9532] coarse 9.513656920021768 10.374716437208077 status ok kv_tokens 388096 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x1 cell_done goodput 3.9256460526315786 ci [3.875602906976744, 4.042877840863798] coarse 3.668016172818685 4 status ok kv_tokens 309248 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x3 cell_done goodput None ci [4.145683603461841, 4.36427533673033] coarse 4.362030930661031 4.756828460010884 status below_grid kv_tokens 314368 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml1-x3 cell_done goodput None ci [None, None] coarse 0.5335702003384117 0.5946035575013605 status below_grid kv_tokens 393216 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x1 cell_done goodput 4.7829 ci [4.637655, 4.905352958333333] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 348160 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x2 cell_done goodput 4.794376588945437 ci [4.6822721858108105, 4.924254585543793] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x4 cell_done goodput 4.982880247083047 ci [4.833602314814815, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x5 cell_done goodput 4.964416413474241 ci [4.824315022809904, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml32-x3 cell_done goodput None ci [5.858261165074365, 5.879404440100022] coarse 6.168843301631764 6.727171322029717 status below_grid kv_tokens 372736 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+[b2 20:00:01 +22668s] matrix b2-extra pass 2
+[b2 20:00:01 +22668s] matrix b2-extra pass 2 exit 0: 17 cells started
+SUMMARY b2-extra merged-n2-k2-x3 cell_done goodput 7.7451 ci [7.700178434641224, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 278016 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n2-x3 cell_done goodput 11.280465645161291 ci [10.99767494623656, 11.495307476635514] coarse 10.374716437208077 11.313708498984761 status ok kv_tokens 382976 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x1 cell_done goodput 7.674893722910217 ci [7.612621259917823, 8.368628477940806] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x2 cell_done goodput 7.7451 ci [7.736319047619047, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x4 cell_done goodput 9.2105 ci [9.027984202777048, 9.2105] coarse 8.0 8.724061861322062 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x5 cell_done goodput 7.999213079178887 ci [7.764443322487059, 9.2105] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra base-x2 cell_done goodput None ci [12.793092422398114, 13.473518210868372] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 396288 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n1-x2 cell_done goodput None ci [12.790227802369753, 13.47316542409697] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 400896 knobs {"copies": 1, "gpu_memory_utilization_per_copy": 0.9, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n1-x2 cell_done goodput 10.238371585365854 ci [10.05038275, 10.9532] coarse 9.513656920021768 10.374716437208077 status ok kv_tokens 388096 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x1 cell_done goodput 3.9256460526315786 ci [3.875602906976744, 4.042877840863798] coarse 3.668016172818685 4 status ok kv_tokens 309248 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x3 cell_done goodput None ci [4.145683603461841, 4.36427533673033] coarse 4.362030930661031 4.756828460010884 status below_grid kv_tokens 314368 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml1-x3 cell_done goodput None ci [None, None] coarse 0.5335702003384117 0.5946035575013605 status below_grid kv_tokens 393216 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x1 cell_done goodput 4.7829 ci [4.637655, 4.905352958333333] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 348160 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x2 cell_done goodput 4.794376588945437 ci [4.6822721858108105, 4.924254585543793] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x4 cell_done goodput 4.982880247083047 ci [4.833602314814815, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x5 cell_done goodput 4.964416413474241 ci [4.824315022809904, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml32-x3 cell_done goodput None ci [5.858261165074365, 5.879404440100022] coarse 6.168843301631764 6.727171322029717 status below_grid kv_tokens 372736 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+[b2 20:00:03 +22670s] FINISH all matrices done
+SUMMARY b2-extra merged-n2-k2-x3 cell_done goodput 7.7451 ci [7.700178434641224, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 278016 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n2-x3 cell_done goodput 11.280465645161291 ci [10.99767494623656, 11.495307476635514] coarse 10.374716437208077 11.313708498984761 status ok kv_tokens 382976 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x1 cell_done goodput 7.674893722910217 ci [7.612621259917823, 8.368628477940806] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x2 cell_done goodput 7.7451 ci [7.736319047619047, 7.7451] coarse 6.727171322029717 7.33603234563737 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x4 cell_done goodput 9.2105 ci [9.027984202777048, 9.2105] coarse 8.0 8.724061861322062 status above_grid kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n2-k2-x5 cell_done goodput 7.999213079178887 ci [7.764443322487059, 9.2105] coarse 8.0 8.724061861322062 status ok kv_tokens 282624 knobs {"copies": 2, "gpu_memory_utilization_per_copy": 0.45, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra base-x2 cell_done goodput None ci [12.793092422398114, 13.473518210868372] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 396288 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra merged-n1-x2 cell_done goodput None ci [12.790227802369753, 13.47316542409697] coarse 13.454342644059434 14.67206469127474 status below_grid kv_tokens 400896 knobs {"copies": 1, "gpu_memory_utilization_per_copy": 0.9, "gpu_memory_utilization_total": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n1-x2 cell_done goodput 10.238371585365854 ci [10.05038275, 10.9532] coarse 9.513656920021768 10.374716437208077 status ok kv_tokens 388096 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x1 cell_done goodput 3.9256460526315786 ci [3.875602906976744, 4.042877840863798] coarse 3.668016172818685 4 status ok kv_tokens 309248 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml128-x3 cell_done goodput None ci [4.145683603461841, 4.36427533673033] coarse 4.362030930661031 4.756828460010884 status below_grid kv_tokens 314368 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+SUMMARY b2-extra native-n128-z0.8-ml1-x3 cell_done goodput None ci [None, None] coarse 0.5335702003384117 0.5946035575013605 status below_grid kv_tokens 393216 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x1 cell_done goodput 4.7829 ci [4.637655, 4.905352958333333] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 348160 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x2 cell_done goodput 4.794376588945437 ci [4.6822721858108105, 4.924254585543793] coarse 4.362030930661031 4.756828460010884 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x4 cell_done goodput 4.982880247083047 ci [4.833602314814815, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml64-x5 cell_done goodput 4.964416413474241 ci [4.824315022809904, 5.4766] coarse 4.756828460010884 5.187358218604039 status ok kv_tokens 352768 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 0 err None
+SUMMARY b2-extra native-n128-z0.8-ml32-x3 cell_done goodput None ci [5.858261165074365, 5.879404440100022] coarse 6.168843301631764 6.727171322029717 status below_grid kv_tokens 372736 knobs {"gpu_memory_utilization": 0.9} trunc None guard_trips 1 err None
+Runpod config file not found, please run `runpodctl config` to create it
+pod "p5r8w67b27kxnp" stopped

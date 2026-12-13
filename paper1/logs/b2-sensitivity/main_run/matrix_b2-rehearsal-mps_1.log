@@ -1,0 +1,37 @@
+=== cell native-n2-mps -> results/20261205T024820Z_vllm_b2-rehearsal-mps-native-n2-mps
+  [vllm] launch 0: knobs {'gpu_memory_utilization': 0.9} ready 71.30 GiB, loaded peak 72.31 GiB (budget 72.0, error +0.31)
+    [coarse:4.0000] rate=4 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.023090879102754425, 'mean': 0.013936994887019626}
+  probe rate=4.000 valid=True attainment=1.0
+    [coarse:16.0000] rate=16 valid=True stationary=False attain=0.000 fails={'ttft': 63, 'tpot': 158, 'both': 506, 'error': 0, 'length': 0} kv_max={'max': 0.20385947550717465, 'mean': 0.1739715443978576}
+  probe rate=16.000 valid=True attainment=0.0
+    [coarse:8.0000] rate=8 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.06877783275606131, 'mean': 0.039086123481224914}
+  probe rate=8.000 valid=True attainment=1.0
+    [coarse:11.3137] rate=11.3137 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.11924789708065309, 'mean': 0.07971163890263346}
+  probe rate=11.314 valid=True attainment=1.0
+    [coarse:13.4543] rate=13.4543 valid=True stationary=False attain=0.062 fails={'ttft': 55, 'tpot': 468, 'both': 38, 'error': 0, 'length': 0} kv_max={'max': 0.20122051789543127, 'mean': 0.1582088075210292}
+  probe rate=13.454 valid=True attainment=0.061872909698996656
+    [coarse:12.3377] rate=12.3377 valid=True stationary=True attain=0.489 fails={'ttft': 0, 'tpot': 281, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.15174006267524331, 'mean': 0.10870581120457419}
+  probe rate=12.338 valid=True attainment=0.4890909090909091
+    [dense:12.7117:r0] rate=12.7117 valid=True stationary=False attain=0.251 fails={'ttft': 0, 'tpot': 399, 'both': 30, 'error': 0, 'length': 0} kv_max={'max': 0.2033646709549728, 'mean': 0.14815076616165188}
+    [dense:11.5299:r0] rate=11.5299 valid=True stationary=True attain=0.634 fails={'ttft': 0, 'tpot': 189, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.16328550222662053, 'mean': 0.10092180255465759}
+    [dense:12.1064:r0] rate=12.1064 valid=True stationary=True attain=0.330 fails={'ttft': 0, 'tpot': 368, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.19709714662708233, 'mean': 0.12237904123109467}
+    [dense:10.9808:r0] rate=10.9808 valid=True stationary=True attain=0.898 fails={'ttft': 0, 'tpot': 50, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.1400296882731321, 'mean': 0.08586037086779294}
+=== cell merged-n2-k2-mps -> results/20261205T030232Z_vllm_b2-rehearsal-mps-merged-n2-k2-mps
+  swap transient: +1476 MiB per copy x 2 = 2952 MiB allowance, over 4 forced swaps (4.56 s)
+  [vllm] launch 0: knobs {'copies': 2, 'gpu_memory_utilization_per_copy': 0.45, 'gpu_memory_utilization_total': 0.9} ready 71.19 GiB, loaded peak 71.19 GiB (budget 72.0, error -0.81)
+    [coarse:4.0000] rate=4 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.052106932487539614, 'mean': 0.02863049388309924}
+  probe rate=4.000 valid=True attainment=1.0
+    [coarse:16.0000] rate=16 valid=True stationary=False attain=0.150 fails={'ttft': 0, 'tpot': 618, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.39057544177616677, 'mean': 0.2567988681652997}
+  probe rate=16.000 valid=True attainment=0.1499312242090784
+    [coarse:8.0000] rate=8 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.10013593112822838, 'mean': 0.06699327896088204}
+  probe rate=8.000 valid=True attainment=1.0
+    [coarse:11.3137] rate=11.3137 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.14952424105120077, 'mean': 0.10767822081256608}
+  probe rate=11.314 valid=True attainment=1.0
+    [coarse:13.4543] rate=13.4543 valid=True stationary=True attain=1.000 fails={'ttft': 0, 'tpot': 0, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.21748980516538285, 'mean': 0.15446118411116147}
+  probe rate=13.454 valid=True attainment=1.0
+    [coarse:14.6721] rate=14.6721 valid=True stationary=True attain=0.594 fails={'ttft': 0, 'tpot': 264, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.25781603987313095, 'mean': 0.18946344962996528}
+  probe rate=14.672 valid=True attainment=0.5938461538461538
+    [dense:15.1168:r0] rate=15.1168 valid=True stationary=True attain=0.187 fails={'ttft': 0, 'tpot': 556, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.3815133665609425, 'mean': 0.24486302601390958}
+    [dense:13.7114:r0] rate=13.7114 valid=True stationary=True attain=0.717 fails={'ttft': 0, 'tpot': 176, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.2836429542365202, 'mean': 0.18133500190591265}
+    [dense:14.3970:r0] rate=14.397 valid=True stationary=True attain=0.386 fails={'ttft': 0, 'tpot': 405, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.329859537834164, 'mean': 0.20997403643529608}
+    [dense:13.0585:r0] rate=13.0585 valid=True stationary=True attain=0.930 fails={'ttft': 0, 'tpot': 41, 'both': 0, 'error': 0, 'length': 0} kv_max={'max': 0.2560036248300861, 'mean': 0.1605929186355104}
