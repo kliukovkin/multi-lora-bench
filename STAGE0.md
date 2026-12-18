@@ -274,6 +274,10 @@ produced runs, under `results/`.
   vLLM: LoRA split-K nondeterminism.
 - **O3.** Narrow down the trigger for batch-dependent logprobs (E2) and turn it into a minimal
   reproduction.
+  2026-12-18 (branch `upstream-68107`, `scripts/repro/o3_compare.py`): on vLLM 0.34.0 **not** the `lm_head`
+  LoRA wrapping of vllm#68107. With the seven projections as `--lora-target-modules` the 8 mixed-batch base rows are
+  bit-identical to the default run and to 2026-11-25 (max 0.0799, mean 0.0385 nats); `VLLM_BATCH_INVARIANT=1`
+  gives 0. It is plain batch non-invariance of the base path in mixed prefill batches.
 - **O4.** Decide for stage 1 whether to tune the LoRA kernels of both engines (E3).
 - **O5.** Not yet exercised end-to-end: Gamma CV 2/4 arrivals, the drift sampler, and mixed-rank catalogs
   (all unit-tested only), plus goodput in SGLang deterministic mode.
