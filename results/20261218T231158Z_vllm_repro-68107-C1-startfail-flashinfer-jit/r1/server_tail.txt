@@ -1,0 +1,100 @@
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/builtin.h:26,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/dialect.h:25,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/attributes.h:26,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/assert.h:25,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/__cccl_config:15,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/cub/cub/config.cuh:12,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/cub/cub/cub.cuh:13,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/include/flashinfer/sampling.cuh:26,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc/sampling.cu:16:
+/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+   41 | #      error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+      |        ^~~~~
+[2/4]  /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/bin/nvcc --generate-dependencies-with-compile -MF /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12 -isystem /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all --compress-mode=size -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+FAILED: [code=1] /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+ /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/bin/nvcc --generate-dependencies-with-compile -MF /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_renorm.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12 -isystem /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all --compress-mode=size -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu -o /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_renorm.cuda.o 
+In file included from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/cuda_capabilities.h:24,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/builtin.h:26,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/dialect.h:25,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/attributes.h:26,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/assert.h:25,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/__cccl_config:15,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__internal/atomic.h:13,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/detail/__config:14,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/type_traits:14,
+                 from /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/include/cooperative_groups/details/info.h:167,
+                 from /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/include/cooperative_groups.h:55,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/include/flashinfer/air_top_p.cuh:22,
+                 from /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc/renorm.cu:16:
+/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+   41 | #      error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+      |        ^~~~~
+[3/4]  /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/bin/nvcc --generate-dependencies-with-compile -MF /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/include/python3.12 -isystem /home/rogger/multi-lora-bench/.cache/cuda-home-.venv-vllm-0.33/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/spdlog/include --compiler-options=-fPIC --expt-relaxed-constexpr -static-global-template-stub=false -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all --compress-mode=size -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -c /home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_sampling_binding.cu -o /home/rogger/multi-lora-bench/.cache/flashinfer/.cache/flashinfer/0.7.2.post1/120f/cached_ops/sampling/csrc_flashinfer_sampling_binding.cuda.o 
+ninja: build stopped: subcommand failed.
+
+(APIServer pid=782103) INFO 12-18 15:12:27 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/bin/vllm", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/cli/main.py", line 117, in main
+    args.dispatch_function(args)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/cli/serve.py", line 156, in cmd
+    uvloop.run(run_server(args))
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/uvloop/__init__.py", line 93, in run
+    return __asyncio.run(
+           ^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1514, in uvloop.loop.Loop.run_until_complete
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 176, in run_server
+    await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 190, in run_server_worker
+    async with build_async_engine_client(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 60, in build_async_engine_client
+    async with build_async_engine_client_from_engine_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 94, in build_async_engine_client_from_engine_args
+    async_llm = AsyncLLM.from_vllm_config(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 264, in from_vllm_config
+    return cls(
+           ^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 193, in __init__
+    self.engine_core = EngineCoreClient.make_async_mp_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 170, in make_async_mp_client
+    return AsyncMPClient(
+           ^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1163, in __init__
+    super().__init__(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 699, in __init__
+    with launch_core_engines(
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1473, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

@@ -1,7 +1,15 @@
+<!-- NOT FILED: draft only; filing is the owner's decision (docs/upstream/README.md). -->
 # [Bug][Metrics] `vllm:lora_requests_info` grows without bound: one series per distinct adapter set ever seen (2.8 MB `/metrics` after 30 min)
 
 **Versions:** vllm 0.34.0 (latest on PyPI, released 2026-11-16), torch 2.14.0+cu132, Linux x86_64 (WSL2),
 NVIDIA RTX 5080, `--enable-lora --max-loras 16 --max-cpu-loras 128`, 128 runtime-registered adapters.
+
+**Re-checked on vLLM 0.35.0 (2026-12-18, latest release, PyPI wheel, torch 2.14.0):** still grows. The minimal
+script below (`scripts/repro/vllm_metrics_cardinality.py --minutes 10 --engine-venv .venv-vllm-0.35`; 8 runtime-
+registered rank-16 adapters, `--max-loras 8`, 6 req/s over random adapters) counted **113 `vllm:lora_requests_info`
+series and a 121.6 KB `/metrics` at 30 s, 256 / 145.7 KB at 120 s, 443 / 178.3 KB at 300 s and 633 / 211.6 KB at
+630 s**, with no sign of a plateau. The code that creates the gauge (`vllm/v1/metrics/loggers.py`) is unchanged from
+0.34.0. Raw: `results/20261218T222631Z_vllm_repro-metrics-cardinality-0.35/repro.json`.
 
 ## What happens
 

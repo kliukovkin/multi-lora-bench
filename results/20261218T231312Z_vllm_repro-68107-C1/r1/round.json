@@ -1,0 +1,48 @@
+{
+ "arm": "C1",
+ "round": 1,
+ "vllm": "0.33.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T23:13:13.072654+00:00",
+ "server_log": "logs/68107/20261218T231312Z_vllm_repro-68107-C1-r1.log",
+ "ready": true,
+ "ready_s": 122.6,
+ "client_rc": 0,
+ "load_s": 236.5,
+ "client": {
+  "gen_ok": 3043,
+  "gen_failed": 0,
+  "score_ok": 544,
+  "score_failed": 2,
+  "stopped_early": false,
+  "elapsed_s": 247.8,
+  "first_error": "score at 227.9s: RuntimeError: HTTP 400: {\"error\":{\"message\":\"Out of range float values are not JSON compliant: nan\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}",
+  "first_error_at_s": 227.9,
+  "health_after": true,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": true,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 280409,
+ "grep": {
+  "illegal memory access": 0,
+  "AssertionError": 0,
+  "EngineDeadError": 0
+ },
+ "grep_first": {
+  "illegal memory access": null,
+  "AssertionError": null,
+  "EngineDeadError": null
+ },
+ "engine_died": false,
+ "time_to_death_s": null,
+ "symptom": null,
+ "first_error_line": null,
+ "wall_s": 359.9
+}

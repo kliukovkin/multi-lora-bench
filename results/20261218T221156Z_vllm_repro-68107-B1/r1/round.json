@@ -1,0 +1,48 @@
+{
+ "arm": "B1",
+ "round": 1,
+ "vllm": "0.35.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T22:11:56.813630+00:00",
+ "server_log": "logs/68107/20261218T221156Z_vllm_repro-68107-B1-r1.log",
+ "ready": true,
+ "ready_s": 97.1,
+ "client_rc": 0,
+ "load_s": 239.5,
+ "client": {
+  "gen_ok": 3075,
+  "gen_failed": 0,
+  "score_ok": 544,
+  "score_failed": 0,
+  "stopped_early": false,
+  "elapsed_s": 248.4,
+  "first_error": null,
+  "first_error_at_s": null,
+  "health_after": true,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": true,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 278141,
+ "grep": {
+  "illegal memory access": 0,
+  "AssertionError": 0,
+  "EngineDeadError": 0
+ },
+ "grep_first": {
+  "illegal memory access": null,
+  "AssertionError": null,
+  "EngineDeadError": null
+ },
+ "engine_died": false,
+ "time_to_death_s": null,
+ "symptom": null,
+ "first_error_line": "(EngineCore pid=770641) INFO 12-18 14:12:15 [cuda.py:238] NVIDIA Confidential Computing not detected: NVML failed: NVMLError_NotSupported(3)",
+ "wall_s": 337.3
+}

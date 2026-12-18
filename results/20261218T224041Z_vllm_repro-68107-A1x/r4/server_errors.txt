@@ -1,0 +1,62 @@
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759] EngineCore encountered a fatal error.
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759] Traceback (most recent call last):
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1743, in run_engine_core
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     engine_core.run_busy_loop()
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 518, in run_with_fault_tolerance
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     busy_loop_func(self)
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1802, in run_busy_loop
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     self._process_engine_step()
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1860, in _process_engine_step
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     outputs, model_executed = self.step_fn()
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]                               ^^^^^^^^^^^^^^
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 843, in step_with_batch_queue
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     engine_core_outputs = self.scheduler.update_from_output(
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/core/sched/scheduler.py", line 2604, in update_from_output
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]     assert not prompt_logprobs_tensors
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759] AssertionError
+Process EngineCore:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1761, in run_engine_core
+    raise e
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1743, in run_engine_core
+    engine_core.run_busy_loop()
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 518, in run_with_fault_tolerance
+    busy_loop_func(self)
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1802, in run_busy_loop
+    self._process_engine_step()
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1860, in _process_engine_step
+    outputs, model_executed = self.step_fn()
+                              ^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 843, in step_with_batch_queue
+    engine_core_outputs = self.scheduler.update_from_output(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/core/sched/scheduler.py", line 2604, in update_from_output
+    assert not prompt_logprobs_tensors
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957] AsyncLLM output_handler failed.
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957] Traceback (most recent call last):
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 894, in output_handler
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957]     outputs = await engine_core.get_output_async()
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957]   File "/home/rogger/multi-lora-bench/.venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1310, in get_output_async
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957]     raise self._format_exception(outputs) from None
+(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [778651]
+(APIServer pid=778651) INFO 12-18 14:55:40 [core_client.py:822] [shutdown] MPClient: start timeout=0s
+(APIServer pid=778651) INFO 12-18 14:55:40 [core_client.py:824] [shutdown] MPClient: stopping engine manager
+(APIServer pid=778651) INFO 12-18 14:55:40 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=778651) WARNING 12-18 14:55:40 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=778651) WARNING 12-18 14:55:40 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 778713
+(APIServer pid=778651) INFO 12-18 14:55:40 [core_client.py:826] [shutdown] MPClient: engine manager stopped
+(APIServer pid=778651) INFO 12-18 14:55:40 [core_client.py:827] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=778651) INFO 12-18 14:55:40 [core_client.py:829] [shutdown] MPClient: complete

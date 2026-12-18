@@ -1,0 +1,48 @@
+{
+ "arm": "A1",
+ "round": 4,
+ "vllm": "0.34.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T21:48:20.558127+00:00",
+ "server_log": "logs/68107/20261218T213436Z_vllm_repro-68107-A1-r4.log",
+ "ready": true,
+ "ready_s": 30.8,
+ "client_rc": 0,
+ "load_s": 73.8,
+ "client": {
+  "gen_ok": 873,
+  "gen_failed": 112,
+  "score_ok": 165,
+  "score_failed": 14,
+  "stopped_early": true,
+  "elapsed_s": 76.2,
+  "first_error": "gen at 76.0s: RuntimeError: HTTP 500: {\"error\":{\"message\":\"The server had an error while processing your request.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+  "first_error_at_s": 76.0,
+  "health_after": false,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": false,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 138049,
+ "grep": {
+  "illegal memory access": 2,
+  "AssertionError": 0,
+  "EngineDeadError": 1
+ },
+ "grep_first": {
+  "illegal memory access": "(EngineCore pid=764687) ERROR 12-18 13:50:02 [core.py:1759] torch.AcceleratorError: CUDA error: an illegal memory access was encountered",
+  "AssertionError": null,
+  "EngineDeadError": "(APIServer pid=764617) ERROR 12-18 13:50:04 [async_llm.py:957] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+ },
+ "engine_died": true,
+ "time_to_death_s": 76.0,
+ "symptom": "illegal memory access",
+ "first_error_line": "(EngineCore pid=764687) INFO 12-18 13:48:32 [cuda.py:237] NVIDIA Confidential Computing not detected: NVML failed: NVMLError_NotSupported(3)",
+ "wall_s": 105.3
+}

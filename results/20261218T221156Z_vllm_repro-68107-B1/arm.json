@@ -1,0 +1,66 @@
+{
+ "arm": "B1",
+ "vllm": "0.35.0",
+ "venv": ".venv-vllm-0.35",
+ "server_cmd": [
+  "serve",
+  "Qwen/Qwen3-1.7B",
+  "--served-model-name",
+  "base",
+  "--port",
+  "8010",
+  "--max-model-len",
+  "1536",
+  "--max-num-seqs",
+  "256",
+  "--max-logprobs",
+  "128",
+  "--enable-prefix-caching",
+  "--gpu-memory-utilization",
+  "0.85",
+  "--enable-lora",
+  "--max-loras",
+  "1",
+  "--max-lora-rank",
+  "32",
+  "--lora-modules",
+  "a32=/home/rogger/multi-lora-bench/adapters/issue68107-r32"
+ ],
+ "client_cmd": [
+  "/home/rogger/atlas/work/papers/upstream/repro-68107/client.py",
+  "--port",
+  "8010",
+  "--base",
+  "base",
+  "--adapter",
+  "a32",
+  "--seconds",
+  "240"
+ ],
+ "client_sha256": "085ac0facdcccf3f8a8f98e21664397a790af8afa367df8fcf705ca424d23c22",
+ "adapter": {
+  "model": "Qwen/Qwen3-1.7B",
+  "r": 32,
+  "lora_alpha": 32,
+  "init_lora_weights": false,
+  "lora_B_scale": 0.05,
+  "seed": 68107,
+  "lora_B_tensors_scaled": 196,
+  "target_modules": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "dtype": "bfloat16"
+ },
+ "model_note": "Qwen/Qwen3-1.7B from the local HF cache (the issue used Qwen3-1.7B-Base; not downloaded)",
+ "caps": {
+  "start_timeout_s": 240,
+  "load_cap_s": 300,
+  "max_used_mib": 3000
+ }
+}

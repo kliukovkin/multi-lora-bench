@@ -1,0 +1,48 @@
+{
+ "arm": "C1",
+ "round": 2,
+ "vllm": "0.33.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T23:19:12.994749+00:00",
+ "server_log": "logs/68107/20261218T231312Z_vllm_repro-68107-C1-r2.log",
+ "ready": true,
+ "ready_s": 36.8,
+ "client_rc": 0,
+ "load_s": 127.0,
+ "client": {
+  "gen_ok": 1598,
+  "gen_failed": 112,
+  "score_ok": 295,
+  "score_failed": 13,
+  "stopped_early": true,
+  "elapsed_s": 132.6,
+  "first_error": "gen at 132.3s: RuntimeError: HTTP 500: {\"error\":{\"message\":\"The server had an error while processing your request.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+  "first_error_at_s": 132.3,
+  "health_after": false,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": false,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 197748,
+ "grep": {
+  "illegal memory access": 2,
+  "AssertionError": 0,
+  "EngineDeadError": 1
+ },
+ "grep_first": {
+  "illegal memory access": "(EngineCore pid=783788) ERROR 12-18 15:21:54 [core.py:1586] torch.AcceleratorError: CUDA error: an illegal memory access was encountered",
+  "AssertionError": null,
+  "EngineDeadError": "(APIServer pid=783721) ERROR 12-18 15:21:56 [async_llm.py:943] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+ },
+ "engine_died": true,
+ "time_to_death_s": 132.3,
+ "symptom": "illegal memory access",
+ "first_error_line": "(EngineCore pid=783788) ERROR 12-18 15:21:54 [core.py:1586] torch.AcceleratorError: CUDA error: an illegal memory access was encountered",
+ "wall_s": 164.4
+}

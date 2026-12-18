@@ -1,0 +1,141 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 8,
+    "max_cpu_loras": 9,
+    "max_lora_rank": 128,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_loaded",
+    "kv_tokens": null,
+    "extra_args": [],
+    "extra_env": {
+      "VLLM_BATCH_INVARIANT": "1"
+    },
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "gpu_memory_utilization": 0.6281
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 9.853,
+      "loaded_peak_footprint_gib": null,
+      "calibrated_on": "ready",
+      "footprint_gib": 9.853,
+      "error_gib": -0.147,
+      "startup_s": 37.9,
+      "kv": null
+    }
+  ],
+  "calibration_cache": {
+    "key": "vllm|0.34.0|NVIDIA GeForce RTX 5080|Qwen/Qwen3-1.7B|bfloat16|equal_loaded|kvNone|budget10.0|slots8|rank128|bs64|len2048|chunk2048|det0|{}|{\"VLLM_BATCH_INVARIANT\": \"1\"}|[]",
+    "hit": false,
+    "entry": null
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 52,
+    "free": 15926
+  },
+  "mapped_knobs": {
+    "gpu_memory_utilization": 0.6281
+  },
+  "baseline": "native",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-vllm/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--seed",
+    "0",
+    "--max-num-seqs",
+    "64",
+    "--max-model-len",
+    "2048",
+    "--max-num-batched-tokens",
+    "2048",
+    "--max-cudagraph-capture-size",
+    "64",
+    "--gpu-memory-utilization",
+    "0.6281",
+    "--no-enable-prefix-caching",
+    "--enable-lora",
+    "--max-loras",
+    "8",
+    "--max-cpu-loras",
+    "9",
+    "--max-lora-rank",
+    "128"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "startup_s": 37.9,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 10141,
+    "free": 5837
+  },
+  "budget_calibrated": true,
+  "adapter_register_ms": {
+    "lora0000": 34.66,
+    "lora0001": 48.63,
+    "lora0002": 59.53,
+    "lora0003": 59.87,
+    "m0000": 100.29,
+    "m0002": 36.52,
+    "m0003": 165.59,
+    "m0015": 292.84,
+    "neg-alpha2-lora0000": 56.2
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 10141,
+    "free": 5837
+  },
+  "footprint_gib": 9.853,
+  "budget_error_gib": -0.147,
+  "kv_after_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 496,
+    "block_size": 64,
+    "kv_tokens": 31744,
+    "kv_gib": 3.391
+  },
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 52,
+    "free": 15926
+  }
+}

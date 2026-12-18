@@ -1,0 +1,95 @@
+{
+ "runs": {
+  "default": [
+   {
+    "run": "20261218T220406Z_vllm_corr-o3-default",
+    "n_rows": 8,
+    "max": 0.07994362584979557,
+    "mean": 0.038475835705033906,
+    "max_token_abs": 2.5092248916625977,
+    "extra_args": [],
+    "extra_env": {},
+    "engine_error": false
+   },
+   {
+    "run": "20261218T220903Z_vllm_corr-o3-default-2",
+    "n_rows": 8,
+    "max": 0.07994362584979557,
+    "mean": 0.038475835705033906,
+    "max_token_abs": 2.5092248916625977,
+    "extra_args": [],
+    "extra_env": {},
+    "engine_error": false
+   },
+   {
+    "run": "20261125T121240Z_vllm_corr2",
+    "n_rows": 8,
+    "max": 0.07994362584979557,
+    "mean": 0.038475835705033906,
+    "max_token_abs": 2.5092248916625977,
+    "extra_args": [],
+    "extra_env": {},
+    "engine_error": false
+   }
+  ],
+  "no-lmhead": [
+   {
+    "run": "20261218T220550Z_vllm_corr-o3-nolmhead",
+    "n_rows": 8,
+    "max": 0.07994362584979557,
+    "mean": 0.038475835705033906,
+    "max_token_abs": 2.5092248916625977,
+    "extra_args": [
+     "--lora-target-modules",
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "extra_env": {},
+    "engine_error": false
+   },
+   {
+    "run": "20261218T221029Z_vllm_corr-o3-nolmhead-2",
+    "n_rows": 8,
+    "max": 0.07994362584979557,
+    "mean": 0.038475835705033906,
+    "max_token_abs": 2.5092248916625977,
+    "extra_args": [
+     "--lora-target-modules",
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "extra_env": {},
+    "engine_error": false
+   }
+  ],
+  "batchinv": [
+   {
+    "run": "20261218T220730Z_vllm_corr-o3-batchinv",
+    "n_rows": 8,
+    "max": 0.0,
+    "mean": 0.0,
+    "max_token_abs": 0.0,
+    "extra_args": [],
+    "extra_env": {
+     "VLLM_BATCH_INVARIANT": "1"
+    },
+    "engine_error": false
+   }
+  ]
+ },
+ "verdict": "batch non-invariance, not #68107",
+ "verdict_inputs": {
+  "default_max": 0.07994362584979557,
+  "no_lmhead_max": 0.07994362584979557
+ }
+}

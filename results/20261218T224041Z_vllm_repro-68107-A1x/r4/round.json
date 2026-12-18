@@ -1,0 +1,48 @@
+{
+ "arm": "A1x",
+ "round": 4,
+ "vllm": "0.34.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T22:54:08.969477+00:00",
+ "server_log": "logs/68107/20261218T224041Z_vllm_repro-68107-A1x-r4.log",
+ "ready": true,
+ "ready_s": 28.7,
+ "client_rc": 0,
+ "load_s": 63.2,
+ "client": {
+  "gen_ok": 755,
+  "gen_failed": 112,
+  "score_ok": 147,
+  "score_failed": 14,
+  "stopped_early": true,
+  "elapsed_s": 65.8,
+  "first_error": "gen at 65.6s: RuntimeError: HTTP 500: {\"error\":{\"message\":\"The server had an error while processing your request.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+  "first_error_at_s": 65.6,
+  "health_after": false,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": false,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 105588,
+ "grep": {
+  "illegal memory access": 0,
+  "AssertionError": 2,
+  "EngineDeadError": 1
+ },
+ "grep_first": {
+  "illegal memory access": null,
+  "AssertionError": "(EngineCore pid=778713) ERROR 12-18 14:55:38 [core.py:1759] AssertionError",
+  "EngineDeadError": "(APIServer pid=778651) ERROR 12-18 14:55:40 [async_llm.py:957] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+ },
+ "engine_died": true,
+ "time_to_death_s": 65.6,
+ "symptom": "AssertionError",
+ "first_error_line": "(EngineCore pid=778713) INFO 12-18 14:54:18 [cuda.py:237] NVIDIA Confidential Computing not detected: NVML failed: NVMLError_NotSupported(3)",
+ "wall_s": 92.5
+}

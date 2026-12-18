@@ -1,0 +1,165 @@
+{
+  "engine": "vllm",
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "dtype": "bfloat16",
+    "max_batch_size": 64,
+    "max_model_len": 2048,
+    "max_batched_tokens": 2048,
+    "gpu_budget_gib": 10.0,
+    "max_loras": 8,
+    "max_cpu_loras": 9,
+    "max_lora_rank": 128,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "seed": 0,
+    "port": 8000,
+    "deterministic": false,
+    "memory_arm": "equal_loaded",
+    "kv_tokens": null,
+    "extra_args": [
+      "--lora-target-modules",
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "extra_env": {},
+    "baseline": "native",
+    "copies": null,
+    "catalog": [],
+    "merged_dir": null,
+    "engine_venv": null
+  },
+  "calibration": [
+    {
+      "attempt": 0,
+      "log": "server.log",
+      "knobs": {
+        "gpu_memory_utilization": 0.6281
+      },
+      "budget_adjust_gib": 0.0,
+      "ready_footprint_gib": 9.983,
+      "loaded_peak_footprint_gib": null,
+      "calibrated_on": "ready",
+      "footprint_gib": 9.983,
+      "error_gib": -0.017,
+      "startup_s": 25.1,
+      "kv": null
+    }
+  ],
+  "calibration_cache": {
+    "key": "vllm|0.34.0|NVIDIA GeForce RTX 5080|Qwen/Qwen3-1.7B|bfloat16|equal_loaded|kvNone|budget10.0|slots8|rank128|bs64|len2048|chunk2048|det0|{}|{}|[\"--lora-target-modules\", \"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"]",
+    "hit": true,
+    "entry": {
+      "key": "vllm|0.34.0|NVIDIA GeForce RTX 5080|Qwen/Qwen3-1.7B|bfloat16|equal_loaded|kvNone|budget10.0|slots8|rank128|bs64|len2048|chunk2048|det0|{}|{}|[\"--lora-target-modules\", \"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"]",
+      "utc": "2026-12-18T22:06:29Z",
+      "budget_adjust_gib": 0.0,
+      "knobs": {
+        "gpu_memory_utilization": 0.6281
+      },
+      "footprint_gib": 9.819,
+      "attempts": 1,
+      "run_dir": "/home/rogger/multi-lora-bench/results/20261218T220550Z_vllm_corr-o3-nolmhead"
+    }
+  },
+  "gpu_before_launch_mib": {
+    "total": 16303,
+    "used": 52,
+    "free": 15926
+  },
+  "mapped_knobs": {
+    "gpu_memory_utilization": 0.6281
+  },
+  "baseline": "native",
+  "cmd": [
+    "/home/rogger/multi-lora-bench/.venv-vllm/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "Qwen/Qwen3-1.7B",
+    "--port",
+    "8000",
+    "--dtype",
+    "bfloat16",
+    "--seed",
+    "0",
+    "--max-num-seqs",
+    "64",
+    "--max-model-len",
+    "2048",
+    "--max-num-batched-tokens",
+    "2048",
+    "--max-cudagraph-capture-size",
+    "64",
+    "--gpu-memory-utilization",
+    "0.6281",
+    "--no-enable-prefix-caching",
+    "--enable-lora",
+    "--max-loras",
+    "8",
+    "--max-cpu-loras",
+    "9",
+    "--max-lora-rank",
+    "128",
+    "--lora-target-modules",
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "env_overrides": {
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"
+  },
+  "startup_s": 25.1,
+  "gpu_after_ready_mib": {
+    "total": 16303,
+    "used": 10275,
+    "free": 5703
+  },
+  "budget_calibrated": true,
+  "adapter_register_ms": {
+    "lora0000": 31.13,
+    "lora0001": 46.97,
+    "lora0002": 62.98,
+    "lora0003": 62.9,
+    "m0000": 94.44,
+    "m0002": 34.54,
+    "m0003": 155.21,
+    "m0015": 281.61,
+    "neg-alpha2-lora0000": 54.65
+  },
+  "gpu_after_register_mib": {
+    "total": 16303,
+    "used": 10275,
+    "free": 5703
+  },
+  "footprint_gib": 9.983,
+  "budget_error_gib": -0.017,
+  "kv_after_register": {
+    "source": "/metrics vllm:cache_config_info",
+    "num_gpu_blocks": 584,
+    "block_size": 64,
+    "kv_tokens": 37376,
+    "kv_gib": 3.992
+  },
+  "shutdown": "exited 0 after SIGINT",
+  "gpu_after_shutdown_mib": {
+    "total": 16303,
+    "used": 52,
+    "free": 15926
+  }
+}

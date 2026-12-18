@@ -1,0 +1,150 @@
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584] EngineCore failed to start.
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584] Traceback (most recent call last):
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1555, in run_engine_core
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1232, in __init__
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     super().__init__(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 163, in __init__
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 310, in _initialize_kv_caches
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 157, in determine_available_memory
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 103, in collective_rpc
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 508, in run_method
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 700, in determine_available_memory
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1045, in profile_run
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     self._dummy_sampler_run(sample_hidden_states)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return func(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1014, in _dummy_sampler_run
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     self.sampler(logits, dummy_input_batch)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 154, in __call__
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     sampled, processed_logits = self.sample(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                                 ^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 317, in sample
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return self._sample_random(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 341, in _sample_random
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     sampled = flashinfer_sample(processed_logits, top_k, top_p).to(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 664, in flashinfer_sample
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     next_token_ids = flashinfer.sampling.top_k_top_p_sampling_from_logits(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2369, in _auto_dump_wrapper
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return _inner(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/sampling.py", line 1795, in top_k_top_p_sampling_from_logits
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     masked_logits = top_k_mask_logits(logits, top_k)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2369, in _auto_dump_wrapper
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return _inner(*args, **kwargs)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/sampling.py", line 2243, in top_k_mask_logits
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     return get_sampling_module().top_k_mask_logits(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/sampling.py", line 176, in get_sampling_module
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     module = gen_sampling_module().build_and_load()
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/jit/core.py", line 357, in build_and_load
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     self.build()
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/jit/core.py", line 599, in build
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     run_ninja(self.build_dir, self.ninja_path, verbose)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 433, in run_ninja
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     subprocess.run(
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 548, in run
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     with Popen(*popenargs, **kwargs) as process:
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 1026, in __init__
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     self._execute_child(args, executable, preexec_fn, close_fds,
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]   File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 1955, in _execute_child
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584]     raise child_exception_type(errno_num, err_msg, err_filename)
+(EngineCore pid=775630) ERROR 12-18 14:40:37 [core.py:1584] FileNotFoundError: [Errno 2] No such file or directory: 'ninja'
+Process EngineCore:
+Traceback (most recent call last):
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/rogger/multi-lora-bench/.cache/uv-python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1588, in run_engine_core
+    raise e
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1555, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1232, in __init__
+    super().__init__(
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 163, in __init__
+    kv_cache_config = self._initialize_kv_caches(vllm_config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 310, in _initialize_kv_caches
+    available_gpu_memory = self.model_executor.determine_available_memory()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 157, in determine_available_memory
+    return self.collective_rpc("determine_available_memory")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 103, in collective_rpc
+    result = run_method(self.driver_worker, method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/serial_utils.py", line 508, in run_method
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 700, in determine_available_memory
+    self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1045, in profile_run
+    self._dummy_sampler_run(sample_hidden_states)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1014, in _dummy_sampler_run
+    self.sampler(logits, dummy_input_batch)
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 154, in __call__
+    sampled, processed_logits = self.sample(
+                                ^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 317, in sample
+    return self._sample_random(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 341, in _sample_random
+    sampled = flashinfer_sample(processed_logits, top_k, top_p).to(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/vllm/v1/sample/ops/topk_topp_sampler.py", line 664, in flashinfer_sample
+    next_token_ids = flashinfer.sampling.top_k_top_p_sampling_from_logits(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/api_logging.py", line 2369, in _auto_dump_wrapper
+    return _inner(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rogger/multi-lora-bench/.venv-vllm-0.33/lib/python3.12/site-packages/flashinfer/sampling.py", line 1795, in top_k_top_p_sampling_from_logits
+    masked_logits = top_k_mask_logits(logits, top_k)

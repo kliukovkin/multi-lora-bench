@@ -1,0 +1,48 @@
+{
+ "arm": "B2",
+ "round": 1,
+ "vllm": "0.35.0",
+ "gpu_used_mib_before": 52,
+ "started": "2026-12-18T22:21:57.142771+00:00",
+ "server_log": "logs/68107/20261218T222157Z_vllm_repro-68107-B2-r1.log",
+ "ready": true,
+ "ready_s": 36.8,
+ "client_rc": 0,
+ "load_s": 237.0,
+ "client": {
+  "gen_ok": 3840,
+  "gen_failed": 0,
+  "score_ok": 0,
+  "score_failed": 32,
+  "stopped_early": true,
+  "elapsed_s": 247.3,
+  "first_error": "score at 0.1s: RuntimeError: HTTP 400: {\"error\":{\"message\":\"prompt_logprobs and prompt_logprob_token_ids are unsupported when lm_head LoRA is enabled for the deployment.\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}",
+  "first_error_at_s": 0.1,
+  "health_after": true,
+  "gen_model": "a32",
+  "base": "base"
+ },
+ "server_alive_after_load": true,
+ "health_after_load": true,
+ "stop": {
+  "exited_before_stop": false,
+  "returncode_before_stop": null,
+  "gpu_used_mib_after_stop": 52
+ },
+ "server_log_bytes": 303096,
+ "grep": {
+  "illegal memory access": 0,
+  "AssertionError": 0,
+  "EngineDeadError": 0
+ },
+ "grep_first": {
+  "illegal memory access": null,
+  "AssertionError": null,
+  "EngineDeadError": null
+ },
+ "engine_died": false,
+ "time_to_death_s": null,
+ "symptom": null,
+ "first_error_line": "(EngineCore pid=772302) INFO 12-18 14:22:09 [cuda.py:238] NVIDIA Confidential Computing not detected: NVML failed: NVMLError_NotSupported(3)",
+ "wall_s": 274.4
+}

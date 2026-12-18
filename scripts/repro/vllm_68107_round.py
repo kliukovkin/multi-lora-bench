@@ -111,6 +111,7 @@ def main() -> int:
     ap.add_argument("--start-timeout", type=float, default=240)
     ap.add_argument("--max-used-mib", type=int, default=3000)
     ap.add_argument("--port", type=int, default=8010)
+    ap.add_argument("--env", action="append", default=[], help="KEY=VALUE for the server (recorded in arm.json)")
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, _sig)
     signal.signal(signal.SIGINT, _sig)
@@ -130,6 +131,9 @@ def main() -> int:
     if a.gen_model:
         client += ["--gen-model", a.gen_model]
     env = dict(os.environ)
+    env["PATH"] = f"{REPO / a.venv / 'bin'}:{env['PATH']}"
+    server_env = dict(kv.split("=", 1) for kv in a.env)
+    env.update(server_env)   # as an activated venv: FlashInfer's JIT needs its ninja
     if a.venv != ".venv-vllm":
         from bench.engines.sglang import make_cuda_home   # same in-repo CUDA_HOME as the pinned vLLM venvs
         try:
@@ -139,7 +143,7 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             print(f"no CUDA_HOME for {a.venv}: {e}", flush=True)
     arm_meta = {"arm": a.arm, "vllm": ver, "venv": a.venv, "server_cmd": cmd[1:], "client_cmd": client[1:],
-                "client_sha256": hashlib.sha256(CLIENT.read_bytes()).hexdigest(),
+                "server_env": server_env, "client_sha256": hashlib.sha256(CLIENT.read_bytes()).hexdigest(),
                 "adapter": json.loads((ADAPTER / "make_info.json").read_text()), "model_note":
                 "Qwen/Qwen3-1.7B from the local HF cache (the issue used Qwen3-1.7B-Base; not downloaded)",
                 "caps": {"start_timeout_s": a.start_timeout, "load_cap_s": a.cap, "max_used_mib": a.max_used_mib}}
