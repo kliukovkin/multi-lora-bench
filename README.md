@@ -2,7 +2,7 @@
 
 Scripts, harness and raw logs for
 
-> Georgii Kliukovkin. *Which vLLM? Baseline Identity and Version Sensitivity in Multi-LoRA Serving Evaluations.* 2026.
+> Georgii Kliukovkin. *Which vLLM? Baseline Identity and Version Sensitivity in Multi-LoRA Serving Evaluations.* 2026. [arXiv:2612.25800](https://arxiv.org/abs/2612.25800)
 
 and the measurement harness behind it. Companion study of 62 multi-LoRA serving papers: [arXiv:2611.35270](https://arxiv.org/abs/2611.35270) (data: [multi-lora-serving-evaluation-study](https://github.com/kliukovkin/multi-lora-serving-evaluation-study)).
 
