@@ -102,8 +102,9 @@ def collect(args) -> tuple[Path, dict, dict]:
     cfg = EngineConfig(model=MODEL, max_lora_rank=128, max_loras=len(adapters), max_cpu_loras=len(adapters) + 1,
                        gpu_budget_gib=args.budget_gib, lora_target_modules=list(ALL_LINEAR),
                        deterministic=args.deterministic, max_batched_tokens=4096 if args.deterministic else 2048,
-                       extra_env=dict(kv.split("=", 1) for kv in args.env))
-    meta = {"engine": args.engine, "deterministic": args.deterministic, "extra_env": cfg.extra_env, "rounds": args.rounds, "adapters": {n: str(p) for n, p in adapters.items()},
+                       extra_env=dict(kv.split("=", 1) for kv in args.env),
+                       extra_args=list(getattr(args, "engine_arg", None) or []))
+    meta = {"engine": args.engine, "deterministic": args.deterministic, "extra_env": cfg.extra_env, "extra_args": cfg.extra_args, "rounds": args.rounds, "adapters": {n: str(p) for n, p in adapters.items()},
             "first": first, "negative": {n: str(p) for n, p in neg.items()}, "neg_name": neg_name, "ranks": ranks,
             "engine_config": cfg.to_dict(), "seqs": seqs, "copies": args.copies}
     write_json(run_dir / "check_config.json", meta)
@@ -329,6 +330,9 @@ def main(argv=None):
     ap.add_argument("--copies", type=int, default=2, help="copies of each job in the mixed batch")
     ap.add_argument("--rounds", type=int, default=10, help="adversarial mixed-batch rounds (noise estimate)")
     ap.add_argument("--env", action="append", default=[], help="KEY=VALUE for the engine (e.g. VLLM_BATCH_INVARIANT=1)")
+    ap.add_argument("--engine-arg", action="append", default=[],
+                    help="extra server flag passed through (repeat; use --engine-arg=--flag), e.g. vLLM "
+                         "--lora-target-modules and its values")
     ap.add_argument("--min-separation", type=float, default=2.0,
                     help="primary criterion: closest decided wrong / worst correct must be >= this")
     args = ap.parse_args(argv)

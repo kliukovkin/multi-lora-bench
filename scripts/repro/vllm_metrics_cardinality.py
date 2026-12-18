@@ -4,6 +4,7 @@
 Launches vLLM (equal-KV stage-0 config) with 32 registered adapters, sends 6 req/s for --minutes over
 random adapters, and every 30 s records the /metrics size and the number of lora_requests_info series.
     source env.sh && .venv-bench/bin/python scripts/repro/vllm_metrics_cardinality.py --minutes 10
+    # another release: --engine-venv .venv-vllm-0.35
 """
 import argparse, asyncio, json, time, urllib.request
 import numpy as np
@@ -12,8 +13,11 @@ from bench.loadgen.runner import LoadSpec, build_plan, run_plan
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--minutes", type=float, default=10)
+ap.add_argument("--engine-venv", default=None, help="pinned vLLM venv, e.g. .venv-vllm-0.35 (default .venv-vllm)")
 a = ap.parse_args()
-with engine("vllm", "metrics-cardinality", n_adapters=8) as (e, run_dir, names):
+kw = {"engine_venv": a.engine_venv} if a.engine_venv else {}
+tag = "metrics-cardinality" + (f"-{a.engine_venv.removeprefix('.venv-vllm-')}" if a.engine_venv else "")
+with engine("vllm", tag, n_adapters=8, **kw) as (e, run_dir, names):
     vocab = np.arange(1000, 50000)
     series = []
     t_end = time.time() + 60 * a.minutes

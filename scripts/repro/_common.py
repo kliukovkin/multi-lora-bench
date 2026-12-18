@@ -35,7 +35,7 @@ def engine(name: str, tag: str, n_adapters: int = 4, **cfg_kw):
     require_repo_env()
     run_dir = new_run_dir(name, f"repro-{tag}")
     print(f"run dir: {run_dir}", flush=True)
-    snapshot_env(run_dir, {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[name])
+    snapshot_env(run_dir, cfg_kw.get("engine_venv") or {"vllm": ".venv-vllm", "sglang": ".venv-sglang"}[name])
     cfg = EngineConfig(model=MODEL, max_loras=max(1, n_adapters), max_cpu_loras=max(1, n_adapters), **cfg_kw)
     e = make_engine(name, cfg, run_dir)
     th = G.GuardThresholds()
