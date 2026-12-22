@@ -243,22 +243,59 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
     return r
 
 
+def parse_deadline(hhmm: str | None) -> float | None:
+    """Local HH:MM -> epoch seconds of its next occurrence."""
+    if not hhmm:
+        return None
+    h, m = (int(x) for x in hhmm.split(":"))
+    now = time.localtime()
+    t = time.mktime((now.tm_year, now.tm_mon, now.tm_mday, h, m, 0, 0, 0, -1))
+    return t if t > time.time() else t + 86400
+
+
+MAX_FAILURES = 2      # a cell that failed twice (over all invocations) is left for a person to read
+
+
 def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]], vocab, events: EventLog, out_root: Path,
-               stage: int | None = None, only: list[str] | None = None, host_ram_bytes: int | None = None) -> dict:
+               stage: int | None = None, only: list[str] | None = None, host_ram_bytes: int | None = None,
+               deadline: str | None = None) -> dict:
     """make_driver(cell) -> Driver. catalogs: profile -> (catalog directory, canary table).
-    Two passes: cells deferred in the first (no matched rate yet) run in the second. A failed cell is not
-    retried here: it stays in the log with its reason."""
-    out_root = Path(out_root)
-    results = {}
+    Two passes: cells deferred in the first (no matched rate yet) run in the second.
+    A cell that fails (invalid run, engine error, guard) is recorded with its reason and not retried in
+    this invocation; a later invocation tries it once more, then leaves it. `deadline` (local HH:MM): no
+    cell starts whose estimated time would end after it."""
+    out_root, until = Path(out_root), parse_deadline(deadline)
+    results, failed_now = {}, set()
     for attempt in (1, 2):
         for cell in matrix["cells"]:
-            if (stage is not None and cell.get("stage") != stage) or (only and cell["id"] not in only):
+            cid = cell["id"]
+            if (stage is not None and cell.get("stage") != stage) or (only and cid not in only):
                 continue
-            if events.last("cell_done", cell["id"]) or events.last("cell_failed", cell["id"]):
+            n_failed = sum(1 for e in events.events if e.get("event") == "cell_failed" and e.get("cell") == cid)
+            if events.last("cell_done", cid) or cid in failed_now or n_failed >= MAX_FAILURES:
                 continue
+            if until is not None:
+                try:
+                    rate = P.resolve_matched_rate(events.events, matrix["defaults"]["matched_rate"])["rate"]
+                except ValueError:
+                    rate = P.T["nominal_rate"]
+                if time.time() + P.cell_seconds(cell, matrix["defaults"], rate) > until:
+                    events.add(event="stopped_at_deadline", cell=cid, deadline=deadline)
+                    return results
             cdir, table = catalogs[cell["profile"]]
-            out = out_root / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{cell['id']}_p{attempt}"
-            results[cell["id"]] = run_cell(cell, matrix, make_driver(cell), cdir, table, vocab, events, out, host_ram_bytes)
+            out, k = out_root / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_p0_{cid}_p{attempt}", 1
+            while out.exists():                         # results are never overwritten: a new name instead
+                k += 1
+                out = out.with_name(out.name.split("_try")[0] + f"_try{k}")
+            try:
+                results[cid] = run_cell(cell, matrix, make_driver(cell), cdir, table, vocab, events, out, host_ram_bytes)
+            except ValueError:
+                raise                                   # a wrong setup (catalog, table, matrix): stop, do not burn cells
+            except Exception as e:                      # engine did not start, guard, I/O: this cell failed, go on
+                events.add(event="cell_failed", cell=cid, dir=str(out), reason=f"{type(e).__name__}: {e}"[:500])
+                results[cid] = {"cell": cid, "valid": False, "invalid_reasons": [f"{type(e).__name__}: {e}"], "runs": {}}
+            if not results[cid]["valid"] and "deferred" not in results[cid]:
+                failed_now.add(cid)
     return results
 
 

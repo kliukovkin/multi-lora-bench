@@ -362,6 +362,20 @@ T = {"startup": {"vllm": 150, "sglang": 110}, "guard": 60, "checks": 40, "shutdo
      "coarse_probes": 7, "warm_windows": 6, "read_mib_per_s": 1500, "nominal_rate": 5.0}
 
 
+def cell_seconds(c: dict, d: dict, rate: float) -> float:
+    """Estimated wall seconds of one cell at the given matched rate."""
+    t = T["guard"] + T["startup"].get(c["engine"], 150) + T["checks"] + T["shutdown"]
+    if c["state"] == "warm":
+        t += T["warm_windows"] * d["warm"]["window_s"]
+        t += len(c["seeds"]) * (d["duration_s"] + T["probe_overhead"])
+        if c.get("goodput_search"):
+            t += T["coarse_probes"] * (d["goodput"]["duration"] + T["probe_overhead"])
+    else:
+        t += coverage_duration(c["n_adapters"], c["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"])
+        t += T["probe_overhead"]
+    return t
+
+
 def estimate(matrix: dict, rate: float | None = None) -> dict:
     """Wall time by stage, disk for the catalogs, and per setting the memory the slots and the host cache
     take. `rate` is the matched rate if already known; before the run a nominal 5 req/s is used, which
@@ -370,15 +384,7 @@ def estimate(matrix: dict, rate: float | None = None) -> dict:
     d = matrix["defaults"]
     stages, rows = {}, []
     for c in matrix["cells"]:
-        eng, n = c["engine"], c["n_adapters"]
-        t = T["guard"] + T["startup"][eng] + T["checks"] + T["shutdown"]
-        if c["state"] == "warm":
-            t += T["warm_windows"] * d["warm"]["window_s"]
-            t += len(c["seeds"]) * (d["duration_s"] + T["probe_overhead"])
-            if c.get("goodput_search"):
-                t += T["coarse_probes"] * (d["goodput"]["duration"] + T["probe_overhead"])
-        else:
-            t += coverage_duration(n, c["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"]) + T["probe_overhead"]
+        t = cell_seconds(c, d, rate)
         stages[c["stage"]] = stages.get(c["stage"], 0) + t
         rows.append((c["id"], t))
     mem = {}

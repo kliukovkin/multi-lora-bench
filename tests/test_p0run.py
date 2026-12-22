@@ -123,3 +123,24 @@ def test_table_of_another_catalog_is_refused(cat, tmp_path):
         run_matrix(toy_matrix([cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]),
                    lambda c: ToyDriver(model), {"census": (d, {**table, "catalog_hash": "0" * 64})}, VOCAB,
                    EventLog(tmp_path / "e.jsonl"), tmp_path / "r")
+
+
+# An engine that does not start fails its cell and the matrix goes on; the cell is tried once more in a later
+# invocation and then left. A deadline that the next cell cannot meet stops the matrix before it starts.
+def test_engine_error_and_deadline(cat, tmp_path):
+    d, model, table = cat
+    cells = [cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]
+    m, ev = toy_matrix(cells), EventLog(tmp_path / "e.jsonl")
+
+    class Broken:
+        def __getattr__(self, name):
+            raise RuntimeError("engine exited during startup")
+    for expected in (1, 2, 2):
+        res = run_matrix(m, lambda c: Broken(), {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+        assert sum(1 for e in ev.events if e["event"] == "cell_failed") == expected
+    assert res == {}                                     # third invocation: left alone
+    assert "engine exited" in ev.events[-1]["reason"]
+    ev2 = EventLog(tmp_path / "e2.jsonl")
+    soon = __import__("time").strftime("%H:%M", __import__("time").localtime(__import__("time").time() + 120))
+    assert run_matrix(m, lambda c: ToyDriver(model), {"census": (d, table)}, VOCAB, ev2, tmp_path / "r2", deadline=soon) == {}
+    assert [e["event"] for e in ev2.events] == ["stopped_at_deadline"]
