@@ -24,6 +24,7 @@ import time
 from pathlib import Path
 
 from . import guard as G
+from . import p0 as P
 from .engines.base import EngineConfig, make_engine
 from .loadgen.runner import run_plan
 from .p0run import Driver, EventLog, run_matrix
@@ -45,6 +46,12 @@ class EngineDriver(Driver):
             setattr(ec, k, v)
         ec.engine_venv = eng.get("engine_venv")
         self.registration = eng["registration"]
+        # slot loads and evictions are DEBUG lines on both engines (P.ENGINE_LOAD_PATTERNS, docs/P0.md "Engine facts")
+        self.load_patterns = cell["engine"] if cell["engine"] in P.ENGINE_LOAD_PATTERNS else None
+        if cell["engine"] == "vllm":
+            ec.extra_env = {**ec.extra_env, "VLLM_LOGGING_LEVEL": "DEBUG"}
+        elif cell["engine"] == "sglang":
+            ec.extra_args = [*ec.extra_args, "--log-level", "debug"]
         if self.registration == "resolver":
             ec.extra_env = {**ec.extra_env, **RESOLVER_ENV, "VLLM_LORA_RESOLVER_CACHE_DIR": str(self.catalog_dir.resolve())}
         self.run_dir = self.results_root / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{cell['engine']}_p0-{cell['id']}"

@@ -40,7 +40,7 @@ class Driver:
     base_url = ""
     send_lag_gate = "invalidate"
     lead_s = 1.0
-    load_patterns: dict | None = None
+    load_patterns: dict | str | None = None      # a dict like P.LOAD_PATTERNS or an engine name of P.ENGINE_LOAD_PATTERNS
 
     def start(self, cell: dict, adapters: dict[str, Path]) -> None:
         raise NotImplementedError
@@ -109,7 +109,7 @@ def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dic
     if spec.probe_fraction > 0 and not (s.get("canary") or {}).get("ok"):
         if not any(x.startswith("canary:") for x in s["invalid_reasons"]):
             reasons.append("canary: no verdict for a run that must carry probes")
-    events = P.load_events(driver.log_lines(), driver.load_patterns)
+    events = P.load_events(driver.log_lines(), driver.load_patterns, year=time.localtime(meta["t_start_wall"]).tm_year)
     res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None,
                       capacity=host_capacity)
     counts = {k: res.count(k) for k in ("resident", "cold", "unknown", "base") if res.count(k)}
