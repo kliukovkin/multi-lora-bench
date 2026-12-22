@@ -159,7 +159,7 @@ seconds from t0. It never samples at runtime.
 
 ### Adapter sampler
 
-The catalog is N adapter names (N ≤ 2048), in a fixed order. Popularity is
+The catalog is N adapter names (N ≤ 1,048,576; the limit was 2,048 until pilot P0, 2026-12-22, `docs/P0.md`), in a fixed order. Popularity is
 defined over *ranks*. A seeded random permutation maps ranks to adapters, so
 "rank 0" isn't always `adapter-0000`.
 

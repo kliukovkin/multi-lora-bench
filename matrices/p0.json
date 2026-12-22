@@ -1,0 +1,3096 @@
+{
+ "name": "p0",
+ "spec": "docs/P0.md",
+ "seed": 20261222,
+ "description": "Pilot P0: does the personal-adapter workload change a decision? RTX 5080, Qwen3-1.7B, two engines, matched aggregate rate, T-32 uniform against Zipf 1.0 catalogs of 128 / 1,024 / 8,192, cold and warm, three slot and host-cache settings, three seeds. Go/stop rule: docs/P0.md, committed before any run.",
+ "engines": {
+  "vllm": {
+   "version": "0.35",
+   "engine_venv": ".venv-vllm-0.35",
+   "registration": "resolver"
+  },
+  "sglang": {
+   "version": "pinned in env/sglang.lock.txt",
+   "engine_venv": null,
+   "registration": "load_api"
+  }
+ },
+ "defaults": {
+  "base_model": "Qwen/Qwen3-1.7B",
+  "dtype": "bfloat16",
+  "input_len": 1600,
+  "output_len": 200,
+  "arrival": "gamma",
+  "cv": 2.0,
+  "temperature": 0.0,
+  "ignore_eos": true,
+  "sessions": "single turn, no shared prefix",
+  "prefix_cache": "off",
+  "ttft_slo": 1.0,
+  "tpot_slo": 0.1,
+  "target_attainment": 0.95,
+  "probe_fraction": 0.01,
+  "probe_cross_fraction": 0.25,
+  "duration_s": 600,
+  "cold": {
+   "min_catalog_touched": 0.2,
+   "storage_eviction": "per-file eviction (posix_fadvise DONTNEED)",
+   "engine_start": "fresh process, no adapter loaded before the clock starts"
+  },
+  "warm": {
+   "rule": "hit rate stable over 3 windows of 60 s",
+   "window_s": 60.0,
+   "windows": 3,
+   "tolerance": 0.02,
+   "max_windows": 30
+  },
+  "matched_rate": {
+   "from": [
+    "sglang-census-s16-h128-t32-warm",
+    "vllm-census-s16-h128-t32-warm"
+   ],
+   "fraction": 0.7
+  },
+  "goodput": {
+   "lo": 2,
+   "hi": 4,
+   "duration": 90,
+   "rel_precision": 0.1,
+   "max_probes": 10
+  },
+  "engine_config": {
+   "max_batch_size": 64,
+   "max_model_len": 2048,
+   "max_batched_tokens": 2048,
+   "memory_arm": "equal_knob",
+   "gpu_budget_gib": 13.0
+  },
+  "residency": "engine load events where exposed (vLLM metrics and log, SGLang log), else unknown"
+ },
+ "catalogs": {
+  "census": {
+   "n": 1024,
+   "seed": 20261222,
+   "dtype": "bfloat16",
+   "adapter_bytes": {
+    "by_rank": {
+     "8": 17432576,
+     "16": 34865152,
+     "32": 69730304,
+     "64": 139460608,
+     "128": 278921216
+    },
+    "mean": 73216819,
+    "max": 278921216,
+    "catalog_n": 1024,
+    "catalog_bytes": 74974022861
+   },
+   "note": "smaller catalogs are the first N adapters of this one"
+  },
+  "small": {
+   "n": 8192,
+   "seed": 20261222,
+   "dtype": "bfloat16",
+   "adapter_bytes": {
+    "by_rank": {
+     "8": 6422528
+    },
+    "mean": 6422528,
+    "max": 6422528,
+    "catalog_n": 8192,
+    "catalog_bytes": 52613349376
+   },
+   "note": "smaller catalogs are the first N adapters of this one"
+  }
+ },
+ "cells": [
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": true,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": true,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-census-s16-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-census-s16-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "sglang-small-s16-h128-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h128",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 128
+   },
+   "stage": 1,
+   "id": "vllm-small-s16-h128-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-census-s8-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "sglang-census-s16-h32-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s8-h128",
+   "engine_config": {
+    "max_loras": 8,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-census-s8-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n128-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n128-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n128-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n128",
+   "n_adapters": 128,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n128-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "census",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-census-1024",
+   "setting": "s16-h32",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 32
+   },
+   "stage": 2,
+   "id": "vllm-census-s16-h32-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "sglang-small-s64-h128-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "sglang",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "sglang-small-s16-h1024-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s64-h128",
+   "engine_config": {
+    "max_loras": 64,
+    "max_cpu_loras": 128
+   },
+   "stage": 2,
+   "id": "vllm-small-s64-h128-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-t32-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-t32-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-t32-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "t32",
+   "n_adapters": 32,
+   "sampler": "uniform",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-t32-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n1024-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n1024-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n1024-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n1024",
+   "n_adapters": 1024,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n1024-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n8192-warm",
+   "state": "warm",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "reference": false,
+   "goodput_search": true
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n8192-cold-s0",
+   "state": "cold",
+   "seeds": [
+    0
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n8192-cold-s1",
+   "state": "cold",
+   "seeds": [
+    1
+   ],
+   "goodput_search": false
+  },
+  {
+   "engine": "vllm",
+   "profile": "small",
+   "workload": "n8192",
+   "n_adapters": 8192,
+   "sampler": "zipf:1.0",
+   "adapters": "adapters/p0-qwen3-1.7b-small-8192",
+   "setting": "s16-h1024",
+   "engine_config": {
+    "max_loras": 16,
+    "max_cpu_loras": 1024
+   },
+   "stage": 2,
+   "id": "vllm-small-s16-h1024-n8192-cold-s2",
+   "state": "cold",
+   "seeds": [
+    2
+   ],
+   "goodput_search": false
+  }
+ ]
+}

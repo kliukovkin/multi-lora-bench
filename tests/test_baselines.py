@@ -13,10 +13,16 @@ REPO = Path(__file__).resolve().parents[1]
 MEM = {"total": 16303, "used": 1400, "free": 14903}
 
 
+# These two build real vLLM command lines and ask the engine's own venv for its version.
+needs_vllm_venv = pytest.mark.skipif(not (Path(__file__).resolve().parents[1] / ".venv-vllm" / "bin" / "python").exists(),
+                                     reason="needs the vLLM venv (.venv-vllm) of the benchmark machine")
+
+
 def _flags(cmd):
     return [x for x in cmd if x.startswith("--")]
 
 
+@needs_vllm_venv
 def test_native_has_lora_and_base_has_none(tmp_path):
     n = make_engine("vllm", EngineConfig(memory_arm="equal_knob", gpu_budget_gib=12), tmp_path).build_cmd(MEM)
     b = make_engine("vllm", EngineConfig(memory_arm="equal_knob", gpu_budget_gib=12, baseline="base"), tmp_path)
@@ -63,6 +69,7 @@ def _fake_merged(tmp_path, names):
     return d
 
 
+@needs_vllm_venv
 def test_pool_commands(tmp_path):
     names = [f"a{i}" for i in range(5)]
     md = _fake_merged(tmp_path, names)

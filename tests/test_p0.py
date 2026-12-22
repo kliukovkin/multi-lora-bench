@@ -1,0 +1,135 @@
+"""Pilot P0 logic (bench/p0.py): matched rate, warm = steady state, residency from load events, cold runs,
+the matrix and its estimate. No GPU."""
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from bench import p0 as P
+from bench.loadgen.toyengine import ToyEngine
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+# One rate for every cell: a fraction of the lowest T-32 warm goodput; searched once, then held.
+def test_matched_rate_once_then_held():
+    m = P.matched_rate({"vllm-t32": 8.0, "sglang-t32": 6.0}, fraction=0.7)
+    assert m["rate"] == pytest.approx(4.2) and m["from_cell"] == "sglang-t32"
+    with pytest.raises(ValueError):
+        P.matched_rate({"vllm-t32": 8.0, "sglang-t32": None})          # a reference without a result: no rate
+    with pytest.raises(ValueError):
+        P.matched_rate({})
+    spec = {"from": ["vllm-t32", "sglang-t32"], "fraction": 0.7}
+    ev = [{"event": "reference_goodput", "cell": "vllm-t32", "goodput_rps": 8.0}]
+    with pytest.raises(ValueError):
+        P.resolve_matched_rate(ev, spec)                                # the second reference has not run
+    ev.append({"event": "reference_goodput", "cell": "sglang-t32", "goodput_rps": 6.0})
+    got = P.resolve_matched_rate(ev, spec)
+    ev += [{"event": "matched_rate", "matched": got}, {"event": "reference_goodput", "cell": "sglang-t32", "goodput_rps": 9.0}]
+    assert P.resolve_matched_rate(ev, spec)["rate"] == pytest.approx(4.2)   # held, not searched again
+    assert P.goodput_retained(3.0, 6.0) == 0.5 and P.goodput_retained(None, 6.0) is None
+
+
+# Warm: the hit rate of 3 consecutive 60 s windows within 0.02; a rate that is still climbing is not warm.
+def test_steady_state_three_windows():
+    climbing = [0.10, 0.30, 0.50, 0.62, 0.70, 0.75]
+    assert not P.steady_state(climbing)["reached"]
+    s = P.steady_state(climbing + [0.76, 0.765, 0.77, 0.99])
+    assert s["reached"] and s["after_windows"] == 8 and s["windows"] == 3     # 0.75, 0.76, 0.765
+    assert not P.steady_state([0.8, None, 0.8, 0.8])["reached"] and not P.steady_state([0.8, 0.8])["reached"]
+    times = [i * 0.5 for i in range(360)]                               # 180 s, 2 req/s
+    hits = [t >= 60 for t in times]
+    assert P.hit_rates(times, hits) == [0.0, 1.0, 1.0]
+    seq = iter([0.2, 0.5, 0.7, 0.71, 0.705, 0.9])
+    w = P.warm_until_steady(lambda i: next(seq), max_windows=10)
+    assert w["reached"] and w["after_windows"] == 5
+    assert not P.warm_until_steady(lambda i: i / 10, max_windows=6)["reached"]
+
+
+# Residency comes from the engine's load and evict events; without events it is "unknown", never a guess.
+def test_residency_from_load_events_else_unknown():
+    reqs = [{"adapter": "a", "t": 10.0}, {"adapter": "a", "t": 12.0}, {"adapter": "b", "t": 13.0},
+            {"adapter": "a", "t": 20.0}, {"adapter": None, "t": 21.0}]
+    assert P.residency(reqs, None) == ["unknown"] * 5 and P.residency(reqs, []) == ["unknown"] * 5
+    ev = [{"t": 11.0, "event": "load", "adapter": "a"}, {"t": 15.0, "event": "evict", "adapter": "a"},
+          {"t": 14.0, "event": "load", "adapter": "b"}]
+    # first touch of a: cold; repeat: resident; b arrives before its load: cold; a again after eviction: cold
+    assert P.residency(reqs, ev) == ["cold", "resident", "cold", "cold", "base"]
+    assert P.residency(reqs, ev, resident_at_start={"a"})[0] == "resident"
+    eng = ToyEngine()
+    eng.events = [{"t": 1766400000.25, "event": "load", "adapter": "lora0007"},
+                  {"t": 1766400001.5, "event": "evict", "adapter": "lora0007"}]
+    got = P.load_events(eng.log_lines() + ["no timestamp: Loaded new LoRA adapter: name 'x'"])
+    assert [(e["event"], e["adapter"]) for e in got] == [("load", "lora0007"), ("evict", "lora0007")]
+    assert got[0]["t"] == pytest.approx(1766400000.25, abs=0.002)
+    assert P.load_events(["2026-12-22 10:00:00,000 INFO something else"]) == []
+    assert P.simulated_hit_rate(["a", "b", "a", "c", "b", None], capacity=2) == pytest.approx(1 / 5)
+
+
+# A cold run lasts at least 600 s and long enough to touch 20 % of the catalog.
+def test_cold_duration_touches_a_fifth_of_the_catalog():
+    assert P.coverage_duration(32, "uniform", 5.0) == 600.0
+    assert P.coverage_duration(8192, "zipf:1.0", 10.0) == 600.0
+    d = P.coverage_duration(8192, "zipf:1.0", 2.0)
+    assert d > 600 and P.expected_distinct(8192, "zipf:1.0", 2.0 * d) >= 0.2 * 8192
+    assert P.expected_distinct(8192, "zipf:1.0", 2.0 * (d - 5)) < 0.2 * 8192
+    assert P.expected_distinct(4, "uniform", 1) == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        P.coverage_duration(8192, "zipf:1.0", 0.001)
+
+
+# The cold state names its eviction method and says whether it was confirmed; without the system call it
+# says "none" instead of claiming a cold cache.
+def test_cold_state_names_its_method(tmp_path):
+    files = []
+    for i in range(3):
+        f = tmp_path / f"a{i}.bin"
+        f.write_bytes(os.urandom(1 << 16))
+        files.append(f)
+    rep = P.cold_state(files, host_ram_bytes=1 << 34)
+    assert rep["files"] == 3 and rep["bytes"] == 3 << 16 and rep["working_set_larger_than_ram"] is False
+    if hasattr(os, "posix_fadvise"):
+        assert rep["method"].startswith("per-file eviction") and rep["confirmed"] in (True, False, None)
+    else:
+        assert rep["method"] == "none" and rep["confirmed"] is None and "not available" in rep["note"]
+    frac = P._resident_fraction(files)
+    assert frac is None or 0.0 <= frac <= 1.0
+    r = P.read_rate(files)
+    assert r["bytes"] == 3 << 16 and r["mib_per_s"] > 0
+
+
+# matrices/p0.json is what bench.p0 builds, and holds the cells the plan names.
+def test_matrix_file_matches_the_plan():
+    m = P.build_matrix()
+    assert json.loads((REPO / "matrices" / "p0.json").read_text()) == m
+    cells, d = m["cells"], m["defaults"]
+    assert len({c["id"] for c in cells}) == len(cells)
+    assert {c["engine"] for c in cells} == {"vllm", "sglang"} and m["engines"]["vllm"]["version"] == "0.35"
+    assert {(c["n_adapters"], c["sampler"]) for c in cells} == {(32, "uniform"), (128, "zipf:1.0"), (1024, "zipf:1.0"),
+                                                                 (8192, "zipf:1.0")}
+    assert {c["state"] for c in cells} == {"cold", "warm"}
+    for profile in ("census", "small"):
+        assert len({c["setting"] for c in cells if c["profile"] == profile}) == 3
+    assert all(c["seeds"] == [0, 1, 2] for c in cells if c["state"] == "warm")
+    for c in (c for c in cells if c["state"] == "warm"):
+        assert {x["seeds"][0] for x in cells if x["id"].startswith(c["id"][:-5] + "-cold-s")} == {0, 1, 2}
+    assert (d["base_model"], d["dtype"], d["input_len"], d["output_len"], d["ignore_eos"]) == ("Qwen/Qwen3-1.7B", "bfloat16", 1600, 200, True)
+    assert (d["arrival"], d["cv"], d["ttft_slo"], d["tpot_slo"], d["probe_fraction"]) == ("gamma", 2.0, 1.0, 0.1, 0.01)
+    refs = [c for c in cells if c.get("reference")]
+    assert sorted(c["id"] for c in refs) == sorted(d["matched_rate"]["from"]) and len(refs) == 2
+    assert all(c["workload"] == "t32" and c["state"] == "warm" for c in refs) and cells[0].get("reference")
+    assert all(c["profile"] == "small" for c in cells if c["n_adapters"] == 8192)
+    assert m["catalogs"]["census"]["n"] == 1024 and m["catalogs"]["small"]["n"] == 8192
+
+
+# The estimate: hours by stage, disk and memory; the slots of every setting fit a 16 GB card next to the model.
+def test_estimate_for_the_5080():
+    e = P.estimate(P.build_matrix())
+    assert e["cells"] == e["warm_cells"] + e["cold_launches"] == 36 + 108
+    assert e["hours_total"] == pytest.approx(sum(e["hours_by_stage"].values()), abs=0.2)
+    assert 15 < e["hours_by_stage"]["1"] < 30 and e["hours_total"] < 80
+    assert 69 < e["disk_gib"]["census"] < 71 and 48 < e["disk_gib"]["small"] < 50
+    assert all(v["gpu_slots_gib"] <= 4.5 for v in e["memory_by_setting"].values())
+    assert all(v["host_cache_gib"] <= 10 for v in e["memory_by_setting"].values())

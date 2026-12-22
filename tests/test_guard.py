@@ -1,5 +1,9 @@
 """Unit tests for the foreign-load guard decision logic (bench/guard.py); no GPU needed."""
 
+import os
+
+import pytest
+
 from bench.goodput import search
 from bench.guard import GuardThresholds, GuardTripped, cpu_rates, evaluate, postrun_verdict, summarize_calibration
 
@@ -97,6 +101,7 @@ def test_goodput_aborts_on_guard(tmp_path):
 
 # The sampling thread starts, collects GPU and CPU samples, and stops cleanly (regression: an attribute
 # named _stop shadowed threading.Thread._stop and crashed join()).
+@pytest.mark.skipif(not os.path.exists('/proc/stat'), reason='the CPU sampler reads /proc (Linux)')
 def test_monitor_thread(monkeypatch):
     import time
     import bench.guard as g
