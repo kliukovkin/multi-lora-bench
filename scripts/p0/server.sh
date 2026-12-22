@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Pilot P0 on one Linux box with one NVIDIA GPU (written for Ubuntu Server 26.04, RTX PRO 6000 96 GB; the
+# RTX 5080 box works the same way). One command from the repo root:
+#
+#     bash scripts/p0/server.sh            # setup, then the smoke cells (about 1 h after the downloads)
+#     bash scripts/p0/server.sh stage1     # the pilot's first stage, about 20 h; resumable, rerun to continue
+#     bash scripts/p0/server.sh stage2     # the other two settings, about 40 h
+#     bash scripts/p0/server.sh status     # what is done, headline so far
+#
+# Needs: NVIDIA driver installed (nvidia-smi works), sudo for four apt packages, Internet for the wheels and
+# the base model (Qwen/Qwen3-1.7B, not gated, no token). Disk: 170 GiB free (two catalogs 119 GiB, venvs and
+# caches about 30 GiB, model 4 GiB, results). Everything stays inside the repo directory.
+# The GPU must be free: the script refuses to start an engine run while another process holds GPU memory.
+# Steps are idempotent: a finished step is skipped on the next run.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+STEP="${1:-all}"
+MODEL="Qwen/Qwen3-1.7B"
+SMALL=adapters/p0-qwen3-1.7b-small-8192
+CENSUS=adapters/p0-qwen3-1.7b-census-1024
+NEED_GIB=170
+log() { echo "[p0 $(date +%T)] $*"; }
+PYB=.venv-bench/bin/python
+
+setup() {
+  log "1/7 driver"
+  nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader || { echo "no NVIDIA driver: install it first"; exit 1; }
+
+  log "2/7 disk and memory"
+  free_gib=$(df -BG --output=avail . | tail -1 | tr -dc 0-9)
+  have_gib=$(du -sBG adapters .cache .venv-* 2>/dev/null | awk '{s+=$1} END {print s+0}')
+  ram_gib=$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo)
+  log "free ${free_gib} GiB, already used by this repo ${have_gib} GiB, host memory ${ram_gib} GiB"
+  if [ $((free_gib + have_gib)) -lt $NEED_GIB ]; then echo "need ${NEED_GIB} GiB for the pilot"; exit 1; fi
+  if [ "$ram_gib" -lt 56 ]; then
+    log "NOTE: SGLang holds a whole catalog in host memory (small-8192 is 49 GiB, census-1024 is 70 GiB)."
+    log "      Cells that do not fit 75 % of host memory fail with the reason 'unservable'; the rest runs."
+  fi
+
+  log "3/7 apt prerequisites (sudo: git, compiler for the engines' JIT, curl)"
+  need=(); for p in git build-essential curl ca-certificates; do dpkg -s "$p" >/dev/null 2>&1 || need+=("$p"); done
+  if [ ${#need[@]} -gt 0 ]; then sudo apt-get update -y && sudo apt-get install -y "${need[@]}"; fi
+
+  log "4/7 uv and three venvs (vLLM 0.35, SGLang 0.5.23, client)"
+  command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; }
+  export PATH="$HOME/.local/bin:$PATH"
+  source env.sh
+  export HF_HUB_OFFLINE=0
+  uv python install 3.12
+  PY="$(uv python find --managed-python 3.12)"
+  if [ ! -x .venv-vllm-0.35/bin/python ]; then
+    uv venv --python "$PY" .venv-vllm-0.35
+    uv pip install --python .venv-vllm-0.35/bin/python --torch-backend=auto "vllm==0.35.*" "cuda-toolkit[nvcc]"
+    uv pip freeze --python .venv-vllm-0.35/bin/python > env/vllm-0.35.lock.txt
+  fi
+  if [ ! -x .venv-sglang/bin/python ]; then
+    uv venv --python "$PY" .venv-sglang
+    uv pip install --python .venv-sglang/bin/python --torch-backend=auto "sglang[all]==0.5.23" "cuda-toolkit[nvcc]==13.2.2"
+  fi
+  if [ ! -x $PYB ]; then
+    uv venv --python "$PY" .venv-bench
+    uv pip install --python $PYB --torch-backend=auto \
+      "torch==2.14.0" "transformers==5.22.2" "peft==0.22.0" "safetensors==0.8.0" aiohttp numpy pytest accelerate nvidia-ml-py
+  fi
+
+  log "5/7 base model"
+  .venv-bench/bin/hf download "$MODEL" >/dev/null
+  CFG=$($PYB -c "from huggingface_hub import hf_hub_download as d; print(d('$MODEL','config.json'))")
+
+  log "6/7 adapter catalogs (bf16, generated, no download): small 8,192 x rank 8 and census 1,024"
+  [ -f $SMALL/manifest.json ]  || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 8192 --profile small  --out-dir $SMALL
+  [ -f $CENSUS/manifest.json ] || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 1024 --profile census --out-dir $CENSUS
+  du -sh $SMALL $CENSUS
+  export HF_HUB_OFFLINE=1
+
+  log "7/7 unit tests, then the canary reference tables on the real model (fp32 and bf16; GPU)"
+  $PYB -m pytest -q
+  gpu_free
+  $PYB -m bench.p0real tables
+}
+
+gpu_free() {
+  # P0_SHARED_GPU=1: another model stays loaded on the card (it must stay idle; the foreign-load guard of
+  # bench/guard.py is not wired into the P0 driver yet, so a run next to a busy neighbour is not valid).
+  [ "${P0_SHARED_GPU:-0}" = 1 ] && return 0
+  used=$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | wc -l)
+  if [ "$used" -gt 0 ]; then
+    echo "the GPU is in use by another process; P0 measures latency and must run alone:"; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; exit 3
+  fi
+}
+
+run() { source env.sh; gpu_free; $PYB -m bench.p0real "$@"; }
+
+case "$STEP" in
+  setup)  setup ;;
+  smoke)  run smoke ;;
+  all)    setup; log "smoke: six short cells, both engines"; run smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
+  stage1) run run --stage 1; run headline ;;
+  stage2) run run --stage 2; run headline ;;
+  status) source env.sh; $PYB -m bench.p0 estimate matrices/p0.json | head -20; $PYB -m bench.p0real headline ;;
+  *) echo "usage: $0 [all|setup|smoke|stage1|stage2|status]"; exit 2 ;;
+esac

@@ -162,3 +162,61 @@ def test_real_engine_log_lines_map_ids_to_names():
     reqs = [{"adapter": "lora0003", "t": ev[0]["t"] + 0.5}]
     assert P.residency(reqs, ev) == ["unknown"]        # one unmapped event: no partial split
     assert P.residency(reqs, ev[:2]) == ["resident"]
+
+
+# SGLang keys top log-probabilities by token text: the parser maps texts back to ids, fragments included.
+def test_text_parser_maps_token_texts_to_ids():
+    from bench import canary as K
+
+    class Tok:
+        pieces = {0: "a", 1: "Ġb", 2: "å", 3: "a"}          # 2 is a lone byte 0xE5 in the byte-level table
+
+        def decode(self, ids):
+            return {0: "a", 1: " b", 2: "\ufffd", 3: "a"}[ids[0]]
+
+        def convert_ids_to_tokens(self, i):
+            return self.pieces[i]
+    t = K.token_texts(Tok(), range(4))
+    assert t == {"a": [0, 3], " b": [1], "\xe5": [2]}
+    parse = K.text_parser(t)
+    chunk = {"choices": [{"logprobs": {"top_logprobs": [{"a": -0.1, " b": -2.0, "\xe5": -3.0, "zz": -9.0}]}}]}
+    assert parse(chunk) == {0: -0.1, 3: -0.1, 1: -2.0, 2: -3.0}
+    assert parse({"choices": [{"logprobs": {"top_logprobs": [{"token_id:7": -0.5}]}}]}) == {7: -0.5}   # ids still win
+    assert parse({"choices": [{}]}) is None
+
+
+# vLLM's resolver names adapters by abs(hash(name)): ids given beforehand map the log lines.
+def test_load_events_with_known_ids():
+    from bench import p0 as P
+    lines = ["DEBUG 12-22 10:00:01 [worker_manager.py:1] Activating LoRA. int id: 987654321, slot index: 0",
+             "INFO 12-22 10:00:01 [serving.py:1] Loaded new LoRA adapter: name 'lora0007', path '/c/lora0007'",
+             "DEBUG 12-22 10:00:05 [worker_manager.py:1] Removing adapter int id: 987654321"]
+    ev = P.load_events(lines, "vllm", year=2026, id_names={"987654321": "lora0007"})
+    assert [(e["event"], e["adapter"]) for e in ev] == [("load", "lora0007"), ("evict", "lora0007")]
+    assert P.unmapped(ev) == 0
+
+
+def test_real_driver_config_and_smoke_matrix(tmp_path):
+    import json
+
+    from bench import p0real as R
+    from bench.catalog import generate
+    from bench.loadgen.toyengine import TOY_CONFIG
+    m = json.loads((R.REPO / "matrices" / "p0.json").read_text())
+    d = tmp_path / "cat"
+    man = generate(d, "Qwen/Qwen3-1.7B", TOY_CONFIG, 200, profile="census")
+    ads = {n: d / n for n in man["adapters"]}
+    cell = next(c for c in m["cells"] if c["engine"] == "vllm" and c["state"] == "warm")
+    cfg = R.EngineDriver(cell, m, tmp_path).config(cell, ads)
+    assert cfg.extra_env["VLLM_LORA_RESOLVER_CACHE_DIR"] == str(d.resolve()) and cfg.extra_env["PYTHONHASHSEED"] == "0"
+    assert cfg.engine_venv == ".venv-vllm-0.35" and cfg.max_cpu_loras == cell["engine_config"]["max_cpu_loras"]
+    assert cfg.memory_arm == "equal_knob" and cfg.max_lora_rank == man["max_rank"]
+    cell = next(c for c in m["cells"] if c["engine"] == "sglang" and c["state"] == "warm")
+    cfg = R.EngineDriver(cell, m, tmp_path).config(cell, ads)
+    assert cfg.max_cpu_loras == 200 and "debug" in cfg.extra_args            # host cap raised to the catalog
+    s = R.smoke_matrix(m)
+    assert len(s["cells"]) == 6 and {c["engine"] for c in s["cells"]} == {"vllm", "sglang"}
+    assert set(m["defaults"]["matched_rate"]["from"]) <= {c["id"] for c in s["cells"]}
+    import sys
+    ids = R.resolver_ids(sys.executable, ["lora0001", "lora0002"])
+    assert sorted(ids.values()) == ["lora0001", "lora0002"] and ids == R.resolver_ids(sys.executable, ["lora0001", "lora0002"])

@@ -161,18 +161,22 @@ def _line_time(ln: str, year: int | None) -> float | None:
     return None
 
 
-def load_events(log_lines: list[str], patterns: dict | str | None = None, year: int | None = None) -> list[dict]:
+def load_events(log_lines: list[str], patterns: dict | str | None = None, year: int | None = None,
+                id_names: dict[str, str] | None = None) -> list[dict]:
     """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order.
     patterns: a dict like LOAD_PATTERNS, or an engine name from ENGINE_LOAD_PATTERNS. Lines without a
     timestamp are skipped (an event that cannot be placed in time cannot say what was resident); vLLM's
     stamp has no year and whole seconds only, so `year` must be given for it.
     An event whose internal id has no name yet (no "name" line seen) is returned with "adapter": None and
-    "id": the id, so that the caller can see the mapping failed instead of silently losing events."""
+    "id": the id, so that the caller can see the mapping failed instead of silently losing events.
+    id_names: internal id -> name known beforehand. Needed for vLLM's filesystem resolver, whose id is
+    abs(hash(name)) of the server process (read in v0.35.0, plugins/lora_resolvers/filesystem_resolver.py),
+    not a counter: the driver starts the server with PYTHONHASHSEED=0 and computes the same ids."""
     if isinstance(patterns, str):
         patterns = ENGINE_LOAD_PATTERNS[patterns]
     src = patterns or LOAD_PATTERNS
     pats = {k: [re.compile(p) for p in v] for k, v in src.items() if k in ("name", "load", "evict")}
-    names, counter, out = {}, 0, []
+    names, counter, out = dict(id_names or {}), 0, []
     for ln in log_lines:
         for kind, ps in pats.items():
             m = next((m for m in (p.search(ln) for p in ps) if m), None)
@@ -181,7 +185,8 @@ def load_events(log_lines: list[str], patterns: dict | str | None = None, year: 
             g = m.groupdict()
             if kind == "name":
                 counter += 1
-                names[g.get("id") or str(counter)] = g["adapter"]
+                if g.get("id") or not id_names:
+                    names[g.get("id") or str(counter)] = g["adapter"]
                 break
             t = _line_time(ln, year)
             if t is None:

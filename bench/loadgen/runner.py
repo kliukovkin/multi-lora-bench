@@ -131,7 +131,8 @@ class _LazyBody:
         return _body(self.p, self.model, self.L, self.extra)
 
 
-async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: float, L: int) -> None:
+async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: float, L: int,
+               parse_probe=parse_top_logprobs) -> None:
     if isinstance(body, _LazyBody):
         body = body.build()
     rec.send_s = time.perf_counter() - t0          # immediately before the request is issued
@@ -161,7 +162,7 @@ async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: 
                         u = chunk.get("usage") or {}
                         rec.first_chunk_tokens = u.get("completion_tokens")
                         if rec.probe:
-                            rec.top_logprobs = parse_top_logprobs(chunk)
+                            rec.top_logprobs = parse_probe(chunk)
                     arrivals.append(now)
                     rec.n_chunks += 1
                 if chunk.get("usage"):
@@ -202,8 +203,10 @@ def _body(p: Planned, model: str, L: int, extra_fields: dict | None) -> dict:
 
 
 async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_field, extra_fields: dict | None = None,
-                   progress=None, t0_abs: float | None = None) -> tuple[list[Record], dict]:
+                   progress=None, t0_abs: float | None = None, parse_probe=None) -> tuple[list[Record], dict]:
     """model_field: callable adapter -> model string, or a dict (picklable, for shards).
+    parse_probe: chunk -> {token id: logprob} for canary probes (default bench.canary.parse_top_logprobs; an
+    engine that returns token texts passes bench.canary.text_parser).
     t0_abs: absolute perf_counter() time of t=0, shared across shard processes (CLOCK_MONOTONIC is
     system-wide on Linux); default: 1 s from now."""
     url = f"{base_url}/v1/completions"
@@ -234,7 +237,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
                     await asyncio.sleep(delay - SPIN_S)
                 while time.perf_counter() < target:
                     pass
-                tasks.append(asyncio.create_task(_one(session, url, body, rec, t0, L)))
+                tasks.append(asyncio.create_task(_one(session, url, body, rec, t0, L, parse_probe or parse_top_logprobs)))
             dispatch_end = time.perf_counter() - t0
             done, pending = await asyncio.wait(tasks, timeout=spec.drain_timeout_s) if tasks else (set(), set())
             for t in pending:

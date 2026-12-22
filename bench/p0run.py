@@ -56,6 +56,10 @@ class Driver:
         """The engine's log since it started (for load and evict events); empty if there is none."""
         return []
 
+    def id_names(self) -> dict | None:
+        """Internal adapter id -> name, when the engine's log names adapters by an id only."""
+        return None
+
     def describe(self) -> dict:
         """Version, full start command, registration path, prefix-cache state: what a row must state."""
         return {}
@@ -84,6 +88,11 @@ class EventLog:
         return next((e for e in reversed(self.events) if e.get("event") == event and e.get("cell") == cell), None)
 
 
+class Unservable(Exception):
+    """The engine cannot serve this cell on this host (e.g. the catalog does not fit its host memory). The cell
+    fails with this reason and the matrix goes on: that an engine cannot serve a catalog is a row, not a crash."""
+
+
 class Deferred(Exception):
     pass
 
@@ -102,7 +111,8 @@ def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dic
     s = summarize(recs, spec, slo, meta, catalog=names, canary=canary, lag_gate=driver.send_lag_gate)
     if extra:
         s["valid"], s["invalid_reasons"] = False, s["invalid_reasons"] + list(extra)
-    events = P.load_events(driver.log_lines(), driver.load_patterns)
+    events = P.load_events(driver.log_lines(), driver.load_patterns, year=time.localtime().tm_year,
+                           id_names=driver.id_names())
     res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None)
     counts = {k: res.count(k) for k in ("resident", "cold", "unknown", "base") if res.count(k)}
     known = counts.get("resident", 0) + counts.get("cold", 0)
@@ -225,6 +235,8 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
             r["matched_rate"] = matched
     except Deferred as e:
         r["deferred"] = str(e)
+    except Unservable as e:
+        r["invalid_reasons"].append(f"unservable: {e}")
     finally:
         if started:
             r["engine_row"] = driver.describe()

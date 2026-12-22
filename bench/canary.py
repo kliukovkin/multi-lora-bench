@@ -154,6 +154,64 @@ def parse_top_logprobs(obj) -> dict[int, float] | None:
     return None
 
 
+def _byte_decoder() -> dict[str, int]:
+    """The GPT-2 byte-level BPE table: vocabulary character -> raw byte."""
+    bs = list(range(ord("!"), ord("~") + 1)) + list(range(0xA1, 0xAC + 1)) + list(range(0xAE, 0xFF + 1))
+    cs, n = bs[:], 0
+    for b in range(256):
+        if b not in bs:
+            bs.append(b)
+            cs.append(256 + n)
+            n += 1
+    return {chr(c): b for b, c in zip(bs, cs)}
+
+
+def token_texts(tokenizer, ids) -> dict[str, list[int]]:
+    """Display text -> token ids, as SGLang's OpenAI completions endpoint keys its top_logprobs (read in
+    v0.5.23 and v1.0.1, entrypoints/openai/utils.py `_lossless_token_text`): the decoded token, or for a
+    byte-level fragment (decodes to U+FFFD, raw bytes are not valid UTF-8) its bytes as latin-1.
+    Two ids can share a text; both are kept and both receive the observed value."""
+    dec, out = _byte_decoder(), {}
+    for i in ids:
+        i = int(i)
+        text = tokenizer.decode([i])
+        if "\ufffd" in text:
+            piece = tokenizer.convert_ids_to_tokens(i)
+            try:
+                raw = bytes(dec[c] for c in piece)
+                raw.decode("utf-8")
+            except KeyError:
+                pass                                    # not a byte-level vocabulary: keep the display text
+            except UnicodeDecodeError:
+                text = raw.decode("latin-1")
+        out.setdefault(text, []).append(i)
+    return out
+
+
+def text_parser(text_ids: dict[str, list[int]]):
+    """A parse function for engines whose API keys top log-probabilities by token text. A text that maps to
+    several ids gives its value to each of them (a wrong match would need the same text and the same
+    number); a text that maps to none is dropped, so a reference token behind it counts as missing."""
+    def parse(obj):
+        got = parse_top_logprobs(obj)
+        if got is not None or not obj:
+            return got
+        if isinstance(obj, dict) and "choices" in obj:
+            ch = obj["choices"][0] if obj["choices"] else {}
+            obj = ch.get("logprobs")
+        if isinstance(obj, dict) and "top_logprobs" in obj:
+            obj = (obj["top_logprobs"] or [None])[0]
+        if not isinstance(obj, dict):
+            return None
+        out = {}
+        for k, v in obj.items():
+            for i in text_ids.get(str(k), ()):
+                if v is not None:
+                    out[i] = float(v)
+        return out or None
+    return parse
+
+
 # ---- which requests of a stream are probes ---------------------------------------------------------
 
 def choose_probes(adapters: list, classes: list, fraction: float, seed: int, cross_fraction: float = 0.25,
