@@ -1,0 +1,275 @@
+"""Run the cells of matrices/p0.json (docs/P0.md).
+
+The runner talks to an engine through a small `Driver`, so the same code path runs against vLLM or SGLang
+on the GPU and against the toy engine in the tests (bench/loadgen/toyengine.py: ToyDriver).
+
+One cell:
+  cold   evict the adapter files from the page cache (method recorded), start a fresh engine with nothing
+         loaded, run one seed at the matched rate for 600 s or until 20 % of the catalog is expected to be
+         touched; the measured share touched must reach that too.
+  warm   start, run 60 s windows of the target stream until the adapter hit rate is steady, search goodput
+         (reference cells publish theirs), then one 600 s run per seed at the matched rate.
+Every scored run carries canary probes (bench/canary.py) and splits latency by the adapter's residency at
+arrival, taken from the engine's load events or reported as unknown.
+
+A cell that needs the matched rate before the reference cells have run is deferred to a second pass.
+State is an append-only event log, as in bench/matrix.py: a finished cell is not run again, and the
+matched rate, once written, is held.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from pathlib import Path
+
+from . import p0 as P
+from .catalog import WEIGHTS, load_manifest
+from .goodput import search
+from .loadgen.runner import SLO, LoadSpec, _pct, build_plan, run_plan, summarize, write_jsonl
+
+
+class Driver:
+    """What the runner needs from an engine. `start` must leave a healthy server at `base_url` that knows
+    the given adapters and has loaded none of them unless its registration path forces it (then
+    describe()["registration"] says so)."""
+    name = "engine"
+    base_url = ""
+    send_lag_gate = "invalidate"
+    lead_s = 1.0
+    load_patterns: dict | None = None
+
+    def start(self, cell: dict, adapters: dict[str, Path]) -> None:
+        raise NotImplementedError
+
+    def stop(self) -> None:
+        raise NotImplementedError
+
+    def model_field(self, adapter: str | None) -> str:
+        raise NotImplementedError
+
+    def request_fields(self) -> dict | None:
+        return None
+
+    def log_lines(self) -> list[str]:
+        """The engine's log since it started (for load and evict events); empty if there is none."""
+        return []
+
+    def describe(self) -> dict:
+        """Version, full start command, registration path, prefix-cache state: what a row must state."""
+        return {}
+
+    def run(self, plan, spec: LoadSpec) -> tuple[list, dict, list[str]]:
+        """One open-loop run. Returns records, meta and extra reasons that make the run invalid (a GPU
+        driver adds the foreign-load guard here)."""
+        recs, meta = asyncio.run(run_plan(plan, spec, self.base_url, self.model_field, self.request_fields(),
+                                          t0_abs=time.perf_counter() + self.lead_s))
+        return recs, meta, []
+
+
+class EventLog:
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.events = [json.loads(x) for x in self.path.read_text().splitlines()] if self.path.exists() else []
+
+    def add(self, **ev) -> dict:
+        ev["utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with open(self.path, "a") as f:
+            f.write(json.dumps(ev) + "\n")
+        self.events.append(ev)
+        return ev
+
+    def last(self, event: str, cell: str) -> dict | None:
+        return next((e for e in reversed(self.events) if e.get("event") == event and e.get("cell") == cell), None)
+
+
+class Deferred(Exception):
+    pass
+
+
+def _write(path: Path, obj) -> None:
+    with open(path, "x") as f:
+        json.dump(obj, f, indent=1, default=str)
+
+
+def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dict | None, vocab, out: Path) -> dict:
+    """One run: plan with canary probes, dispatch, summary with the canary verdict and the residency split."""
+    out.mkdir(parents=True, exist_ok=False)
+    canary = table if spec.probe_fraction > 0 else None
+    plan = build_plan(spec, names, vocab, canary)
+    recs, meta, extra = driver.run(plan, spec)
+    s = summarize(recs, spec, slo, meta, catalog=names, canary=canary, lag_gate=driver.send_lag_gate)
+    if extra:
+        s["valid"], s["invalid_reasons"] = False, s["invalid_reasons"] + list(extra)
+    events = P.load_events(driver.log_lines(), driver.load_patterns)
+    res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None)
+    counts = {k: res.count(k) for k in ("resident", "cold", "unknown", "base") if res.count(k)}
+    known = counts.get("resident", 0) + counts.get("cold", 0)
+    s["residency"] = {
+        "source": "engine load events" if events else "unknown (the engine exposed no load events)",
+        "counts": counts, "cold_share": counts.get("cold", 0) / known if known else None,
+        "hit_rate": counts.get("resident", 0) / known if known else None,
+        "latency": {k: {"n": counts[k], "ttft_s": _pct([r.ttft_s for r, x in zip(recs, res) if x == k and not r.error], (50, 95, 99)),
+                        "tpot_s": _pct([r.tpot_s for r, x in zip(recs, res) if x == k and not r.error], (50, 95, 99))}
+                    for k in counts if k != "base"}}
+    touched = {r.adapter for r in recs if r.adapter is not None}
+    s["distinct_adapters_touched"] = len(touched)
+    s["catalog_touched_fraction"] = len(touched) / len(names)
+    write_jsonl(out / "requests.jsonl", recs)
+    _write(out / "summary.json", s)
+    s["_adapters"] = [r.adapter for r in recs]
+    return s
+
+
+def ensure_matched(events: EventLog, spec: dict) -> dict:
+    """The matched rate: read from the log, or computed from the reference cells and written once."""
+    try:
+        m = P.resolve_matched_rate(events.events, spec)
+    except ValueError as e:
+        raise Deferred(str(e)) from None
+    if not any(e.get("event") == "matched_rate" for e in events.events):
+        events.add(event="matched_rate", matched=m)
+    return m
+
+
+def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table: dict, vocab, events: EventLog,
+             out: Path, host_ram_bytes: int | None = None) -> dict:
+    d = matrix["defaults"]
+    manifest = load_manifest(catalog_dir)
+    names = manifest["adapters"][: cell["n_adapters"]]
+    adapters = {n: Path(catalog_dir) / n for n in names}
+    slo = SLO(ttft_s=d["ttft_slo"], tpot_s=d["tpot_slo"])
+    base = {"input_len": d["input_len"], "output_len": d["output_len"], "sampler": cell["sampler"],
+            "arrival": d["arrival"], "cv": d["cv"], "drain_timeout_s": d.get("drain_timeout_s", 300.0)}
+    scored = {"probe_fraction": d["probe_fraction"], "probe_cross_fraction": d["probe_cross_fraction"]}
+    out.mkdir(parents=True, exist_ok=False)
+    r = {"cell": cell["id"], "engine": cell["engine"], "profile": cell["profile"], "workload": cell["workload"],
+         "state": cell["state"], "setting": cell["setting"], "n_adapters": len(names), "runs": {}, "invalid_reasons": [],
+         "catalog": {"hash": manifest["catalog_hash"], "dtype": manifest["dtype"], "profile": manifest["profile"],
+                     "bytes": sum(e["bytes"] for e in manifest["entries"][: len(names)])},
+         "canary_table_for": table["catalog_hash"]}
+    if table["catalog_hash"] != manifest["catalog_hash"]:
+        raise ValueError("the canary table belongs to another catalog (hash differs): rebuild it")
+    events.add(event="cell_start", cell=cell["id"], dir=str(out))
+    started = False
+    try:
+        if cell["state"] == "cold":
+            matched = ensure_matched(events, d["matched_rate"])
+            files = [p / WEIGHTS for p in adapters.values()]
+            r["cold_state"] = P.cold_state(files, host_ram_bytes)
+            sample = files[:: max(1, len(files) // 8)][:8]
+            r["cold_state"]["read_rate"] = P.read_rate(sample)
+            P.cold_state(sample, host_ram_bytes)              # the sample was just read: evict it again
+            driver.start(cell, adapters)
+            started = True
+            dur = P.coverage_duration(len(names), cell["sampler"], matched["rate"], d["cold"]["min_catalog_touched"],
+                                      d["duration_s"])
+            seed = cell["seeds"][0]
+            s = probe(driver, names, LoadSpec(rate=matched["rate"], duration_s=dur, seed=seed, **base, **scored), slo, table,
+                      vocab, out / f"matched_s{seed}")
+            if s["catalog_touched_fraction"] < d["cold"]["min_catalog_touched"]:
+                s["valid"] = False
+                s["invalid_reasons"].append(f"cold run touched {s['catalog_touched_fraction']:.1%} of the catalog, below "
+                                            f"{d['cold']['min_catalog_touched']:.0%}")
+            r["runs"][str(seed)] = s
+        else:
+            driver.start(cell, adapters)
+            started = True
+            try:
+                warm_rate = P.resolve_matched_rate(events.events, d["matched_rate"])["rate"]
+            except ValueError:
+                warm_rate = float(d["goodput"]["lo"])           # a reference cell, before the rate exists
+            w, host = d["warm"], cell["engine_config"]["max_cpu_loras"]
+            src, sim = [], P.LruSim(host)
+
+            def window(i):
+                s = probe(driver, names, LoadSpec(rate=warm_rate, duration_s=w["window_s"], seed=9000 + i, **base), slo,
+                          None, vocab, out / f"warmup_{i:02d}")
+                simulated = sim.feed(s.pop("_adapters"))        # carries its cache over from window to window
+                hr = s["residency"]["hit_rate"]
+                src.append("engine load events" if hr is not None else f"simulated LRU of {host} over the offered stream")
+                return hr if hr is not None else simulated
+
+            r["warm"] = P.warm_until_steady(window, w["max_windows"], w["windows"], w["tolerance"])
+            r["warm"]["hit_rate_source"] = src[-1] if src else None
+            r["warm"]["rate"] = warm_rate
+            if not r["warm"]["reached"]:
+                r["invalid_reasons"].append(f"warm state not reached in {w['max_windows']} windows of {w['window_s']} s")
+            elif cell.get("goodput_search"):
+                prev = events.last("goodput", cell["id"])
+                if prev:
+                    r["goodput"] = {"goodput_rps": prev["goodput_rps"], "reused": True}
+                else:
+                    g, k = d["goodput"], [0]
+
+                    def one(rate, _):
+                        k[0] += 1
+                        s = probe(driver, names, LoadSpec(rate=rate, duration_s=g["duration"], seed=5000, **base), slo,
+                                  None, vocab, out / f"search_{k[0]:02d}")
+                        s.pop("_adapters")
+                        return s
+                    res = search(one, out, lo=g["lo"], hi=g["hi"], target=d["target_attainment"],
+                                 rel_precision=g["rel_precision"], max_probes=g["max_probes"], mkdir=False)
+                    r["goodput"] = {k2: res[k2] for k2 in ("goodput_rps", "upper_bound_rps", "status")}
+                    events.add(event="goodput", cell=cell["id"], goodput_rps=res["goodput_rps"], status=res["status"])
+                    if cell.get("reference"):
+                        events.add(event="reference_goodput", cell=cell["id"], goodput_rps=res["goodput_rps"])
+            if not r["invalid_reasons"]:
+                matched = ensure_matched(events, d["matched_rate"])
+                for seed in cell["seeds"]:
+                    r["runs"][str(seed)] = probe(driver, names, LoadSpec(rate=matched["rate"], duration_s=d["duration_s"],
+                                                                         seed=seed, **base, **scored), slo, table, vocab,
+                                                 out / f"matched_s{seed}")
+        if r["runs"]:
+            r["matched_rate"] = matched
+    except Deferred as e:
+        r["deferred"] = str(e)
+    finally:
+        if started:
+            r["engine_row"] = driver.describe()
+            driver.stop()
+    for seed, s in r["runs"].items():
+        s.pop("_adapters", None)
+        r["invalid_reasons"] += [f"seed {seed}: {x}" for x in s["invalid_reasons"]]
+    r["valid"] = not r["invalid_reasons"] and bool(r["runs"]) and "deferred" not in r
+    _write(out / "result.json", r)
+    if "deferred" in r:
+        events.add(event="cell_deferred", cell=cell["id"], reason=r["deferred"], dir=str(out))
+    elif r["valid"]:
+        events.add(event="cell_done", cell=cell["id"], dir=str(out))
+    else:
+        events.add(event="cell_failed", cell=cell["id"], dir=str(out), reason="; ".join(r["invalid_reasons"])[:500])
+    return r
+
+
+def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]], vocab, events: EventLog, out_root: Path,
+               stage: int | None = None, only: list[str] | None = None, host_ram_bytes: int | None = None) -> dict:
+    """make_driver(cell) -> Driver. catalogs: profile -> (catalog directory, canary table).
+    Two passes: cells deferred in the first (no matched rate yet) run in the second. A failed cell is not
+    retried here: it stays in the log with its reason."""
+    out_root = Path(out_root)
+    results = {}
+    for attempt in (1, 2):
+        for cell in matrix["cells"]:
+            if (stage is not None and cell.get("stage") != stage) or (only and cell["id"] not in only):
+                continue
+            if events.last("cell_done", cell["id"]) or events.last("cell_failed", cell["id"]):
+                continue
+            cdir, table = catalogs[cell["profile"]]
+            out = out_root / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{cell['id']}_p{attempt}"
+            results[cell["id"]] = run_cell(cell, matrix, make_driver(cell), cdir, table, vocab, events, out, host_ram_bytes)
+    return results
+
+
+def headline(matrix: dict, events: EventLog) -> list[dict]:
+    """Goodput retained against T-32 (the P0 headline): each warm cell's goodput over the T-32 warm goodput
+    of the same engine, profile and setting."""
+    g = {e["cell"]: e["goodput_rps"] for e in events.events if e.get("event") == "goodput"}
+    by = {(c["engine"], c["profile"], c["setting"], c["workload"]): c["id"] for c in matrix["cells"] if c["state"] == "warm"}
+    rows = []
+    for (eng, prof, setting, wl), cid in sorted(by.items()):
+        t32 = g.get(by.get((eng, prof, setting, "t32")))
+        rows.append({"cell": cid, "engine": eng, "profile": prof, "setting": setting, "workload": wl, "goodput_rps": g.get(cid),
+                     "t32_goodput_rps": t32, "goodput_retained": P.goodput_retained(g.get(cid), t32)})
+    return rows
