@@ -162,3 +162,57 @@ class ToyEngine:
         app.router.add_get("/health", ok)
         app.router.add_get("/v1/models", ok)
         return app
+
+
+class ToyDriver:
+    """The toy engine behind bench.p0run's Driver interface: serves on a free local port from a background
+    thread, a fresh ToyEngine per start (so every start is a cold engine)."""
+
+    def __new__(cls, *a, **kw):
+        from ..p0run import Driver
+
+        class _ToyDriver(Driver):
+            name, send_lag_gate, lead_s = "toy", "record", 0.15
+
+            def __init__(self, model: ToyModel | None = None, expose_events: bool = True, **engine_kw):
+                self.model, self.expose_events, self.engine_kw = model or ToyModel(), expose_events, engine_kw
+                self.engine, self.starts = None, 0
+
+            def start(self, cell, adapters):
+                import threading
+                self.engine = ToyEngine(self.model, max_cpu_loras=cell["engine_config"]["max_cpu_loras"], **self.engine_kw)
+                for n, p in adapters.items():
+                    self.engine.register(n, p)
+                self.starts += 1
+                self._loop = asyncio.new_event_loop()
+                ready = threading.Event()
+
+                def serve():
+                    asyncio.set_event_loop(self._loop)
+                    self._runner = web.AppRunner(self.engine.app())
+                    self._loop.run_until_complete(self._runner.setup())
+                    site = web.TCPSite(self._runner, "127.0.0.1", 0)
+                    self._loop.run_until_complete(site.start())
+                    self.base_url = f"http://127.0.0.1:{self._runner.addresses[0][1]}"
+                    ready.set()
+                    self._loop.run_forever()
+                self._thread = threading.Thread(target=serve, daemon=True)
+                self._thread.start()
+                if not ready.wait(10):
+                    raise RuntimeError("toy engine did not start")
+
+            def stop(self):
+                asyncio.run_coroutine_threadsafe(self._runner.cleanup(), self._loop).result(10)
+                self._loop.call_soon_threadsafe(self._loop.stop)
+                self._thread.join(10)
+
+            def model_field(self, adapter):
+                return adapter or "base"
+
+            def log_lines(self):
+                return self.engine.log_lines() if self.expose_events and self.engine else []
+
+            def describe(self):
+                return {"engine": "toy", "version": "0", "cmd": ["toy"], "registration": "load_api (lazy: read on first request)",
+                        "prefix_cache": "none", "max_cpu_loras": self.engine.max_cpu_loras}
+        return _ToyDriver(*a, **kw)

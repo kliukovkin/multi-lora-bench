@@ -224,23 +224,33 @@ def residency(requests: list[dict], events: list[dict] | None, resident_at_start
     return out
 
 
+class LruSim:
+    """An LRU cache of `capacity` adapters fed with the offered sequence, window by window. A property of
+    the trace, used only to decide when warm-up may stop on an engine that exposes no load events; it is
+    never reported as an adapter's residency."""
+
+    def __init__(self, capacity: int):
+        self.capacity, self.cache = capacity, OrderedDict()
+
+    def feed(self, adapters: list) -> float | None:
+        """Hit rate of this batch; the cache keeps its content for the next one."""
+        hits = n = 0
+        for a in adapters:
+            if a is None:
+                continue
+            n += 1
+            if a in self.cache:
+                hits += 1
+                self.cache.move_to_end(a)
+            else:
+                self.cache[a] = True
+                if len(self.cache) > self.capacity:
+                    self.cache.popitem(last=False)
+        return hits / n if n else None
+
+
 def simulated_hit_rate(adapters: list, capacity: int) -> float | None:
-    """Hit rate of an LRU cache of `capacity` adapters over the offered sequence. A property of the trace,
-    used only to decide when warm-up may stop on an engine that exposes no load events; it is never
-    reported as an adapter's residency."""
-    cache, hits, n = OrderedDict(), 0, 0
-    for a in adapters:
-        if a is None:
-            continue
-        n += 1
-        if a in cache:
-            hits += 1
-            cache.move_to_end(a)
-        else:
-            cache[a] = True
-            if len(cache) > capacity:
-                cache.popitem(last=False)
-    return hits / n if n else None
+    return LruSim(capacity).feed(adapters)
 
 
 # ---- cold runs: duration and storage state ---------------------------------------------------------
