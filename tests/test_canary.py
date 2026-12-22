@@ -143,7 +143,7 @@ def test_same_name_rewrite_new_revision_answers(tmp_path):
     names = m["adapters"]
     score = reference_scorer(model, tmp_path)
     table = K.build_table(m, VOCAB, IN, score)
-    sp = spec(sampler="uniform", probe_fraction=0.5, probe_cross_fraction=0.0, duration_s=2.0)
+    sp = spec(sampler="uniform", probe_fraction=0.5, duration_s=2.0)
     good, stale = ToyEngine(model, max_cpu_loras=2), ToyEngine(model, max_cpu_loras=2, bug="stale")
     assert run(good, tmp_path, names, table, sp)[1]["canary"]["ok"]
     assert run(stale, tmp_path, names, table, sp)[1]["canary"]["ok"]            # nothing rewritten yet
@@ -178,3 +178,42 @@ def test_fewer_tokens_than_asked_fails(cat):
 # The client side of the check imports neither torch nor PEFT nor transformers.
 def test_client_needs_no_torch():
     assert not {"torch", "peft", "transformers", "safetensors"} & set(sys.modules)
+
+
+# What is not evidence does not pass: NaN, an empty reference, probes that never answered, no cross probe.
+def test_no_evidence_is_not_a_pass(cat):
+    _, m, _, table = cat
+    a, b = m["adapters"][0], m["adapters"][1]
+    ref = table["entries"][a]
+    good = dict(zip(ref["token_ids"], ref["logprobs"]))
+    assert K.distance(ref, good) == 0.0
+    assert K.distance(ref, {t: float("nan") for t in ref["token_ids"]}) == math.inf
+    assert K.distance({"token_ids": [], "logprobs": []}, good) == math.inf
+    own = {"adapter": a, "probe": "own", "probe_of": a, "top": good, "error": None}
+    cross = {"adapter": b, "probe": "cross", "probe_of": a, "top": {t: -30.0 for t in ref["token_ids"]}, "error": None}
+    assert K.verdict([own, cross], table)["ok"]
+    v = K.verdict([own], table)
+    assert not v["ok"] and any("cross" in r for r in v["reasons"]) and K.verdict([own], table, require_cross=False)["ok"]
+    timed_out = [{**cross, "error": "not finished within drain timeout", "top": None}] * 3
+    v = K.verdict([own] + timed_out, table, n_requests=200)
+    assert not v["ok"] and v["n_probes"] == 1 and any("below 1%" in r for r in v["reasons"])
+    assert not K.verdict([{**own, "top": {t: float("nan") for t in good}}, cross], table)["ok"]
+    assert not K.verdict([own, cross], {**table, "tolerance": {"nats": float("inf")}})["ok"]
+    # every class with two or more probes has a cross probe, even with a small cross share
+    names = [m["adapters"][i % 8] for i in range(400)]
+    picks = K.choose_probes(names, ["head" if i % 2 else "tail" for i in range(400)], 0.01, seed=1, cross_fraction=0.01)
+    assert sum(1 for k, _ in picks.values() if k == "cross") >= 2
+
+
+# The base model is part of the calibration: a table is only built if the base is far from every reference.
+def test_base_model_is_in_the_separation(cat):
+    d, m, model, table = cat
+    seen = []
+    from bench.loadgen.toyengine import reference_scorer
+    inner = reference_scorer(model, d)
+
+    def spy(name, ids, precision):
+        seen.append(name)
+        return inner(name, ids, precision)
+    K.build_table({**m, "entries": m["entries"][:4]}, VOCAB, IN, spy, calibrate_on=4)
+    assert seen.count(None) == 4

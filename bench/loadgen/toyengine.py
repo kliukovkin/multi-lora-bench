@@ -72,7 +72,7 @@ def read_adapter(path: Path) -> dict:
 def reference_scorer(model: ToyModel, catalog_dir: Path):
     """score(name, prompt ids, precision) for bench.canary.build_table: reads the adapter from disk."""
     def score(name, ids, precision):
-        return model.logprobs(ids, read_adapter(Path(catalog_dir) / name), precision)
+        return model.logprobs(ids, read_adapter(Path(catalog_dir) / name) if name is not None else None, precision)
     return score
 
 
@@ -202,6 +202,8 @@ class ToyDriver:
                     raise RuntimeError("toy engine did not start")
 
             def stop(self):
+                if self.engine is None or not getattr(self, "_thread", None):
+                    return
                 asyncio.run_coroutine_threadsafe(self._runner.cleanup(), self._loop).result(10)
                 self._loop.call_soon_threadsafe(self._loop.stop)
                 self._thread.join(10)

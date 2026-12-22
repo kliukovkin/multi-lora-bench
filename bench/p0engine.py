@@ -62,6 +62,8 @@ class EngineDriver(Driver):
         self.engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in G.idle_window(GUARD))
 
     def stop(self):
+        if self.engine is None:
+            return
         self.engine.shutdown()
         (self.run_dir / "engine.json").write_text(json.dumps(self.engine.info, indent=1, default=str))
 

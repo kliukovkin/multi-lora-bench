@@ -27,7 +27,9 @@ from pathlib import Path
 from . import p0 as P
 from .catalog import WEIGHTS, load_manifest
 from .goodput import search
+from .loadgen.arrivals import make_timeline
 from .loadgen.runner import SLO, LoadSpec, _pct, build_plan, run_plan, summarize, write_jsonl
+from .loadgen.sampler import AdapterSampler, SamplerSpec
 
 
 class Driver:
@@ -93,22 +95,30 @@ def _write(path: Path, obj) -> None:
         json.dump(obj, f, indent=1, default=str)
 
 
-def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dict | None, vocab, out: Path) -> dict:
-    """One run: plan with canary probes, dispatch, summary with the canary verdict and the residency split."""
+def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dict | None, vocab, out: Path,
+          host_capacity: int | None = None, min_touched: float | None = None) -> dict:
+    """One run: plan (with canary probes when the spec asks for them), dispatch, summary with the canary
+    verdict and the residency split. A run that asked for probes and has no passing verdict is invalid;
+    so is one that touched less than `min_touched` of the catalog."""
     out.mkdir(parents=True, exist_ok=False)
     canary = table if spec.probe_fraction > 0 else None
     plan = build_plan(spec, names, vocab, canary)
     recs, meta, extra = driver.run(plan, spec)
     s = summarize(recs, spec, slo, meta, catalog=names, canary=canary, lag_gate=driver.send_lag_gate)
-    if extra:
-        s["valid"], s["invalid_reasons"] = False, s["invalid_reasons"] + list(extra)
+    reasons = list(extra)
+    if spec.probe_fraction > 0 and not (s.get("canary") or {}).get("ok"):
+        if not any(x.startswith("canary:") for x in s["invalid_reasons"]):
+            reasons.append("canary: no verdict for a run that must carry probes")
     events = P.load_events(driver.log_lines(), driver.load_patterns)
-    res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None)
+    res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None,
+                      capacity=host_capacity)
     counts = {k: res.count(k) for k in ("resident", "cold", "unknown", "base") if res.count(k)}
     known = counts.get("resident", 0) + counts.get("cold", 0)
+    source = "engine load events" if known else ("unknown (the engine's load events do not tell: none for this stream, or "
+                                                 "more adapters loaded than the host cache holds and no eviction logged)"
+                                                 if events else "unknown (the engine exposed no load events)")
     s["residency"] = {
-        "source": "engine load events" if events else "unknown (the engine exposed no load events)",
-        "counts": counts, "cold_share": counts.get("cold", 0) / known if known else None,
+        "source": source, "counts": counts, "cold_share": counts.get("cold", 0) / known if known else None,
         "hit_rate": counts.get("resident", 0) / known if known else None,
         "latency": {k: {"n": counts[k], "ttft_s": _pct([r.ttft_s for r, x in zip(recs, res) if x == k and not r.error], (50, 95, 99)),
                         "tpot_s": _pct([r.tpot_s for r, x in zip(recs, res) if x == k and not r.error], (50, 95, 99))}
@@ -116,6 +126,10 @@ def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dic
     touched = {r.adapter for r in recs if r.adapter is not None}
     s["distinct_adapters_touched"] = len(touched)
     s["catalog_touched_fraction"] = len(touched) / len(names)
+    if min_touched is not None and s["catalog_touched_fraction"] < min_touched:
+        reasons.append(f"cold run touched {s['catalog_touched_fraction']:.1%} of the catalog, below {min_touched:.0%}")
+    if reasons:
+        s["valid"], s["invalid_reasons"] = False, s["invalid_reasons"] + reasons
     write_jsonl(out / "requests.jsonl", recs)
     _write(out / "summary.json", s)
     s["_adapters"] = [r.adapter for r in recs]
@@ -133,6 +147,19 @@ def ensure_matched(events: EventLog, spec: dict) -> dict:
     return m
 
 
+def cold_duration(names: list[str], cell: dict, d: dict, rate: float, seed: int) -> float:
+    """Length of a cold run: P.coverage_duration, then extended in steps of 10 % until the adapters this
+    seed's plan really draws cover the required share of the catalog (the plan is fixed before the run)."""
+    need = d["cold"]["min_catalog_touched"] * len(names)
+    dur = P.coverage_duration(len(names), cell["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"])
+    for _ in range(60):
+        times = make_timeline(d["arrival"], rate, dur, seed=seed, cv=d["cv"])
+        if len(set(AdapterSampler(names, SamplerSpec.parse(cell["sampler"]), seed=seed).assign(times))) >= need:
+            return dur
+        dur = float(int(dur * 1.1) + 1)
+    raise ValueError(f"no run length found that touches {d['cold']['min_catalog_touched']:.0%} of {len(names)} adapters")
+
+
 def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table: dict, vocab, events: EventLog,
              out: Path, host_ram_bytes: int | None = None) -> dict:
     d = matrix["defaults"]
@@ -140,19 +167,22 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
     names = manifest["adapters"][: cell["n_adapters"]]
     adapters = {n: Path(catalog_dir) / n for n in names}
     slo = SLO(ttft_s=d["ttft_slo"], tpot_s=d["tpot_slo"])
+    host = cell["engine_config"]["max_cpu_loras"]
     base = {"input_len": d["input_len"], "output_len": d["output_len"], "sampler": cell["sampler"],
             "arrival": d["arrival"], "cv": d["cv"], "drain_timeout_s": d.get("drain_timeout_s", 300.0)}
     scored = {"probe_fraction": d["probe_fraction"], "probe_cross_fraction": d["probe_cross_fraction"]}
+    if table["catalog_hash"] != manifest["catalog_hash"]:
+        raise ValueError("the canary table belongs to another catalog (hash differs): rebuild it")
+    if not scored["probe_fraction"] > 0:
+        raise ValueError("probe_fraction must be above 0: a P0 run without canary probes is not reported")
     out.mkdir(parents=True, exist_ok=False)
     r = {"cell": cell["id"], "engine": cell["engine"], "profile": cell["profile"], "workload": cell["workload"],
          "state": cell["state"], "setting": cell["setting"], "n_adapters": len(names), "runs": {}, "invalid_reasons": [],
          "catalog": {"hash": manifest["catalog_hash"], "dtype": manifest["dtype"], "profile": manifest["profile"],
                      "bytes": sum(e["bytes"] for e in manifest["entries"][: len(names)])},
          "canary_table_for": table["catalog_hash"]}
-    if table["catalog_hash"] != manifest["catalog_hash"]:
-        raise ValueError("the canary table belongs to another catalog (hash differs): rebuild it")
     events.add(event="cell_start", cell=cell["id"], dir=str(out))
-    started = False
+    started, matched = False, None
     try:
         if cell["state"] == "cold":
             matched = ensure_matched(events, d["matched_rate"])
@@ -161,44 +191,38 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
             sample = files[:: max(1, len(files) // 8)][:8]
             r["cold_state"]["read_rate"] = P.read_rate(sample)
             P.cold_state(sample, host_ram_bytes)              # the sample was just read: evict it again
-            driver.start(cell, adapters)
-            started = True
-            dur = P.coverage_duration(len(names), cell["sampler"], matched["rate"], d["cold"]["min_catalog_touched"],
-                                      d["duration_s"])
             seed = cell["seeds"][0]
-            s = probe(driver, names, LoadSpec(rate=matched["rate"], duration_s=dur, seed=seed, **base, **scored), slo, table,
-                      vocab, out / f"matched_s{seed}")
-            if s["catalog_touched_fraction"] < d["cold"]["min_catalog_touched"]:
-                s["valid"] = False
-                s["invalid_reasons"].append(f"cold run touched {s['catalog_touched_fraction']:.1%} of the catalog, below "
-                                            f"{d['cold']['min_catalog_touched']:.0%}")
-            r["runs"][str(seed)] = s
-        else:
-            driver.start(cell, adapters)
+            dur = cold_duration(names, cell, d, matched["rate"], seed)
             started = True
-            try:
-                warm_rate = P.resolve_matched_rate(events.events, d["matched_rate"])["rate"]
-            except ValueError:
-                warm_rate = float(d["goodput"]["lo"])           # a reference cell, before the rate exists
-            w, host = d["warm"], cell["engine_config"]["max_cpu_loras"]
+            driver.start(cell, adapters)
+            r["runs"][str(seed)] = probe(driver, names, LoadSpec(rate=matched["rate"], duration_s=dur, seed=seed, **base, **scored),
+                                         slo, table, vocab, out / f"matched_s{seed}", host, d["cold"]["min_catalog_touched"])
+        else:
+            if not cell.get("reference"):
+                matched = ensure_matched(events, d["matched_rate"])     # no rate yet: wait, do not start an engine
+            warm_rate = matched["rate"] if matched else float(d["goodput"]["lo"])
+            started = True
+            driver.start(cell, adapters)
+            w = d["warm"]
             src, sim = [], P.LruSim(host)
 
             def window(i):
                 s = probe(driver, names, LoadSpec(rate=warm_rate, duration_s=w["window_s"], seed=9000 + i, **base), slo,
-                          None, vocab, out / f"warmup_{i:02d}")
+                          None, vocab, out / f"warmup_{i:02d}", host)
                 simulated = sim.feed(s.pop("_adapters"))        # carries its cache over from window to window
                 hr = s["residency"]["hit_rate"]
                 src.append("engine load events" if hr is not None else f"simulated LRU of {host} over the offered stream")
                 return hr if hr is not None else simulated
 
-            r["warm"] = P.warm_until_steady(window, w["max_windows"], w["windows"], w["tolerance"])
+            r["warm"] = P.warm_until_steady(window, w["max_windows"], w["windows"], w["tolerance"],
+                                            n_per_window=warm_rate * w["window_s"])
             r["warm"]["hit_rate_source"] = src[-1] if src else None
             r["warm"]["rate"] = warm_rate
             if not r["warm"]["reached"]:
                 r["invalid_reasons"].append(f"warm state not reached in {w['max_windows']} windows of {w['window_s']} s")
             elif cell.get("goodput_search"):
                 prev = events.last("goodput", cell["id"])
-                if prev:
+                if prev and prev.get("goodput_rps"):
                     r["goodput"] = {"goodput_rps": prev["goodput_rps"], "reused": True}
                 else:
                     g, k = d["goodput"], [0]
@@ -206,29 +230,36 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
                     def one(rate, _):
                         k[0] += 1
                         s = probe(driver, names, LoadSpec(rate=rate, duration_s=g["duration"], seed=5000, **base), slo,
-                                  None, vocab, out / f"search_{k[0]:02d}")
+                                  None, vocab, out / f"search_{k[0]:02d}", host)
                         s.pop("_adapters")
                         return s
                     res = search(one, out, lo=g["lo"], hi=g["hi"], target=d["target_attainment"],
                                  rel_precision=g["rel_precision"], max_probes=g["max_probes"], mkdir=False)
                     r["goodput"] = {k2: res[k2] for k2 in ("goodput_rps", "upper_bound_rps", "status")}
-                    events.add(event="goodput", cell=cell["id"], goodput_rps=res["goodput_rps"], status=res["status"])
-                    if cell.get("reference"):
-                        events.add(event="reference_goodput", cell=cell["id"], goodput_rps=res["goodput_rps"])
+                    if res["goodput_rps"]:
+                        events.add(event="goodput", cell=cell["id"], goodput_rps=res["goodput_rps"], status=res["status"])
+                        if cell.get("reference"):
+                            events.add(event="reference_goodput", cell=cell["id"], goodput_rps=res["goodput_rps"])
+                    else:        # no number: the cell fails and is searched again; a None is never written or held
+                        r["invalid_reasons"].append(f"goodput search gave no rate: {res['status']}")
             if not r["invalid_reasons"]:
                 matched = ensure_matched(events, d["matched_rate"])
                 for seed in cell["seeds"]:
                     r["runs"][str(seed)] = probe(driver, names, LoadSpec(rate=matched["rate"], duration_s=d["duration_s"],
                                                                          seed=seed, **base, **scored), slo, table, vocab,
-                                                 out / f"matched_s{seed}")
+                                                 out / f"matched_s{seed}", host)
         if r["runs"]:
             r["matched_rate"] = matched
     except Deferred as e:
         r["deferred"] = str(e)
     finally:
-        if started:
-            r["engine_row"] = driver.describe()
-            driver.stop()
+        if started:                                          # set before start(): a half-started engine is stopped too
+            try:
+                r["engine_row"] = driver.describe()
+            except Exception as e:
+                r["engine_row"] = {"error": f"{type(e).__name__}: {e}"}
+            finally:
+                driver.stop()
     for seed, s in r["runs"].items():
         s.pop("_adapters", None)
         r["invalid_reasons"] += [f"seed {seed}: {x}" for x in s["invalid_reasons"]]

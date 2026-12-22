@@ -36,10 +36,11 @@ class Scorer:
                        for p, t in (("fp32", torch.float32), ("bf16", torch.bfloat16))}
 
     @torch.no_grad()
-    def __call__(self, name: str, ids: np.ndarray, precision: str) -> np.ndarray:
+    def __call__(self, name: str | None, ids: np.ndarray, precision: str) -> np.ndarray:
+        """name None = the base model without an adapter."""
         model = self.models[precision]
         dtype = next(model.parameters()).dtype
-        t = read_safetensors(self.dir / name / WEIGHTS)
+        t = read_safetensors(self.dir / name / WEIGHTS) if name is not None else {}
         hooks = []
         for key, a in t.items():
             if not key.endswith(".lora_A.weight"):
