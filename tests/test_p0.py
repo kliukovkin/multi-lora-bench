@@ -133,3 +133,32 @@ def test_estimate_for_the_5080():
     assert 69 < e["disk_gib"]["census"] < 71 and 48 < e["disk_gib"]["small"] < 50
     assert all(v["gpu_slots_gib"] <= 4.5 for v in e["memory_by_setting"].values())
     assert all(v["host_cache_gib"] <= 10 for v in e["memory_by_setting"].values())
+
+
+# The two real engines log slot loads and evictions by an internal id (read in their source, see
+# ENGINE_LOAD_PATTERNS). The id is tied to a name by a registration line; an id without a name makes the
+# whole run's residency "unknown" instead of a partial split.
+def test_real_engine_log_lines_map_ids_to_names():
+    vllm = [
+        "INFO 12-22 10:00:00 [serving.py:229] Loaded new LoRA adapter: name 'lora0000', path '/c/lora0000'",
+        "INFO 12-22 10:00:01 [serving.py:333] Resolved and loaded LoRA adapter 'lora0001' using FilesystemResolver",
+        "DEBUG 12-22 10:00:02 [model_manager.py:374] Activating LoRA. int id: 2, slot index: 0",
+        "DEBUG 12-22 10:00:03 [model_manager.py:71] Removing adapter int id: 2",
+        "DEBUG 12-22 10:00:04 [model_manager.py:374] Activating LoRA. int id: 1, slot index: 0",
+    ]
+    ev = P.load_events(vllm, "vllm", year=2026)
+    assert [(e["event"], e["adapter"]) for e in ev] == [("load", "lora0001"), ("evict", "lora0001"), ("load", "lora0000")]
+    assert ev[1]["t"] - ev[0]["t"] == pytest.approx(1.0) and P.unmapped(ev) == 0
+    assert P.load_events(vllm, "vllm") == []          # no year: the stamp cannot be placed, nothing is guessed
+    sgl = [
+        "[2026-12-22 10:00:00,100] INFO LoRA adapter loading completes: LoRARef(lora_id='ab12', lora_name='lora0003', lora_path='/c/lora0003', pinned=None). avail mem=9.10 GB",
+        "[2026-12-22 10:00:01,200] INFO LoRA adapter 'ab12': loaded weights for target modules ['q_proj'].",
+        "[2026-12-22 10:00:02,300] DEBUG Evicting LoRA ab12 from buffer slot 3.",
+        "[2026-12-22 10:00:03,000] DEBUG Evicting LoRA ffff from buffer slot 1.",
+    ]
+    ev = P.load_events(sgl, "sglang")
+    assert [(e["event"], e["adapter"]) for e in ev] == [("load", "lora0003"), ("evict", "lora0003"), ("evict", None)]
+    assert ev[2]["id"] == "ffff" and P.unmapped(ev) == 1
+    reqs = [{"adapter": "lora0003", "t": ev[0]["t"] + 0.5}]
+    assert P.residency(reqs, ev) == ["unknown"]        # one unmapped event: no partial split
+    assert P.residency(reqs, ev[:2]) == ["resident"]

@@ -105,41 +105,112 @@ def warm_until_steady(run_window, max_windows: int = 30, windows: int = STEADY_W
 
 # ---- residency from engine load events -------------------------------------------------------------
 
-# Defaults; an engine release that words its log differently gets its patterns in the matrix
-# (`load_event_patterns`). First P0 finding (docs/P0.md): which engines expose these events at all.
+# Defaults (the toy engine's wording). Real engines: ENGINE_LOAD_PATTERNS below, read from their source;
+# an engine release that words its log differently gets its patterns in the matrix (`load_event_patterns`).
 LOAD_PATTERNS = {
     "load": [r"Loaded new LoRA adapter: name '(?P<adapter>[^']+)'", r"LoRA adapter loading completes?[:.]? .*?(?P<adapter>[\w.\-/:]+)$"],
     "evict": [r"Evicted LoRA adapter: name '(?P<adapter>[^']+)'", r"[Uu]nload(?:ed|ing) LoRA adapter[: ]+'?(?P<adapter>[\w.\-/:]+)'?"],
 }
+
+# What the two engines really log, read in their source on 2026-12-22 (vLLM tag v0.35.0; SGLang main
+# 9a63fac). Not yet seen on a running engine: the wire step confirms each line.
+#
+# Neither engine logs "adapter X was read from disk for this request". Both log, by an internal id, when
+# an adapter is copied into a GPU slot and when it leaves one. So "resident" below means IN A GPU SLOT at
+# arrival, and "cold" means not in a slot: it may still be in host memory (a copy) or on disk (a read).
+# The two are told apart only by the cell: vLLM's host cache (--max-cpu-loras) below the catalog size
+# forces disk reads; SGLang keeps every registered adapter in host memory (--max-host-loras caps how many
+# can be registered at all) and has no on-request loading from disk, so on SGLang a disk-cold request
+# exists only if the client calls /load_lora_adapter itself.
+#
+#   "name"  a line that ties an adapter NAME to the engine's internal id. With a group `id` the id is
+#           read from the line; without it ids are counted from 1 in line order (vLLM: lora_id_counter,
+#           AtomicCounter(0).inc(1) per registration, static --lora-modules first. A registration that
+#           fails after the counter moved shifts the count: the run then reports residency "unknown").
+#   "load"  into a GPU slot; "evict" out of one. Group `adapter` (a name) or `id`.
+#
+# vLLM: "Activating LoRA" and "Removing adapter" are DEBUG (VLLM_LOGGING_LEVEL=DEBUG). "Removing" is
+# printed for a slot deactivation and again for a host-cache eviction: both mean "not in a slot".
+# SGLang: the slot load is INFO, the slot eviction DEBUG (--log-level debug).
+ENGINE_LOAD_PATTERNS = {
+    "vllm": {
+        "name": [r"Loaded new LoRA adapter: name '(?P<adapter>[^']+)', path", r"Resolved and loaded LoRA adapter '(?P<adapter>[^']+)' using"],
+        "load": [r"Activating LoRA\. int id: (?P<id>\d+), slot index: \d+"],
+        "evict": [r"Removing adapter int id: (?P<id>\d+)"],
+        "needs": "VLLM_LOGGING_LEVEL=DEBUG",
+    },
+    "sglang": {
+        "name": [r"LoRA adapter loading completes: LoRARef\(lora_id='(?P<id>[^']+)', lora_name='(?P<adapter>[^']+)'"],
+        "load": [r"LoRA adapter '(?P<id>[^']+)': loaded weights for target modules"],
+        "evict": [r"Evicting LoRA (?P<id>\S+) from buffer slot \d+"],
+        "needs": "--log-level debug",
+    },
+}
 _TS = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})[,.](\d{3})")
+_TS_SHORT = re.compile(r"\b(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2})\b")   # vLLM: "INFO 12-22 10:00:00 [file.py:1] ..."
 
 
-def load_events(log_lines: list[str], patterns: dict | None = None) -> list[dict]:
-    """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order. Lines without a
-    timestamp are skipped (an event that cannot be placed in time cannot say what was resident)."""
+def _line_time(ln: str, year: int | None) -> float | None:
     import time as _time
-    pats = {k: [re.compile(p) for p in v] for k, v in (patterns or LOAD_PATTERNS).items()}
-    out = []
+    ts = _TS.search(ln)
+    if ts:
+        return _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3)) / 1000
+    ts = _TS_SHORT.search(ln)
+    if ts and year:
+        return _time.mktime(_time.strptime(f"{year}-{ts.group(1)}-{ts.group(2)} {ts.group(3)}", "%Y-%m-%d %H:%M:%S"))
+    return None
+
+
+def load_events(log_lines: list[str], patterns: dict | str | None = None, year: int | None = None) -> list[dict]:
+    """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order.
+    patterns: a dict like LOAD_PATTERNS, or an engine name from ENGINE_LOAD_PATTERNS. Lines without a
+    timestamp are skipped (an event that cannot be placed in time cannot say what was resident); vLLM's
+    stamp has no year and whole seconds only, so `year` must be given for it.
+    An event whose internal id has no name yet (no "name" line seen) is returned with "adapter": None and
+    "id": the id, so that the caller can see the mapping failed instead of silently losing events."""
+    if isinstance(patterns, str):
+        patterns = ENGINE_LOAD_PATTERNS[patterns]
+    src = patterns or LOAD_PATTERNS
+    pats = {k: [re.compile(p) for p in v] for k, v in src.items() if k in ("name", "load", "evict")}
+    names, counter, out = {}, 0, []
     for ln in log_lines:
-        ts = _TS.search(ln)
-        if not ts:
-            continue
         for kind, ps in pats.items():
             m = next((m for m in (p.search(ln) for p in ps) if m), None)
-            if m:
-                t = _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3)) / 1000
-                out.append({"t": t, "event": kind, "adapter": m.group("adapter")})
+            if not m:
+                continue
+            g = m.groupdict()
+            if kind == "name":
+                counter += 1
+                names[g.get("id") or str(counter)] = g["adapter"]
                 break
+            t = _line_time(ln, year)
+            if t is None:
+                break
+            if g.get("adapter") is not None:
+                out.append({"t": t, "event": kind, "adapter": g["adapter"]})
+            else:
+                e = {"t": t, "event": kind, "adapter": names.get(g["id"])}
+                if e["adapter"] is None:
+                    e["id"] = g["id"]
+                out.append(e)
+            break
     return out
+
+
+def unmapped(events: list[dict]) -> int:
+    """Events whose internal id could not be tied to an adapter name. More than 0: report residency as
+    "unknown" for the run (the id map is broken), never a partial split."""
+    return sum(1 for e in events if e.get("adapter") is None)
 
 
 def residency(requests: list[dict], events: list[dict] | None, resident_at_start: set | None = None) -> list[str]:
     """For each request {"adapter", "t"} (t = wall time of arrival): "resident" if the engine's events say
-    the adapter was loaded and not evicted at t, "cold" if they say it was not, "unknown" when the engine
-    exposed no events. Never guessed from the first touch: a repeat can miss after an eviction, and a first
+    the adapter was in a GPU slot at t, "cold" if they say it was not (host memory or disk: see
+    ENGINE_LOAD_PATTERNS), "unknown" when the engine exposed no events or an event could not be tied to an
+    adapter name. Never guessed from the first touch: a repeat can miss after an eviction, and a first
     touch can ride on a load another request started.
     resident_at_start: adapters known to be loaded before the first event (None = none, a cold start)."""
-    if not events:
+    if not events or unmapped(events):
         return ["unknown"] * len(requests)
     order = sorted(range(len(requests)), key=lambda i: requests[i]["t"])
     ev = sorted(events, key=lambda e: e["t"])
