@@ -1,0 +1,402 @@
+"""Pilot P0 (docs/P0.md): the pieces that are logic, not engine wiring, each testable without a GPU.
+
+    matched_rate       one aggregate request rate for every compared cell, from the T-32 warm search
+    steady_state       warm = adapter hit rate stable over 3 windows of 60 s
+    load_events        engine load / evict events from a server log
+    residency          per request: resident | cold | unknown at arrival, from those events only
+    coverage_duration  how long a cold run must be to touch 20 % of the catalog
+    cold_state         evict adapter files from the page cache, say how, say whether it was confirmed
+    build_matrix       matrices/p0.json;  estimate  time, disk and memory for the RTX 5080
+
+    python -m bench.p0 matrix > matrices/p0.json
+    python -m bench.p0 estimate matrices/p0.json
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+import numpy as np
+
+from .catalog import CENSUS_MIX, PROFILES, shapes_from_config, tensor_bytes
+from .loadgen.sampler import SamplerSpec, rank_probs
+
+# ---- matched aggregate rate ----------------------------------------------------------------------
+
+
+def matched_rate(reference_goodput: dict[str, float | None], fraction: float = 0.7) -> dict:
+    """The rate every compared cell runs at: `fraction` of the LOWEST goodput among the reference cells
+    (T-32, uniform, warm; one per engine at the reference setting). Searched once, then held.
+    The lowest, so that every engine meets the latency bound at 32 adapters; a fraction below 1, so that
+    the baseline is not sitting on its own knee, where any change would look like a miss.
+    A reference cell without a goodput (search undetermined) is an error: there is no rate to hold."""
+    missing = [k for k, v in reference_goodput.items() if not v or v <= 0]
+    if not reference_goodput or missing:
+        raise ValueError(f"no goodput for reference cells {missing or '(none listed)'}: the matched rate is undefined")
+    if not 0 < fraction <= 1:
+        raise ValueError("fraction must be in (0, 1]")
+    lo = min(reference_goodput, key=reference_goodput.get)
+    return {"rate": round(fraction * reference_goodput[lo], 4), "fraction": fraction, "from_cell": lo,
+            "reference_goodput": dict(reference_goodput)}
+
+
+def resolve_matched_rate(events: list[dict], spec: dict) -> dict:
+    """spec: {"from": [cell ids], "fraction": f}. A `matched_rate` event already in the log wins (the rate
+    is searched once and held, also across restarts of the matrix); else it is computed from the
+    `reference_goodput` events of the listed cells."""
+    for e in events:
+        if e.get("event") == "matched_rate":
+            return e["matched"]
+    got = {e["cell"]: e["goodput_rps"] for e in events if e.get("event") == "reference_goodput"}
+    return matched_rate({c: got.get(c) for c in spec["from"]}, spec.get("fraction", 0.7))
+
+
+def goodput_retained(goodput: float | None, t32_goodput: float | None) -> float | None:
+    """The headline of P0: a cell's goodput over the T-32 goodput of the same engine and setting."""
+    if goodput is None or not t32_goodput:
+        return None
+    return goodput / t32_goodput
+
+
+# ---- warm = steady state -------------------------------------------------------------------------
+
+STEADY_WINDOW_S, STEADY_WINDOWS, STEADY_TOL = 60.0, 3, 0.02
+
+
+def hit_rates(times: list[float], hits: list[bool | None], window_s: float = STEADY_WINDOW_S) -> list[float | None]:
+    """Hit rate per window of scheduled time; None for a window without a request of known residency."""
+    if not times:
+        return []
+    out = []
+    for w in range(int(max(times) // window_s) + 1):
+        v = [h for t, h in zip(times, hits) if w * window_s <= t < (w + 1) * window_s and h is not None]
+        out.append(sum(v) / len(v) if v else None)
+    return out
+
+
+def steady_state(rates: list[float | None], windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL) -> dict:
+    """Steady when the hit rates of `windows` consecutive windows lie within `tol` (max - min, absolute).
+    Returns the first window index after which the clock may start, or reached=False."""
+    for end in range(windows, len(rates) + 1):
+        last = rates[end - windows:end]
+        if all(r is not None for r in last) and max(last) - min(last) <= tol:
+            return {"reached": True, "after_windows": end, "hit_rates": rates[:end], "tolerance": tol, "windows": windows}
+    return {"reached": False, "after_windows": None, "hit_rates": rates, "tolerance": tol, "windows": windows}
+
+
+def warm_until_steady(run_window, max_windows: int = 30, windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL) -> dict:
+    """run_window(i) runs window i (60 s of the target stream at the cell's rate, sampler and lengths) and
+    returns its adapter hit rate (None if unknown). Stops at steady state or after max_windows; the cell
+    is not warm, and is not reported as warm, when reached is False."""
+    rates = []
+    for i in range(max_windows):
+        rates.append(run_window(i))
+        s = steady_state(rates, windows, tol)
+        if s["reached"]:
+            return s
+    return steady_state(rates, windows, tol)
+
+
+# ---- residency from engine load events -------------------------------------------------------------
+
+# Defaults; an engine release that words its log differently gets its patterns in the matrix
+# (`load_event_patterns`). First P0 finding (docs/P0.md): which engines expose these events at all.
+LOAD_PATTERNS = {
+    "load": [r"Loaded new LoRA adapter: name '(?P<adapter>[^']+)'", r"LoRA adapter loading completes?[:.]? .*?(?P<adapter>[\w.\-/:]+)$"],
+    "evict": [r"Evicted LoRA adapter: name '(?P<adapter>[^']+)'", r"[Uu]nload(?:ed|ing) LoRA adapter[: ]+'?(?P<adapter>[\w.\-/:]+)'?"],
+}
+_TS = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})[,.](\d{3})")
+
+
+def load_events(log_lines: list[str], patterns: dict | None = None) -> list[dict]:
+    """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order. Lines without a
+    timestamp are skipped (an event that cannot be placed in time cannot say what was resident)."""
+    import time as _time
+    pats = {k: [re.compile(p) for p in v] for k, v in (patterns or LOAD_PATTERNS).items()}
+    out = []
+    for ln in log_lines:
+        ts = _TS.search(ln)
+        if not ts:
+            continue
+        for kind, ps in pats.items():
+            m = next((m for m in (p.search(ln) for p in ps) if m), None)
+            if m:
+                t = _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3)) / 1000
+                out.append({"t": t, "event": kind, "adapter": m.group("adapter")})
+                break
+    return out
+
+
+def residency(requests: list[dict], events: list[dict] | None, resident_at_start: set | None = None) -> list[str]:
+    """For each request {"adapter", "t"} (t = wall time of arrival): "resident" if the engine's events say
+    the adapter was loaded and not evicted at t, "cold" if they say it was not, "unknown" when the engine
+    exposed no events. Never guessed from the first touch: a repeat can miss after an eviction, and a first
+    touch can ride on a load another request started.
+    resident_at_start: adapters known to be loaded before the first event (None = none, a cold start)."""
+    if not events:
+        return ["unknown"] * len(requests)
+    order = sorted(range(len(requests)), key=lambda i: requests[i]["t"])
+    ev = sorted(events, key=lambda e: e["t"])
+    res, out, k = set(resident_at_start or ()), [None] * len(requests), 0
+    for i in order:
+        while k < len(ev) and ev[k]["t"] <= requests[i]["t"]:
+            (res.add if ev[k]["event"] == "load" else res.discard)(ev[k]["adapter"])
+            k += 1
+        a = requests[i]["adapter"]
+        out[i] = "base" if a is None else "resident" if a in res else "cold"
+    return out
+
+
+def simulated_hit_rate(adapters: list, capacity: int) -> float | None:
+    """Hit rate of an LRU cache of `capacity` adapters over the offered sequence. A property of the trace,
+    used only to decide when warm-up may stop on an engine that exposes no load events; it is never
+    reported as an adapter's residency."""
+    cache, hits, n = OrderedDict(), 0, 0
+    for a in adapters:
+        if a is None:
+            continue
+        n += 1
+        if a in cache:
+            hits += 1
+            cache.move_to_end(a)
+        else:
+            cache[a] = True
+            if len(cache) > capacity:
+                cache.popitem(last=False)
+    return hits / n if n else None
+
+
+# ---- cold runs: duration and storage state ---------------------------------------------------------
+
+
+def expected_distinct(n_adapters: int, sampler: str, n_requests: float) -> float:
+    s = SamplerSpec.parse(sampler)
+    p = rank_probs(n_adapters, s.kind, s.alpha)
+    return float((1.0 - np.exp(n_requests * np.log1p(-p))).sum())
+
+
+def coverage_duration(n_adapters: int, sampler: str, rate: float, min_fraction: float = 0.20, min_s: float = 600.0,
+                      max_s: float = 6 * 3600.0) -> float:
+    """Seconds a cold run lasts: at least min_s, and long enough that the expected number of distinct
+    adapters touched is min_fraction of the catalog. Raises if that takes longer than max_s."""
+    need = min_fraction * n_adapters
+    if expected_distinct(n_adapters, sampler, rate * min_s) >= need:
+        return min_s
+    lo, hi = min_s, max_s
+    if expected_distinct(n_adapters, sampler, rate * hi) < need:
+        raise ValueError(f"{min_fraction:.0%} of {n_adapters} adapters is not touched within {max_s:.0f} s at {rate} req/s")
+    while hi - lo > 1.0:
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if expected_distinct(n_adapters, sampler, rate * mid) >= need else (mid, hi)
+    return float(math.ceil(hi))
+
+
+def cold_state(files: list[Path], host_ram_bytes: int | None = None) -> dict:
+    """Push the adapter files out of the page cache and say how. Methods, in the order tried:
+    per-file eviction (posix_fadvise DONTNEED after fsync; needs no root; the kernel may ignore it), else
+    none. Confirmed by mincore() on Linux: the share of pages still in memory. A working set larger than
+    host RAM is reported as a fact next to it. A run that could not evict is not invalid: it says so."""
+    total = sum(os.path.getsize(f) for f in files)
+    rep = {"method": "none", "files": len(files), "bytes": total, "confirmed": None, "resident_fraction_after": None,
+           "working_set_larger_than_ram": (total > host_ram_bytes) if host_ram_bytes else None}
+    if not hasattr(os, "posix_fadvise"):
+        rep["note"] = "posix_fadvise is not available on this system: page cache state not guaranteed"
+        return rep
+    for f in files:
+        fd = os.open(f, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        finally:
+            os.close(fd)
+    rep["method"] = "per-file eviction (posix_fadvise DONTNEED)"
+    frac = _resident_fraction(files[: 64])
+    rep["resident_fraction_after"] = frac
+    rep["confirmed"] = None if frac is None else frac < 0.01
+    return rep
+
+
+def _resident_fraction(files: list[Path]) -> float | None:
+    """Share of the files' pages in the page cache (mincore), or None where that cannot be asked."""
+    try:
+        import ctypes
+        import mmap
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.mmap.restype = ctypes.c_void_p
+        libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long]
+        libc.mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
+        libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        inmem = pages = 0
+        for f in files:
+            size = os.path.getsize(f)
+            if size == 0:
+                continue
+            fd = os.open(f, os.O_RDONLY)
+            try:
+                addr = libc.mmap(None, size, mmap.PROT_READ, mmap.MAP_SHARED, fd, 0)
+                if addr in (None, ctypes.c_void_p(-1).value):
+                    return None
+                n = (size + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+                vec = (ctypes.c_ubyte * n)()
+                rc = libc.mincore(addr, size, vec)
+                libc.munmap(addr, size)
+                if rc != 0:
+                    return None
+                inmem += sum(v & 1 for v in vec)
+                pages += n
+            finally:
+                os.close(fd)
+        return inmem / pages if pages else None
+    except Exception:
+        return None
+
+
+def read_rate(files: list[Path], max_bytes: int = 1 << 30) -> dict:
+    """Measured sequential read rate of the storage on (a sample of) the adapter files, after eviction."""
+    import time
+    n, t0 = 0, time.perf_counter()
+    for f in files:
+        with open(f, "rb", buffering=0) as fh:
+            while chunk := fh.read(1 << 22):
+                n += len(chunk)
+        if n >= max_bytes:
+            break
+    dt = time.perf_counter() - t0
+    return {"bytes": n, "seconds": dt, "mib_per_s": n / 2**20 / dt if dt > 0 else None}
+
+
+# ---- the matrix ----------------------------------------------------------------------------------
+
+QWEN3_1P7B = {"hidden_size": 2048, "intermediate_size": 6144, "num_hidden_layers": 28, "num_attention_heads": 16,
+              "num_key_value_heads": 8, "head_dim": 128}
+SEED = 20261222
+WORKLOADS = {   # id -> catalog size, sampler
+    "t32": (32, "uniform"), "n128": (128, "zipf:1.0"), "n1024": (1024, "zipf:1.0"), "n8192": (8192, "zipf:1.0")}
+# profile -> workloads run in it. 8,192 census adapters are ~600 GB in bf16, more than the pilot's disk:
+# that catalog uses `small`, with its own T-32 and a 1,024 bridge point in the same profile.
+PROFILE_WORKLOADS = {"census": ["t32", "n128", "n1024"], "small": ["t32", "n1024", "n8192"]}
+# slots = adapters on the GPU (vLLM --max-loras, SGLang --max-loras-per-batch); host = adapters in host
+# memory (vLLM --max-cpu-loras, SGLang --max-loaded-loras). The first setting of a profile is its reference.
+SETTINGS = {"census": [("s16-h128", 16, 128), ("s8-h128", 8, 128), ("s16-h32", 16, 32)],
+            "small": [("s16-h128", 16, 128), ("s64-h128", 64, 128), ("s16-h1024", 16, 1024)]}
+ENGINES = {"vllm": {"version": "0.35", "engine_venv": ".venv-vllm-0.35", "registration": "resolver"},
+           "sglang": {"version": "pinned in env/sglang.lock.txt", "engine_venv": None, "registration": "load_api"}}
+SEEDS = [0, 1, 2]
+
+
+def build_matrix() -> dict:
+    cells = []
+    for profile, wls in PROFILE_WORKLOADS.items():
+        for si, (sid, slots, host) in enumerate(SETTINGS[profile]):
+            for eng in ENGINES:
+                for wl in wls:
+                    n, sampler = WORKLOADS[wl]
+                    base = {"engine": eng, "profile": profile, "workload": wl, "n_adapters": n, "sampler": sampler,
+                            "adapters": f"adapters/p0-qwen3-1.7b-{profile}-{max(WORKLOADS[w][0] for w in wls)}",
+                            "setting": sid, "engine_config": {"max_loras": slots, "max_cpu_loras": host},
+                            "stage": 1 if si == 0 else 2}
+                    stem = f"{eng}-{profile}-{sid}-{wl}"
+                    cells.append({**base, "id": f"{stem}-warm", "state": "warm", "seeds": SEEDS,
+                                  "reference": wl == "t32" and si == 0 and profile == "census",
+                                  "goodput_search": True})
+                    cells += [{**base, "id": f"{stem}-cold-s{s}", "state": "cold", "seeds": [s], "goodput_search": False}
+                              for s in SEEDS]
+    cells.sort(key=lambda c: (c["stage"], not c.get("reference", False), c["profile"], c["engine"]))
+    return {
+        "name": "p0", "spec": "docs/P0.md", "seed": SEED,
+        "description": "Pilot P0: does the personal-adapter workload change a decision? RTX 5080, Qwen3-1.7B, two engines, "
+                       "matched aggregate rate, T-32 uniform against Zipf 1.0 catalogs of 128 / 1,024 / 8,192, cold and warm, "
+                       "three slot and host-cache settings, three seeds. Go/stop rule: docs/P0.md, committed before any run.",
+        "engines": ENGINES,
+        "defaults": {
+            "base_model": "Qwen/Qwen3-1.7B", "dtype": "bfloat16", "input_len": 1600, "output_len": 200,
+            "arrival": "gamma", "cv": 2.0, "temperature": 0.0, "ignore_eos": True, "sessions": "single turn, no shared prefix",
+            "prefix_cache": "off", "ttft_slo": 1.0, "tpot_slo": 0.100, "target_attainment": 0.95,
+            "probe_fraction": 0.01, "probe_cross_fraction": 0.25, "duration_s": 600,
+            "cold": {"min_catalog_touched": 0.20, "storage_eviction": "per-file eviction (posix_fadvise DONTNEED)",
+                     "engine_start": "fresh process, no adapter loaded before the clock starts"},
+            "warm": {"rule": "hit rate stable over 3 windows of 60 s", "window_s": STEADY_WINDOW_S,
+                     "windows": STEADY_WINDOWS, "tolerance": STEADY_TOL, "max_windows": 30},
+            "matched_rate": {"from": [c["id"] for c in cells if c.get("reference")], "fraction": 0.7},
+            "goodput": {"lo": 2, "hi": 4, "duration": 90, "rel_precision": 0.10, "max_probes": 10},
+            "engine_config": {"max_batch_size": 64, "max_model_len": 2048, "max_batched_tokens": 2048,
+                              "memory_arm": "equal_knob", "gpu_budget_gib": 13.0},
+            "residency": "engine load events where exposed (vLLM metrics and log, SGLang log), else unknown",
+        },
+        "catalogs": {p: {"n": max(WORKLOADS[w][0] for w in wls), "seed": SEED, "dtype": "bfloat16",
+                         "adapter_bytes": profile_bytes(p), "note": "smaller catalogs are the first N adapters of this one"}
+                     for p, wls in PROFILE_WORKLOADS.items()},
+        "cells": cells,
+    }
+
+
+def profile_bytes(profile: str, dims: dict = QWEN3_1P7B) -> dict:
+    """Bytes per adapter (bf16 weights) by rank and on average, and for the largest P0 catalog."""
+    p = PROFILES[profile]
+    shapes = shapes_from_config(dims, p["targets"])
+    by_rank = {r: tensor_bytes(shapes, r) for r in p["rank_mix"]}
+    mean = sum(by_rank[r] * w for r, w in p["rank_mix"].items())
+    n = max(WORKLOADS[w][0] for w in PROFILE_WORKLOADS[profile])
+    return {"by_rank": {str(r): b for r, b in by_rank.items()}, "mean": round(mean), "max": max(by_rank.values()),
+            "catalog_n": n, "catalog_bytes": round(mean * n)}
+
+
+# Seconds; from this harness's stage-0 logs on the same card (scripts/stage1/estimate.py) where they exist.
+T = {"startup": {"vllm": 150, "sglang": 110}, "guard": 60, "checks": 40, "shutdown": 40, "probe_overhead": 15,
+     "coarse_probes": 7, "warm_windows": 6, "read_mib_per_s": 1500, "nominal_rate": 5.0}
+
+
+def estimate(matrix: dict, rate: float | None = None) -> dict:
+    """Wall time by stage, disk for the catalogs, and per setting the memory the slots and the host cache
+    take. `rate` is the matched rate if already known; before the run a nominal 5 req/s is used, which
+    only matters for how long cold runs must last to touch 20 % of the catalog."""
+    rate = rate or T["nominal_rate"]
+    d = matrix["defaults"]
+    stages, rows = {}, []
+    for c in matrix["cells"]:
+        eng, n = c["engine"], c["n_adapters"]
+        t = T["guard"] + T["startup"][eng] + T["checks"] + T["shutdown"]
+        if c["state"] == "warm":
+            t += T["warm_windows"] * d["warm"]["window_s"]
+            t += len(c["seeds"]) * (d["duration_s"] + T["probe_overhead"])
+            if c.get("goodput_search"):
+                t += T["coarse_probes"] * (d["goodput"]["duration"] + T["probe_overhead"])
+        else:
+            t += coverage_duration(n, c["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"]) + T["probe_overhead"]
+        stages[c["stage"]] = stages.get(c["stage"], 0) + t
+        rows.append((c["id"], t))
+    mem = {}
+    for profile, settings in SETTINGS.items():
+        b = matrix["catalogs"][profile]["adapter_bytes"]
+        for sid, slots, host in settings:
+            mem[f"{profile}/{sid}"] = {"gpu_slots_gib": round(slots * b["max"] / 2**30, 2),
+                                       "host_cache_gib": round(host * b["mean"] / 2**30, 2)}
+    disk = {p: round(v["adapter_bytes"]["catalog_bytes"] / 2**30, 1) for p, v in matrix["catalogs"].items()}
+    build = sum(v["adapter_bytes"]["catalog_bytes"] for v in matrix["catalogs"].values()) / 2**20 / 300   # ~300 MiB/s written
+    return {"cells": len(rows), "warm_cells": sum(1 for c in matrix["cells"] if c["state"] == "warm"),
+            "cold_launches": sum(1 for c in matrix["cells"] if c["state"] == "cold"),
+            "hours_by_stage": {str(k): round(v / 3600, 1) for k, v in sorted(stages.items())},
+            "hours_total": round(sum(stages.values()) / 3600, 1), "catalog_build_hours": round(build / 3600, 1),
+            "disk_gib": disk, "memory_by_setting": mem, "rate_assumed": rate,
+            "longest_cell_min": round(max(t for _, t in rows) / 60, 1)}
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["matrix"]:
+        print(json.dumps(build_matrix(), indent=1))
+    elif argv[:1] == ["estimate"]:
+        m = json.loads(Path(argv[1]).read_text())
+        print(json.dumps(estimate(m, float(argv[2]) if len(argv) > 2 else None), indent=1))
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

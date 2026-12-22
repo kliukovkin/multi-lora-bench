@@ -13,7 +13,7 @@ import numpy as np
 
 from .seeds import stream
 
-MAX_CATALOG = 2048
+MAX_CATALOG = 1 << 20      # was 2,048 until pilot P0 (catalogs of 8,192 and more; docs/P0.md)
 
 
 def rank_probs(n: int, kind: str, alpha: float = 0.0) -> np.ndarray:

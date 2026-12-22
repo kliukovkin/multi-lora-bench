@@ -65,11 +65,13 @@ def test_deterministic_by_seed():
     assert a == b and a != c
 
 
-# Catalog limits: 2048 is accepted, 2049 and duplicate names are rejected.
+# Catalog limits: 8,192 (pilot P0) is accepted, more than MAX_CATALOG and duplicate names are rejected.
 def test_catalog_limits():
-    AdapterSampler(catalog(2048), SamplerSpec(kind="uniform"), seed=0)
+    from bench.loadgen import sampler
+    AdapterSampler(catalog(8192), SamplerSpec(kind="uniform"), seed=0)
+    assert sampler.MAX_CATALOG >= 8192
     with pytest.raises(ValueError):
-        AdapterSampler(catalog(2049), SamplerSpec(kind="uniform"), seed=0)
+        AdapterSampler([f"a{i}" for i in range(sampler.MAX_CATALOG + 1)], SamplerSpec(kind="uniform"), seed=0)
     with pytest.raises(ValueError):
         AdapterSampler(["x", "x"], SamplerSpec(kind="uniform"), seed=0)
 

@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass
 import aiohttp
 import numpy as np
 
+from ..canary import REQUEST_FIELDS, choose_probes, parse_top_logprobs, probe_ids, verdict as canary_verdict
 from .arrivals import make_timeline
 from .prompts import make_prompts
 from .sampler import AdapterSampler, SamplerSpec
@@ -46,6 +47,8 @@ class LoadSpec:
     drain_timeout_s: float = 300.0
     exclude_first_s: float = 0.0    # requests scheduled before this are run but not scored
     catalog_limit: int | None = None  # use only the first N catalog adapters (binding-constraint probes)
+    probe_fraction: float = 0.0     # share of requests that are canary probes (docs/P0.md: at least 0.01)
+    probe_cross_fraction: float = 0.25  # share of the probes that carry another adapter's probe
 
 
 @dataclass
@@ -54,6 +57,8 @@ class Planned:
     scheduled_s: float
     adapter: str | None
     prompt: "list[int] | np.ndarray"
+    probe: str | None = None        # None | own | cross (bench/canary.py)
+    probe_of: str | None = None     # the adapter whose probe prompt this request carries
 
 
 @dataclass
@@ -79,6 +84,9 @@ class Record:
     http_status: int | None = None
     error: str | None = None
     slo_fail: str | None = None          # None | ttft | tpot | both | error | length
+    probe: str | None = None             # None | own | cross
+    probe_of: str | None = None
+    top_logprobs: dict | None = None     # probes: token id -> logprob of the first generated token
 
 
 @dataclass
@@ -87,7 +95,8 @@ class SLO:
     tpot_s: float = 0.050
 
 
-def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray) -> list[Planned]:
+def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray, canary: dict | None = None) -> list[Planned]:
+    """canary: the catalog's reference table (bench/canary.py); needed when spec.probe_fraction > 0."""
     cat = catalog[: spec.catalog_limit] if spec.catalog_limit else catalog
     times = make_timeline(spec.arrival, spec.rate, spec.duration_s, seed=spec.seed, cv=spec.cv)
     names: list[str | None] = list(AdapterSampler(cat, SamplerSpec.parse(spec.sampler), seed=spec.seed).assign(times))
@@ -96,7 +105,19 @@ def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray) -> list[Pl
         is_base = stream(spec.seed, "base-mask").random(len(times)) < spec.base_fraction
         names = [None if b else n for b, n in zip(is_base, names)]
     prompts = make_prompts(len(times), spec.input_len, vocab, seed=spec.seed)
-    return [Planned(i, float(t), n, prompts[i]) for i, (t, n) in enumerate(zip(times, names))]
+    plan = [Planned(i, float(t), n, prompts[i]) for i, (t, n) in enumerate(zip(times, names))]
+    if spec.probe_fraction > 0:
+        if canary is None:
+            raise ValueError("probe_fraction > 0 needs the catalog's canary table")
+        if canary["probe_len"] != spec.input_len:
+            raise ValueError(f"canary probes are {canary['probe_len']} tokens, the workload's prompts {spec.input_len}")
+        pb = popularity_buckets(spec, catalog)
+        picks = choose_probes(names, [pb.get(n, "all") for n in names], spec.probe_fraction, spec.seed,
+                              spec.probe_cross_fraction)
+        for i, (kind, of) in picks.items():
+            plan[i].probe, plan[i].probe_of = kind, of
+            plan[i].prompt = probe_ids(canary["seed"], canary["entries"][of]["index"], vocab, spec.input_len)
+    return plan
 
 
 class _LazyBody:
@@ -139,6 +160,8 @@ async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: 
                         rec.first_token_s = now
                         u = chunk.get("usage") or {}
                         rec.first_chunk_tokens = u.get("completion_tokens")
+                        if rec.probe:
+                            rec.top_logprobs = parse_top_logprobs(chunk)
                     arrivals.append(now)
                     rec.n_chunks += 1
                 if chunk.get("usage"):
@@ -170,8 +193,12 @@ async def _one(session: aiohttp.ClientSession, url: str, body, rec: Record, t0: 
 
 def _body(p: Planned, model: str, L: int, extra_fields: dict | None) -> dict:
     prompt = p.prompt.tolist() if hasattr(p.prompt, "tolist") else p.prompt
-    return {"model": model, "prompt": prompt, "max_tokens": L, "min_tokens": L, "ignore_eos": True, "temperature": 0.0,
+    body = {"model": model, "prompt": prompt, "max_tokens": L, "min_tokens": L, "ignore_eos": True, "temperature": 0.0,
             "stream": True, "stream_options": {"include_usage": True, "continuous_usage_stats": True}, **(extra_fields or {})}
+    if p.probe:
+        body.update((extra_fields or {}).get("_probe_fields") or REQUEST_FIELDS)
+    body.pop("_probe_fields", None)
+    return body
 
 
 async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_field, extra_fields: dict | None = None,
@@ -183,7 +210,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     L = spec.output_len
     mf = model_field.get if isinstance(model_field, dict) else model_field
     bodies = [_LazyBody(p, mf(p.adapter), L, extra_fields) for p in plan]
-    recs = [Record(p.id, p.adapter, p.scheduled_s) for p in plan]
+    recs = [Record(p.id, p.adapter, p.scheduled_s, probe=p.probe, probe_of=p.probe_of) for p in plan]
     timeout = aiohttp.ClientTimeout(total=spec.request_timeout_s)
     conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
     # GC stays ENABLED (DECISIONS.md C25): disabling it for 300 s probes grew the client's heap until
@@ -304,7 +331,7 @@ def popularity_buckets(spec: LoadSpec, catalog: list[str]) -> dict[str, str]:
 
 def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog: list[str] | None = None,
               engine_waiting: list[tuple[float, float]] | None = None, expected_model=None,
-              lag_gate: str = "invalidate") -> dict:
+              lag_gate: str = "invalidate", canary: dict | None = None) -> dict:
     L, I = spec.output_len, spec.input_len
     for r in recs:
         r.slo_fail = classify(r, slo, L)
@@ -351,6 +378,14 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
     if bad_model:
         reasons.append(f"{len(bad_model)} responses with an unexpected model name (e.g. id {bad_model[0].id}: "
                        f"{bad_model[0].resp_model!r} for adapter {bad_model[0].adapter!r})")
+    cv = None
+    if canary is not None:
+        pb = popularity_buckets(spec, catalog) if catalog else {}
+        cv = canary_verdict([{"adapter": r.adapter, "probe": r.probe, "probe_of": r.probe_of, "error": r.error,
+                              "top": {int(k): v for k, v in r.top_logprobs.items()} if r.top_logprobs else None}
+                             for r in recs if r.probe], canary, classes=pb or None,
+                            n_requests=sum(1 for r in recs if r.adapter is not None))
+        reasons += ["canary: " + x for x in cv["reasons"]]
     good = [r for r in scored if not r.error]
     ok = [r for r in scored if r.slo_fail is None]
     # C44: upper bound on attainment if every late-sent request had passed. A probe invalid only because of
@@ -388,6 +423,7 @@ def summarize(recs: list[Record], spec: LoadSpec, slo: SLO, meta: dict, catalog:
         "gap_max_s": _pct([r.gap_max_s for r in good]),
         "output_tok_per_s": sum(r.completion_tokens or 0 for r in recs if not r.error) / span if span > 0 else None,
         "distinct_adapters": len({r.adapter for r in recs}),
+        "canary": cv,
         "meta": meta,
     }
 

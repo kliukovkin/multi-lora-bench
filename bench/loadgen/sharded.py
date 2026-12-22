@@ -19,17 +19,17 @@ from .runner import SEND_LAG_P99_LIMIT_S, LoadSpec, Record, build_plan, run_plan
 
 
 def _shard_main(shard: int, n: int, spec_d: dict, catalog: list[str], vocab: np.ndarray, base_url: str,
-                model_map: dict, extra: dict | None, t0_abs: float, conn) -> None:
+                model_map: dict, extra: dict | None, t0_abs: float, conn, canary: dict | None = None) -> None:
     import asyncio
     spec = LoadSpec(**spec_d)
-    plan = [p for p in build_plan(spec, catalog, vocab) if p.id % n == shard]
+    plan = [p for p in build_plan(spec, catalog, vocab, canary) if p.id % n == shard]
     recs, meta = asyncio.run(run_plan(plan, spec, base_url, model_map, extra, t0_abs=t0_abs))
     conn.send(([asdict(r) for r in recs], meta))
     conn.close()
 
 
 def run_sharded(spec: LoadSpec, catalog: list[str], vocab: np.ndarray, base_url: str, model_field, n_shards: int,
-                extra: dict | None = None, lead_s: float = 3.0) -> tuple[list[Record], dict]:
+                extra: dict | None = None, lead_s: float = 3.0, canary: dict | None = None) -> tuple[list[Record], dict]:
     names = [None] + list(dict.fromkeys(catalog))
     model_map = {a: model_field(a) for a in names}
     ctx = mp.get_context("spawn")
@@ -38,7 +38,7 @@ def run_sharded(spec: LoadSpec, catalog: list[str], vocab: np.ndarray, base_url:
     for i in range(n_shards):
         r, w = ctx.Pipe(duplex=False)
         pr = ctx.Process(target=_shard_main, args=(i, n_shards, asdict(spec), catalog, vocab, base_url, model_map,
-                                                   extra, t0_abs, w), daemon=True)
+                                                   extra, t0_abs, w, canary), daemon=True)
         pr.start()
         procs.append(pr)
         pipes.append(r)
