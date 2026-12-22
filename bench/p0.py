@@ -80,36 +80,60 @@ def hit_rates(times: list[float], hits: list[bool | None], window_s: float = STE
     return out
 
 
-def steady_state(rates: list[float | None], windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL) -> dict:
-    """Steady when the hit rates of `windows` consecutive windows lie within `tol` (max - min, absolute).
-    Returns the first window index after which the clock may start, or reached=False."""
+def steady_tolerance(p: float, n_per_window: float | None, tol: float = STEADY_TOL) -> float:
+    """The band the hit rates of the last windows must lie in: `tol`, or 3 standard errors of a hit rate
+    measured on n requests if that is wider. At 5 req/s a 60 s window holds 300 requests and a hit rate of
+    0.8 has a standard error of 0.023: a fixed band of 0.02 would be below the noise of a stationary stream
+    and warm-up would stop at a random moment, or never."""
+    if not n_per_window or n_per_window <= 0:
+        return tol
+    return max(tol, 3.0 * math.sqrt(max(p * (1 - p), 0.0) / n_per_window))
+
+
+def steady_state(rates: list[float | None], windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL,
+                 n_per_window: float | None = None) -> dict:
+    """Steady when the hit rates of `windows` consecutive windows lie within the band (max - min, absolute;
+    see steady_tolerance) and are not all zero: a cache that never hits is not a warm cache, it is a sign
+    that the events and the requests do not name the same adapters.
+    Returns the number of windows after which the clock may start, or reached=False."""
+    band = tol
     for end in range(windows, len(rates) + 1):
         last = rates[end - windows:end]
-        if all(r is not None for r in last) and max(last) - min(last) <= tol:
-            return {"reached": True, "after_windows": end, "hit_rates": rates[:end], "tolerance": tol, "windows": windows}
-    return {"reached": False, "after_windows": None, "hit_rates": rates, "tolerance": tol, "windows": windows}
+        if any(r is None for r in last) or max(last) <= 0.0:
+            continue
+        band = steady_tolerance(sum(last) / len(last), n_per_window, tol)
+        if max(last) - min(last) <= band:
+            return {"reached": True, "after_windows": end, "hit_rates": rates[:end], "tolerance": band,
+                    "tolerance_floor": tol, "windows": windows, "n_per_window": n_per_window}
+    return {"reached": False, "after_windows": None, "hit_rates": rates, "tolerance": band, "tolerance_floor": tol,
+            "windows": windows, "n_per_window": n_per_window}
 
 
-def warm_until_steady(run_window, max_windows: int = 30, windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL) -> dict:
+def warm_until_steady(run_window, max_windows: int = 30, windows: int = STEADY_WINDOWS, tol: float = STEADY_TOL,
+                      n_per_window: float | None = None) -> dict:
     """run_window(i) runs window i (60 s of the target stream at the cell's rate, sampler and lengths) and
     returns its adapter hit rate (None if unknown). Stops at steady state or after max_windows; the cell
     is not warm, and is not reported as warm, when reached is False."""
     rates = []
     for i in range(max_windows):
         rates.append(run_window(i))
-        s = steady_state(rates, windows, tol)
+        s = steady_state(rates, windows, tol, n_per_window)
         if s["reached"]:
             return s
-    return steady_state(rates, windows, tol)
+    return steady_state(rates, windows, tol, n_per_window)
 
 
 # ---- residency from engine load events -------------------------------------------------------------
 
 # Defaults (the toy engine's wording). Real engines: ENGINE_LOAD_PATTERNS below, read from their source;
 # an engine release that words its log differently gets its patterns in the matrix (`load_event_patterns`).
+# With these defaults a real engine gives only its REGISTRATION lines (vLLM 0.34 and SGLang 0.5.23 write one
+# per adapter at INFO when it is registered, as this repository's results/ logs show, and no eviction):
+# residency() then answers "unknown" as soon as more adapters are registered than the cache holds.
 LOAD_PATTERNS = {
-    "load": [r"Loaded new LoRA adapter: name '(?P<adapter>[^']+)'", r"LoRA adapter loading completes?[:.]? .*?(?P<adapter>[\w.\-/:]+)$"],
-    "evict": [r"Evicted LoRA adapter: name '(?P<adapter>[^']+)'", r"[Uu]nload(?:ed|ing) LoRA adapter[: ]+'?(?P<adapter>[\w.\-/:]+)'?"],
+    "load": [r"Loaded new LoRA adapter: name '(?P<adapter>[^']+)'",
+             r"LoRA adapter loading completes: .*?lora_name='?(?P<adapter>[\w.\-]+)"],
+    "evict": [r"Evicted LoRA adapter: name '(?P<adapter>[^']+)'", r"Unloaded LoRA adapter: name '(?P<adapter>[^']+)'"],
 }
 
 # What the two engines really log, read in their source on 2026-12-22 (vLLM tag v0.35.0; SGLang main
@@ -140,13 +164,13 @@ ENGINE_LOAD_PATTERNS = {
         "needs": "VLLM_LOGGING_LEVEL=DEBUG",
     },
     "sglang": {
-        "name": [r"LoRA adapter loading completes: LoRARef\(lora_id='(?P<id>[^']+)', lora_name='(?P<adapter>[^']+)'"],
+        "name": [r"LoRA adapter loading completes: LoRARef\(lora_id='?(?P<id>[^',]+)'?, lora_name='?(?P<adapter>[^',]+)'?"],
         "load": [r"LoRA adapter '(?P<id>[^']+)': loaded weights for target modules"],
         "evict": [r"Evicting LoRA (?P<id>\S+) from buffer slot \d+"],
         "needs": "--log-level debug",
     },
 }
-_TS = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})[,.](\d{3})")
+_TS = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:[,.](\d{3}))?")   # milliseconds optional
 _TS_SHORT = re.compile(r"\b(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2})\b")   # vLLM: "INFO 12-22 10:00:00 [file.py:1] ..."
 
 
@@ -154,7 +178,7 @@ def _line_time(ln: str, year: int | None) -> float | None:
     import time as _time
     ts = _TS.search(ln)
     if ts:
-        return _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3)) / 1000
+        return _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3) or 0) / 1000
     ts = _TS_SHORT.search(ln)
     if ts and year:
         return _time.mktime(_time.strptime(f"{year}-{ts.group(1)}-{ts.group(2)} {ts.group(3)}", "%Y-%m-%d %H:%M:%S"))
@@ -208,15 +232,28 @@ def unmapped(events: list[dict]) -> int:
     return sum(1 for e in events if e.get("adapter") is None)
 
 
-def residency(requests: list[dict], events: list[dict] | None, resident_at_start: set | None = None) -> list[str]:
+def residency(requests: list[dict], events: list[dict] | None, resident_at_start: set | None = None,
+              capacity: int | None = None) -> list[str]:
     """For each request {"adapter", "t"} (t = wall time of arrival): "resident" if the engine's events say
     the adapter was in a GPU slot at t, "cold" if they say it was not (host memory or disk: see
     ENGINE_LOAD_PATTERNS), "unknown" when the engine exposed no events or an event could not be tied to an
     adapter name. Never guessed from the first touch: a repeat can miss after an eviction, and a first
     touch can ride on a load another request started.
-    resident_at_start: adapters known to be loaded before the first event (None = none, a cold start)."""
+    resident_at_start: adapters known to be loaded before the first event (None = none, a cold start).
+    "unknown" for every request also when the events cannot be the whole story: they name no adapter of
+    this stream, or they show more adapters loaded at once than `capacity` (the cell's cache size), which
+    means the engine evicts without saying so, or the lines are registrations, not loads."""
     if not events or unmapped(events):
         return ["unknown"] * len(requests)
+    if not {e["adapter"] for e in events} & {r["adapter"] for r in requests}:
+        return ["unknown"] * len(requests)
+    if capacity is not None:
+        live, peak = set(resident_at_start or ()), 0
+        for e in sorted(events, key=lambda e: e["t"]):
+            (live.add if e["event"] == "load" else live.discard)(e["adapter"])
+            peak = max(peak, len(live))
+        if peak > capacity:
+            return ["unknown"] * len(requests)
     order = sorted(range(len(requests)), key=lambda i: requests[i]["t"])
     ev = sorted(events, key=lambda e: e["t"])
     res, out, k = set(resident_at_start or ()), [None] * len(requests), 0
@@ -268,10 +305,12 @@ def expected_distinct(n_adapters: int, sampler: str, n_requests: float) -> float
 
 
 def coverage_duration(n_adapters: int, sampler: str, rate: float, min_fraction: float = 0.20, min_s: float = 600.0,
-                      max_s: float = 6 * 3600.0) -> float:
+                      max_s: float = 6 * 3600.0, margin: float = 1.05) -> float:
     """Seconds a cold run lasts: at least min_s, and long enough that the expected number of distinct
-    adapters touched is min_fraction of the catalog. Raises if that takes longer than max_s."""
-    need = min_fraction * n_adapters
+    adapters touched is `margin` x min_fraction of the catalog (a run sized for exactly the expectation
+    falls short about four times in ten). The runner then checks the plan it built and extends if that
+    one still falls short. Raises if it takes longer than max_s."""
+    need = min(margin * min_fraction, 1.0) * n_adapters
     if expected_distinct(n_adapters, sampler, rate * min_s) >= need:
         return min_s
     lo, hi = min_s, max_s
@@ -435,7 +474,21 @@ def profile_bytes(profile: str, dims: dict = QWEN3_1P7B) -> dict:
 
 # Seconds; from this harness's stage-0 logs on the same card (scripts/stage1/estimate.py) where they exist.
 T = {"startup": {"vllm": 150, "sglang": 110}, "guard": 60, "checks": 40, "shutdown": 40, "probe_overhead": 15,
-     "coarse_probes": 7, "warm_windows": 6, "read_mib_per_s": 1500, "nominal_rate": 5.0}
+     "coarse_probes": 7, "warm_windows": 10, "read_mib_per_s": 1500, "nominal_rate": 5.0}
+
+
+def cell_seconds(c: dict, d: dict, rate: float) -> float:
+    """Estimated wall seconds of one cell at the given matched rate."""
+    t = T["guard"] + T["startup"].get(c["engine"], 150) + T["checks"] + T["shutdown"]
+    if c["state"] == "warm":
+        t += T["warm_windows"] * d["warm"]["window_s"]
+        t += len(c["seeds"]) * (d["duration_s"] + T["probe_overhead"])
+        if c.get("goodput_search"):
+            t += T["coarse_probes"] * (d["goodput"]["duration"] + T["probe_overhead"])
+    else:
+        t += coverage_duration(c["n_adapters"], c["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"])
+        t += T["probe_overhead"]
+    return t
 
 
 def estimate(matrix: dict, rate: float | None = None) -> dict:
@@ -446,15 +499,7 @@ def estimate(matrix: dict, rate: float | None = None) -> dict:
     d = matrix["defaults"]
     stages, rows = {}, []
     for c in matrix["cells"]:
-        eng, n = c["engine"], c["n_adapters"]
-        t = T["guard"] + T["startup"][eng] + T["checks"] + T["shutdown"]
-        if c["state"] == "warm":
-            t += T["warm_windows"] * d["warm"]["window_s"]
-            t += len(c["seeds"]) * (d["duration_s"] + T["probe_overhead"])
-            if c.get("goodput_search"):
-                t += T["coarse_probes"] * (d["goodput"]["duration"] + T["probe_overhead"])
-        else:
-            t += coverage_duration(n, c["sampler"], rate, d["cold"]["min_catalog_touched"], d["duration_s"]) + T["probe_overhead"]
+        t = cell_seconds(c, d, rate)
         stages[c["stage"]] = stages.get(c["stage"], 0) + t
         rows.append((c["id"], t))
     mem = {}

@@ -57,13 +57,16 @@ def top_k(logprobs: np.ndarray, k: int) -> dict[int, float]:
 
 def distance(ref: dict, observed: dict[int, float] | None) -> float:
     """ref: {"token_ids": [...], "logprobs": [...]}; observed: token id -> logprob."""
-    if not observed:
+    if not observed or not ref["token_ids"]:
         return math.inf
     d = 0.0
     for t, lp in zip(ref["token_ids"], ref["logprobs"]):
         if t not in observed:
             return math.inf
-        d = max(d, abs(observed[t] - lp))
+        diff = abs(observed[t] - lp)
+        if not math.isfinite(diff):                  # NaN or inf on either side is never a match
+            return math.inf
+        d = max(d, diff)
     return d
 
 
@@ -71,11 +74,13 @@ def build_table(manifest: dict, vocab: np.ndarray, probe_len: int,
                 score: Callable[[str, np.ndarray, str], np.ndarray], calibrate_on: int = 64) -> dict:
     """The reference table of a catalog.
 
-    score(adapter name, prompt ids, precision) -> next-token log-probabilities over the vocabulary, with
-    precision "fp32" (the reference) or "bf16" (what a correct bf16 engine may return). On the real model
+    score(adapter name or None for the base model, prompt ids, precision) -> next-token log-probabilities
+    over the vocabulary, with precision "fp32" (the reference) or "bf16" (what a correct bf16 engine may
+    return). On the real model
     this is scripts/p0_canary_reference.py (transformers, fp32 and bf16); in the tests a numpy model.
     Calibration over the first `calibrate_on` adapters: bf16 drift on their own probes, and the distance
-    between neighbours on the same probe. Raises Underpowered when adapters are not far enough apart."""
+    of a neighbour's weights and of the base model on the same probe. Raises Underpowered when either is
+    not far enough from the reference."""
     seed, entries, refs = manifest["seed"], manifest["entries"], {}
     for e in entries:
         lp = score(e["name"], probe_ids(seed, e["index"], vocab, probe_len), "fp32")
@@ -86,6 +91,7 @@ def build_table(manifest: dict, vocab: np.ndarray, probe_len: int,
     for n, e in enumerate(cal):
         p = probe_ids(seed, e["index"], vocab, probe_len)
         drift.append(distance(refs[e["name"]], top_k(score(e["name"], p, "bf16"), K_REQUEST)))
+        sep.append(distance(refs[e["name"]], top_k(score(None, p, "bf16"), K_REQUEST)))      # the base model answers
         if len(cal) > 1:
             other = cal[(n + 1) % len(cal)]            # the neighbour's weights on this adapter's probe
             sep.append(distance(refs[e["name"]], top_k(score(other["name"], p, "bf16"), K_REQUEST)))
@@ -101,7 +107,7 @@ def build_table(manifest: dict, vocab: np.ndarray, probe_len: int,
         raise Underpowered("a bf16 result lost a reference token from its top list: the canary is too weak or "
                            "K_REQUEST too small")
     if sep and min(sep) < SEPARATION * tol:
-        raise Underpowered(f"another adapter is {min(sep):.4f} nats from a reference on the same probe; the "
+        raise Underpowered(f"another adapter or the base model is {min(sep):.4f} nats from a reference on the same probe; the "
                            f"tolerance is {tol:.4f} and {SEPARATION:g} x that is required: raise --canary-gain")
     return table
 
@@ -231,9 +237,11 @@ def choose_probes(adapters: list, classes: list, fraction: float, seed: int, cro
     for c in sorted({c for a, c in zip(adapters, classes) if a is not None}, key=str):
         pos = [i for i, (a, cc) in enumerate(zip(adapters, classes)) if a is not None and cc == c]
         k = min(len(pos), max(math.ceil(fraction * len(pos)), min_per_class))
-        for i in sorted(rng.choice(len(pos), size=k, replace=False)):
+        chosen = sorted(rng.choice(len(pos), size=k, replace=False))
+        force = int(rng.integers(0, k)) if (k >= 2 and len(names) > 1 and cross_fraction > 0) else -1
+        for j, i in enumerate(chosen):                  # every class with 2 or more probes has a cross probe
             p = pos[int(i)]
-            if len(names) > 1 and rng.random() < cross_fraction:
+            if len(names) > 1 and (j == force or rng.random() < cross_fraction):
                 other = names[int(rng.integers(0, len(names) - 1))]
                 if other == adapters[p]:
                     other = names[-1]
@@ -246,11 +254,13 @@ def choose_probes(adapters: list, classes: list, fraction: float, seed: int, cro
 # ---- the verdict of a run ----------------------------------------------------------------------------
 
 def verdict(records: list[dict], table: dict, classes: dict[str, str] | None = None, n_requests: int | None = None,
-            min_fraction: float = MIN_PROBE_FRACTION) -> dict:
+            min_fraction: float = MIN_PROBE_FRACTION, require_cross: bool = True) -> dict:
     """records: one dict per probe request with adapter, probe ("own" | "cross"), probe_of, top (parsed
     top log-probabilities or None), error. Returns {"ok", "reasons", counts, worst distances}.
     Not ok: an own probe farther than the tolerance, a cross probe within it, a probe without readable
-    log-probabilities, fewer probes than min_fraction of the stream, or a class without an own probe."""
+    log-probabilities, fewer answered probes than min_fraction of the stream, no answered cross probe
+    (unless require_cross is False), or a class without an own probe. A probe that errored or timed out
+    is not evidence and is not counted."""
     tol = table["tolerance"]["nats"]
     own = [r for r in records if r["probe"] == "own" and not r.get("error")]
     cross = [r for r in records if r["probe"] == "cross" and not r.get("error")]
@@ -277,11 +287,15 @@ def verdict(records: list[dict], table: dict, classes: dict[str, str] | None = N
                        f"answered like {r['probe_of']}: {d:.4f} nats)")
     if unread:
         reasons.append(f"{unread} probes came back without readable top log-probabilities")
+    if not (isinstance(tol, (int, float)) and math.isfinite(tol) and tol > 0):
+        reasons.append(f"the table's tolerance is {tol!r}: not a positive finite number")
     if not own:
-        reasons.append("no own probe in the stream")
-    n_probes = len([r for r in records if r["probe"]])
+        reasons.append("no answered own probe in the stream")
+    if not cross and len(table["entries"]) > 1 and require_cross:
+        reasons.append("no answered cross probe in the stream: the check was not shown to have power")
+    n_probes = len(own) + len(cross)                    # answered probes only
     if n_requests and n_probes < min_fraction * n_requests:
-        reasons.append(f"{n_probes} probes in {n_requests} requests, below {min_fraction:.0%}")
+        reasons.append(f"{n_probes} answered probes in {n_requests} requests, below {min_fraction:.0%}")
     by_class = {}
     if classes:
         for c in sorted(set(classes.values())):

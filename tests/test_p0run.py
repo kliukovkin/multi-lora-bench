@@ -123,3 +123,70 @@ def test_table_of_another_catalog_is_refused(cat, tmp_path):
         run_matrix(toy_matrix([cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]),
                    lambda c: ToyDriver(model), {"census": (d, {**table, "catalog_hash": "0" * 64})}, VOCAB,
                    EventLog(tmp_path / "e.jsonl"), tmp_path / "r")
+
+
+# An engine that does not start fails its cell and the matrix goes on; the cell is tried once more in a later
+# invocation and then left. A deadline that the next cell cannot meet stops the matrix before it starts.
+def test_engine_error_and_deadline(cat, tmp_path):
+    d, model, table = cat
+    cells = [cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]
+    m, ev = toy_matrix(cells), EventLog(tmp_path / "e.jsonl")
+
+    class Broken:
+        def __getattr__(self, name):
+            raise RuntimeError("engine exited during startup")
+    for expected in (1, 2, 2):
+        res = run_matrix(m, lambda c: Broken(), {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+        assert sum(1 for e in ev.events if e["event"] == "cell_failed") == expected
+    assert res == {}                                     # third invocation: left alone
+    assert "engine exited" in ev.events[-1]["reason"]
+    ev2 = EventLog(tmp_path / "e2.jsonl")
+    soon = __import__("time").strftime("%H:%M", __import__("time").localtime(__import__("time").time() + 120))
+    assert run_matrix(m, lambda c: ToyDriver(model), {"census": (d, table)}, VOCAB, ev2, tmp_path / "r2", deadline=soon) == {}
+    assert [e["event"] for e in ev2.events] == ["stopped_at_deadline"]
+
+
+# A reference search that gives no rate fails its cell and writes no goodput: nothing is held, the other
+# cells wait without starting an engine, and the next invocation searches again.
+def test_undetermined_reference_search_does_not_block(cat, tmp_path, monkeypatch):
+    import bench.p0run as R
+    d, model, table = cat
+    cells = [cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True),
+             cell("a-n48-warm", "a", "n48", 48, "zipf:1.0", "warm", [0])]
+    m, ev, drivers = toy_matrix(cells), EventLog(tmp_path / "e.jsonl"), []
+    real_search = R.search
+
+    def make(c):
+        drivers.append(ToyDriver(model))
+        return drivers[-1]
+    monkeypatch.setattr(R, "search", lambda *a, **k: {"goodput_rps": None, "upper_bound_rps": None,
+                                                      "status": "undetermined: invalid probe at lower bound"})
+    res = run_matrix(m, make, {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+    assert not res["a-t32-warm"]["valid"] and "goodput search gave no rate" in res["a-t32-warm"]["invalid_reasons"][0]
+    assert not any(e["event"] in ("goodput", "reference_goodput", "matched_rate") for e in ev.events)
+    assert "deferred" in res["a-n48-warm"] and [dr.starts for dr in drivers] == [1, 0, 0]   # the waiting cell never started
+    monkeypatch.setattr(R, "search", real_search)
+    res = run_matrix(m, make, {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+    assert res["a-t32-warm"]["valid"] and res["a-n48-warm"]["valid"]
+
+
+# An engine whose start fails half way is stopped; a run without canary probes is refused before anything starts.
+def test_half_started_engine_is_stopped_and_probes_are_required(cat, tmp_path):
+    d, model, table = cat
+    cells = [cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]
+    m, ev = toy_matrix(cells), EventLog(tmp_path / "e.jsonl")
+    from bench.p0run import Driver
+
+    class HalfStart(Driver):
+        stopped = 0
+
+        def start(self, cell, adapters):
+            raise RuntimeError("server spawned, never became healthy")
+
+        def stop(self):
+            HalfStart.stopped += 1
+    run_matrix(m, lambda c: HalfStart(), {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+    assert HalfStart.stopped == 1 and ev.events[-1]["event"] == "cell_failed" and "never became healthy" in ev.events[-1]["reason"]
+    m["defaults"]["probe_fraction"] = 0.0
+    with pytest.raises(ValueError):
+        run_matrix(m, lambda c: ToyDriver(model), {"census": (d, table)}, VOCAB, EventLog(tmp_path / "e2.jsonl"), tmp_path / "r2")

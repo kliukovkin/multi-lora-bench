@@ -76,12 +76,14 @@ setup() {
   log "7/7 unit tests, then the canary reference tables on the real model (fp32 and bf16; GPU)"
   $PYB -m pytest -q
   gpu_free
-  $PYB -m bench.p0real tables
+  for c in $SMALL $CENSUS; do
+    [ -f $c/canary.json ] || $PYB scripts/p0/canary_reference.py $c --probe-len 1600
+  done
 }
 
 gpu_free() {
   # P0_SHARED_GPU=1: another model stays loaded on the card (it must stay idle; the foreign-load guard of
-  # bench/guard.py is not wired into the P0 driver yet, so a run next to a busy neighbour is not valid).
+  # bench/guard.py then marks a run invalid when the neighbour works during it).
   [ "${P0_SHARED_GPU:-0}" = 1 ] && return 0
   used=$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | wc -l)
   if [ "$used" -gt 0 ]; then
@@ -89,14 +91,16 @@ gpu_free() {
   fi
 }
 
-run() { source env.sh; gpu_free; $PYB -m bench.p0real "$@"; }
+run() { source env.sh; gpu_free; $PYB -m bench.p0engine matrices/p0.json "$@"; }
+# P0_DEADLINE=HH:MM (local): no cell starts that would end after it, e.g. before another job needs the card.
+DL=(); [ -n "${P0_DEADLINE:-}" ] && DL=(--deadline "$P0_DEADLINE")
 
 case "$STEP" in
   setup)  setup ;;
-  smoke)  run smoke ;;
-  all)    setup; log "smoke: six short cells, both engines"; run smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
-  stage1) run run --stage 1; run headline ;;
-  stage2) run run --stage 2; run headline ;;
-  status) source env.sh; $PYB -m bench.p0 estimate matrices/p0.json | head -20; $PYB -m bench.p0real headline ;;
+  smoke)  run --smoke ;;
+  all)    setup; log "smoke: six short cells, both engines"; run --smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
+  stage1) run --stage 1 "${DL[@]}"; run --headline ;;
+  stage2) run --stage 2 "${DL[@]}"; run --headline ;;
+  status) source env.sh; $PYB -m bench.p0engine matrices/p0.json --headline ;;
   *) echo "usage: $0 [all|setup|smoke|stage1|stage2|status]"; exit 2 ;;
 esac

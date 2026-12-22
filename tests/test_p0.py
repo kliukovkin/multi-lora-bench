@@ -39,6 +39,12 @@ def test_steady_state_three_windows():
     s = P.steady_state(climbing + [0.76, 0.765, 0.77, 0.99])
     assert s["reached"] and s["after_windows"] == 8 and s["windows"] == 3     # 0.75, 0.76, 0.765
     assert not P.steady_state([0.8, None, 0.8, 0.8])["reached"] and not P.steady_state([0.8, 0.8])["reached"]
+    assert not P.steady_state([0.0, 0.0, 0.0, 0.0])["reached"]          # a cache that never hits is not warm
+    # the band is never below the sampling noise of a window: 300 requests at 0.8 -> 3 x 0.023
+    assert P.steady_tolerance(0.8, 300) == pytest.approx(3 * (0.16 / 300) ** 0.5) and P.steady_tolerance(0.8, 1e6) == 0.02
+    noisy = [0.78, 0.83, 0.80]
+    assert not P.steady_state(noisy)["reached"] and P.steady_state(noisy, n_per_window=300)["reached"]
+    assert not P.steady_state([0.5, 0.65, 0.8], n_per_window=300)["reached"]   # still climbing
     times = [i * 0.5 for i in range(360)]                               # 180 s, 2 req/s
     hits = [t >= 60 for t in times]
     assert P.hit_rates(times, hits) == [0.0, 1.0, 1.0]
@@ -58,6 +64,18 @@ def test_residency_from_load_events_else_unknown():
     # first touch of a: cold; repeat: resident; b arrives before its load: cold; a again after eviction: cold
     assert P.residency(reqs, ev) == ["cold", "resident", "cold", "cold", "base"]
     assert P.residency(reqs, ev, resident_at_start={"a"})[0] == "resident"
+    # events that cannot be the whole story give "unknown": other names, or more loaded than the cache holds
+    assert P.residency(reqs, [{"t": 1.0, "event": "load", "adapter": "GB"}]) == ["unknown"] * 5
+    many = [{"t": 1.0 + i, "event": "load", "adapter": x} for i, x in enumerate("abc")]
+    assert P.residency(reqs, many, capacity=2) == ["unknown"] * 5
+    assert P.residency(reqs, many, capacity=3)[:2] == ["resident", "resident"]
+    # the real lines of vLLM 0.34 and SGLang 0.5.23 (from this repository's logs): no year, no milliseconds
+    real = ["(APIServer pid=1) INFO 11-24 19:58:55 [serving.py:229] Loaded new LoRA adapter: name 'lora0000', path 'x'",
+            "[2026-11-25 03:50:45] LoRA adapter loading completes: LoRARef(lora_id=ab, lora_name=a0000, lora_path=/x/a0000, pinned=False). avail mem=6.48 GB",
+            "[2026-11-25 03:50:45] Start load Lora adapter. Lora name=a0000, path=/x/a0000"]
+    got_real = P.load_events(real, year=2026)
+    assert [(e["event"], e["adapter"]) for e in got_real] == [("load", "lora0000"), ("load", "a0000")]
+    assert __import__("time").localtime(got_real[0]["t"])[:5] == (2026, 11, 24, 19, 58)
     eng = ToyEngine()
     eng.events = [{"t": 1766400000.25, "event": "load", "adapter": "lora0007"},
                   {"t": 1766400001.5, "event": "evict", "adapter": "lora0007"}]
@@ -73,8 +91,9 @@ def test_cold_duration_touches_a_fifth_of_the_catalog():
     assert P.coverage_duration(32, "uniform", 5.0) == 600.0
     assert P.coverage_duration(8192, "zipf:1.0", 10.0) == 600.0
     d = P.coverage_duration(8192, "zipf:1.0", 2.0)
-    assert d > 600 and P.expected_distinct(8192, "zipf:1.0", 2.0 * d) >= 0.2 * 8192
-    assert P.expected_distinct(8192, "zipf:1.0", 2.0 * (d - 5)) < 0.2 * 8192
+    assert d > 600 and P.expected_distinct(8192, "zipf:1.0", 2.0 * d) >= 1.05 * 0.2 * 8192    # 5 % above the need
+    assert P.expected_distinct(8192, "zipf:1.0", 2.0 * (d - 5)) < 1.05 * 0.2 * 8192
+    assert P.coverage_duration(8192, "zipf:1.0", 2.0, margin=1.0) < d
     assert P.expected_distinct(4, "uniform", 1) == pytest.approx(1.0)
     with pytest.raises(ValueError):
         P.coverage_duration(8192, "zipf:1.0", 0.001)
@@ -198,25 +217,25 @@ def test_load_events_with_known_ids():
 
 def test_real_driver_config_and_smoke_matrix(tmp_path):
     import json
+    import sys
 
-    from bench import p0real as R
+    from bench import p0engine as R
     from bench.catalog import generate
     from bench.loadgen.toyengine import TOY_CONFIG
-    m = json.loads((R.REPO / "matrices" / "p0.json").read_text())
+    from bench.repo_env import REPO
+    m = json.loads((REPO / "matrices" / "p0.json").read_text())
     d = tmp_path / "cat"
     man = generate(d, "Qwen/Qwen3-1.7B", TOY_CONFIG, 200, profile="census")
     ads = {n: d / n for n in man["adapters"]}
     cell = next(c for c in m["cells"] if c["engine"] == "vllm" and c["state"] == "warm")
-    cfg = R.EngineDriver(cell, m, tmp_path).config(cell, ads)
-    assert cfg.extra_env["VLLM_LORA_RESOLVER_CACHE_DIR"] == str(d.resolve()) and cfg.extra_env["PYTHONHASHSEED"] == "0"
+    cfg = R.EngineDriver(m, man, d, tmp_path).config(cell, ads)
     assert cfg.engine_venv == ".venv-vllm-0.35" and cfg.max_cpu_loras == cell["engine_config"]["max_cpu_loras"]
     assert cfg.memory_arm == "equal_knob" and cfg.max_lora_rank == man["max_rank"]
     cell = next(c for c in m["cells"] if c["engine"] == "sglang" and c["state"] == "warm")
-    cfg = R.EngineDriver(cell, m, tmp_path).config(cell, ads)
-    assert cfg.max_cpu_loras == 200 and "debug" in cfg.extra_args            # host cap raised to the catalog
+    drv = R.EngineDriver(m, man, d, tmp_path)
+    assert drv.config(cell, ads).max_cpu_loras == 200 and drv._row["host_cap_asked"] == cell["engine_config"]["max_cpu_loras"]
     s = R.smoke_matrix(m)
     assert len(s["cells"]) == 6 and {c["engine"] for c in s["cells"]} == {"vllm", "sglang"}
     assert set(m["defaults"]["matched_rate"]["from"]) <= {c["id"] for c in s["cells"]}
-    import sys
     ids = R.resolver_ids(sys.executable, ["lora0001", "lora0002"])
     assert sorted(ids.values()) == ["lora0001", "lora0002"] and ids == R.resolver_ids(sys.executable, ["lora0001", "lora0002"])
