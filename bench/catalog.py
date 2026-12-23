@@ -198,8 +198,9 @@ def _finish(out_dir: Path, m: dict) -> dict:
 
 def generate(out_dir: Path, base_model: str, model_config: dict, n: int, profile: str = "census", seed: int = 20261222,
              b_std: float = 0.02, canary_gain: float = 16.0, alpha_ratio: float = 2.0, prefix: str = "lora",
-             progress=None) -> dict:
-    """Write a catalog of n adapters and its manifest.json; returns the manifest."""
+             progress=None, jobs: int = 1) -> dict:
+    """Write a catalog of n adapters and its manifest.json; returns the manifest. Every adapter has its own
+    random stream, so the files are the same bytes whatever `jobs` (processes) is."""
     if not 1 <= n <= MAX_ADAPTERS:
         raise ValueError(f"catalog size {n} outside 1..{MAX_ADAPTERS}")
     p = PROFILES[profile]
@@ -216,10 +217,19 @@ def generate(out_dir: Path, base_model: str, model_config: dict, n: int, profile
                                                           "num_attention_heads", "num_key_value_heads", "head_dim")},
          "canary": {"module": canary_module(shapes), "gain": canary_gain, "column": 0},
          "adapters": [f"{prefix}{i:0{width}d}" for i in range(n)], "entries": []}
-    for i, (name, r) in enumerate(zip(m["adapters"], ranks)):
-        m["entries"].append(_write_adapter(out_dir, m, shapes, {"index": i, "name": name, "rank": r, "revision": 0}))
-        if progress:
-            progress(i + 1, n)
+    todo = [{"index": i, "name": name, "rank": r, "revision": 0} for i, (name, r) in enumerate(zip(m["adapters"], ranks))]
+    if jobs > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(jobs) as pool:
+            for i, e in enumerate(pool.map(_write_adapter, [out_dir] * n, [m] * n, [shapes] * n, todo, chunksize=4)):
+                m["entries"].append(e)
+                if progress:
+                    progress(i + 1, n)
+    else:
+        for i, e in enumerate(todo):
+            m["entries"].append(_write_adapter(out_dir, m, shapes, e))
+            if progress:
+                progress(i + 1, n)
     return _finish(out_dir, m)
 
 
@@ -285,9 +295,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=20261222)
     ap.add_argument("--canary-gain", type=float, default=16.0)
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--jobs", type=int, default=1, help="processes; the files do not depend on it")
     a = ap.parse_args(argv)
     m = generate(a.out_dir, a.base_model, json.loads(a.model_config.read_text()), a.num_adapters, a.profile, a.seed,
-                 canary_gain=a.canary_gain,
+                 canary_gain=a.canary_gain, jobs=a.jobs,
                  progress=lambda i, n: print(f"  {i}/{n}", flush=True) if i % 256 == 0 or i == n else None)
     print(json.dumps({**verify(a.out_dir, check_hashes=False), "canary": m["canary"]}, indent=1))
 

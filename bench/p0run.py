@@ -41,6 +41,7 @@ class Driver:
     send_lag_gate = "invalidate"
     lead_s = 1.0
     load_patterns: dict | str | None = None      # a dict like P.LOAD_PATTERNS or an engine name of P.ENGINE_LOAD_PATTERNS
+    events_not_before: float | None = None       # wall time the engine became ready, when its start-up logs dummy loads
 
     def start(self, cell: dict, adapters: dict[str, Path]) -> None:
         raise NotImplementedError
@@ -119,7 +120,7 @@ def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dic
         if not any(x.startswith("canary:") for x in s["invalid_reasons"]):
             reasons.append("canary: no verdict for a run that must carry probes")
     events = P.load_events(driver.log_lines(), driver.load_patterns, year=time.localtime(meta["t_start_wall"]).tm_year,
-                           id_names=driver.id_names())
+                           id_names=driver.id_names(), not_before=driver.events_not_before)
     res = P.residency([{"adapter": r.adapter, "t": meta["t_start_wall"] + r.scheduled_s} for r in recs], events or None,
                       capacity=host_capacity)
     counts = {k: res.count(k) for k in ("resident", "cold", "unknown", "base") if res.count(k)}
@@ -183,6 +184,9 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
     scored = {"probe_fraction": d["probe_fraction"], "probe_cross_fraction": d["probe_cross_fraction"]}
     if table["catalog_hash"] != manifest["catalog_hash"]:
         raise ValueError("the canary table belongs to another catalog (hash differs): rebuild it")
+    if table.get("underpowered") and not d.get("allow_underpowered_canary"):
+        raise ValueError("the canary table is marked underpowered (adapters closer than twice the tolerance): "
+                         "it cannot validate a run; only a smoke matrix may use it")
     if not scored["probe_fraction"] > 0:
         raise ValueError("probe_fraction must be above 0: a P0 run without canary probes is not reported")
     out.mkdir(parents=True, exist_ok=False)
@@ -190,7 +194,7 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
          "state": cell["state"], "setting": cell["setting"], "n_adapters": len(names), "runs": {}, "invalid_reasons": [],
          "catalog": {"hash": manifest["catalog_hash"], "dtype": manifest["dtype"], "profile": manifest["profile"],
                      "bytes": sum(e["bytes"] for e in manifest["entries"][: len(names)])},
-         "canary_table_for": table["catalog_hash"]}
+         "canary_table_for": table["catalog_hash"], "canary_underpowered": table.get("underpowered")}
     events.add(event="cell_start", cell=cell["id"], dir=str(out))
     started, matched = False, None
     try:
@@ -198,6 +202,7 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
             matched = ensure_matched(events, d["matched_rate"])
             files = [p / WEIGHTS for p in adapters.values()]
             r["cold_state"] = P.cold_state(files, host_ram_bytes)
+            r["cold_kind"] = cell.get("cold")                 # "disk" or "slot": matrix["engines"][..]["cold_means"]
             sample = files[:: max(1, len(files) // 8)][:8]
             r["cold_state"]["read_rate"] = P.read_rate(sample)
             P.cold_state(sample, host_ram_bytes)              # the sample was just read: evict it again

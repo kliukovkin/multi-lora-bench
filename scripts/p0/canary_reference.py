@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Canary reference table of a catalog on the real base model (docs/P0.md, validity rule 1).
 
-NOT YET RUN ON A GPU (written 2026-12-22 with the rest of the P0 harness; the table logic it feeds,
-bench.canary.build_table, is covered by tests against a numpy model).
+First run on a GPU 2026-12-23 (RTX 5080): the catalog was refused at every gain tried, see docs/P0.md
+"Seen on the running engines". The table logic, bench.canary.build_table, is covered by tests against a numpy model.
 
 For every adapter: one fp32 forward pass of the base model with alpha / r * B A added to each targeted
 module, on the adapter's probe prompt; the top-5 next-token log-probabilities are the reference. For the
@@ -63,12 +63,17 @@ def main():
     ap.add_argument("catalog", type=Path)
     ap.add_argument("--probe-len", type=int, required=True, help="the workload's prompt length (P0: 1600)")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--allow-underpowered", action="store_true",
+                    help="write the table even when adapters are closer than twice the tolerance, marked "
+                         "\"underpowered\": for wiring smokes only, the cell runner refuses it for a real run")
     a = ap.parse_args()
     m = load_manifest(a.catalog)
     vocab = ordinary_token_ids(AutoTokenizer.from_pretrained(m["base_model"]))
-    table = K.build_table(m, vocab, a.probe_len, Scorer(m, a.catalog, a.device))
+    table = K.build_table(m, vocab, a.probe_len, Scorer(m, a.catalog, a.device),
+                          allow_underpowered=a.allow_underpowered)
     (a.catalog / "canary.json").write_text(json.dumps(table) + "\n")
-    print(json.dumps({"entries": len(table["entries"]), "tolerance": table["tolerance"]}, indent=1))
+    print(json.dumps({"entries": len(table["entries"]), "tolerance": table["tolerance"],
+                      "underpowered": table.get("underpowered")}, indent=1))
 
 
 if __name__ == "__main__":

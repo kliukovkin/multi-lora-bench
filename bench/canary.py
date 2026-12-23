@@ -71,7 +71,8 @@ def distance(ref: dict, observed: dict[int, float] | None) -> float:
 
 
 def build_table(manifest: dict, vocab: np.ndarray, probe_len: int,
-                score: Callable[[str, np.ndarray, str], np.ndarray], calibrate_on: int = 64) -> dict:
+                score: Callable[[str, np.ndarray, str], np.ndarray], calibrate_on: int = 64,
+                allow_underpowered: bool = False) -> dict:
     """The reference table of a catalog.
 
     score(adapter name or None for the base model, prompt ids, precision) -> next-token log-probabilities
@@ -103,12 +104,16 @@ def build_table(manifest: dict, vocab: np.ndarray, probe_len: int,
                            "calibrated_on": len(cal), "min_wrong_adapter_distance": min(sep) if sep else None,
                            "required_separation": SEPARATION},
              "entries": refs}
+    why = None
     if not math.isfinite(tol):
-        raise Underpowered("a bf16 result lost a reference token from its top list: the canary is too weak or "
-                           "K_REQUEST too small")
-    if sep and min(sep) < SEPARATION * tol:
-        raise Underpowered(f"another adapter or the base model is {min(sep):.4f} nats from a reference on the same probe; the "
-                           f"tolerance is {tol:.4f} and {SEPARATION:g} x that is required: raise --canary-gain")
+        why = "a bf16 result lost a reference token from its top list: the canary is too weak or K_REQUEST too small"
+    elif sep and min(sep) < SEPARATION * tol:
+        why = (f"another adapter or the base model is {min(sep):.4f} nats from a reference on the same probe; the "
+               f"tolerance is {tol:.4f} and {SEPARATION:g} x that is required: raise --canary-gain")
+    if why and not (allow_underpowered and math.isfinite(tol)):
+        raise Underpowered(why)
+    if why:                                 # wiring tests only: the cell runner refuses this table outside a smoke
+        table["underpowered"] = why
     return table
 
 

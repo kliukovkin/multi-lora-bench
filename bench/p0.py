@@ -167,6 +167,9 @@ ENGINE_LOAD_PATTERNS = {
         "name": [r"LoRA adapter loading completes: LoRARef\(lora_id='?(?P<id>[^',]+)'?, lora_name='?(?P<adapter>[^',]+)'?"],
         "load": [r"LoRA adapter '(?P<id>[^']+)': loaded weights for target modules"],
         "evict": [r"Evicting LoRA (?P<id>\S+) from buffer slot \d+"],
+        # one GPU slot starts out holding the base model, id None; "Evicting LoRA None from buffer slot 0." is
+        # that slot being given to an adapter, not an adapter leaving (seen on 0.5.23, 2026-12-23)
+        "base_ids": ["None"],
         "needs": "--log-level debug",
     },
 }
@@ -186,8 +189,10 @@ def _line_time(ln: str, year: int | None) -> float | None:
 
 
 def load_events(log_lines: list[str], patterns: dict | str | None = None, year: int | None = None,
-                id_names: dict[str, str] | None = None) -> list[dict]:
+                id_names: dict[str, str] | None = None, not_before: float | None = None) -> list[dict]:
     """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order.
+    not_before: load and evict lines stamped earlier are dropped (vLLM activates and removes 16 dummy adapters
+    with ids 1..max_loras while it warms up, before it is ready: seen on 0.35.0).
     patterns: a dict like LOAD_PATTERNS, or an engine name from ENGINE_LOAD_PATTERNS. Lines without a
     timestamp are skipped (an event that cannot be placed in time cannot say what was resident); vLLM's
     stamp has no year and whole seconds only, so `year` must be given for it.
@@ -200,20 +205,26 @@ def load_events(log_lines: list[str], patterns: dict | str | None = None, year: 
         patterns = ENGINE_LOAD_PATTERNS[patterns]
     src = patterns or LOAD_PATTERNS
     pats = {k: [re.compile(p) for p in v] for k, v in src.items() if k in ("name", "load", "evict")}
+    # Names first, over the whole log: on vLLM the API server writes the line that names an adapter after the
+    # engine process has already written its first activation (two processes, one file; seen on 0.35.0).
     names, counter, out = dict(id_names or {}), 0, []
     for ln in log_lines:
+        m = next((m for m in (p.search(ln) for p in pats.get("name", ())) if m), None)
+        if m:
+            g = m.groupdict()
+            counter += 1
+            if g.get("id") or not id_names:
+                names[g.get("id") or str(counter)] = g["adapter"]
+    for ln in log_lines:
         for kind, ps in pats.items():
+            if kind == "name":
+                continue
             m = next((m for m in (p.search(ln) for p in ps) if m), None)
             if not m:
                 continue
             g = m.groupdict()
-            if kind == "name":
-                counter += 1
-                if g.get("id") or not id_names:
-                    names[g.get("id") or str(counter)] = g["adapter"]
-                break
             t = _line_time(ln, year)
-            if t is None:
+            if t is None or (not_before is not None and t < not_before) or g.get("id") in src.get("base_ids", ()):
                 break
             if g.get("adapter") is not None:
                 out.append({"t": t, "event": kind, "adapter": g["adapter"]})
@@ -410,8 +421,15 @@ PROFILE_WORKLOADS = {"census": ["t32", "n128", "n1024"], "small": ["t32", "n1024
 # memory (vLLM --max-cpu-loras, SGLang --max-loaded-loras). The first setting of a profile is its reference.
 SETTINGS = {"census": [("s16-h128", 16, 128), ("s8-h128", 8, 128), ("s16-h32", 16, 32)],
             "small": [("s16-h128", 16, 128), ("s64-h128", 64, 128), ("s16-h1024", 16, 1024)]}
-ENGINES = {"vllm": {"version": "0.35", "engine_venv": ".venv-vllm-0.35", "registration": "resolver"},
-           "sglang": {"version": "pinned in env/sglang.lock.txt", "engine_venv": None, "registration": "load_api"}}
+# "cold": what a cold cell is on that engine (docs/P0.md "Engine facts", seen on the running engines 2026-12-23).
+ENGINES = {"vllm": {"version": "0.35", "engine_venv": ".venv-vllm-0.35", "registration": "resolver", "cold": "disk",
+                    "cold_means": "fresh process, files evicted from the page cache, no adapter in host memory or in a "
+                                  "GPU slot: the first request for an adapter reads it from disk"},
+           "sglang": {"version": "0.5.23 (env/sglang.lock.txt)", "engine_venv": None, "registration": "load_api",
+                      "cold": "slot",
+                      "cold_means": "fresh process, every adapter registered and held in host memory before the clock "
+                                    "starts (SGLang cannot load from disk on a request), none in a GPU slot: the first "
+                                    "request for an adapter copies it from host memory"}}
 SEEDS = [0, 1, 2]
 
 
@@ -430,7 +448,8 @@ def build_matrix() -> dict:
                     cells.append({**base, "id": f"{stem}-warm", "state": "warm", "seeds": SEEDS,
                                   "reference": wl == "t32" and si == 0 and profile == "census",
                                   "goodput_search": True})
-                    cells += [{**base, "id": f"{stem}-cold-s{s}", "state": "cold", "seeds": [s], "goodput_search": False}
+                    cells += [{**base, "id": f"{stem}-cold-s{s}", "state": "cold", "cold": ENGINES[eng]["cold"],
+                               "seeds": [s], "goodput_search": False}
                               for s in SEEDS]
     cells.sort(key=lambda c: (c["stage"], not c.get("reference", False), c["profile"], c["engine"]))
     return {

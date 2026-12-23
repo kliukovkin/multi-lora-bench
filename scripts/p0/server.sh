@@ -68,8 +68,8 @@ setup() {
   CFG=$($PYB -c "from huggingface_hub import hf_hub_download as d; print(d('$MODEL','config.json'))")
 
   log "6/7 adapter catalogs (bf16, generated, no download): small 8,192 x rank 8 and census 1,024"
-  [ -f $SMALL/manifest.json ]  || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 8192 --profile small  --out-dir $SMALL
-  [ -f $CENSUS/manifest.json ] || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 1024 --profile census --out-dir $CENSUS
+  [ -f $SMALL/manifest.json ]  || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 8192 --profile small  --out-dir $SMALL --jobs "${P0_JOBS:-8}"
+  [ -f $CENSUS/manifest.json ] || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 1024 --profile census --out-dir $CENSUS --jobs "${P0_JOBS:-8}"
   du -sh $SMALL $CENSUS
   export HF_HUB_OFFLINE=1
 

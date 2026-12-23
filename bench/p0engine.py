@@ -1,8 +1,6 @@
 """vLLM and SGLang behind bench.p0run's Driver, and the command that runs matrices/p0.json on the GPU.
 
-NOT YET RUN ON A GPU (written 2026-12-22). To confirm on the first smoke cell, as docs/P0.md lists:
-the resolver environment of vLLM, the engines' load / evict log lines, top log-probabilities on SGLang's
-streaming endpoint, and that the catalog's adapter_config.json is accepted.
+First run on a GPU 2026-12-23 (RTX 5080, vLLM 0.35.0, SGLang 0.5.23): docs/P0.md "Seen on the running engines".
 
     source env.sh
     .venv-bench/bin/python -m bench.p0engine matrices/p0.json --stage 1 --deadline 21:35
@@ -22,7 +20,6 @@ import asyncio
 import copy
 import json
 import os
-import subprocess
 import time
 from pathlib import Path
 
@@ -35,20 +32,20 @@ from .loadgen.runner import run_plan
 from .p0run import Driver, EventLog, Unservable, headline, run_matrix
 
 GUARD = G.GuardThresholds()
-# + VLLM_LORA_RESOLVER_CACHE_DIR=<catalog>. The resolver's internal adapter id is abs(hash(name)) of the server
-# process (v0.35.0, plugins/lora_resolvers/filesystem_resolver.py); with a fixed hash seed the driver computes the
-# same ids and can read the load / evict log lines, which carry the id only.
-RESOLVER_ENV = {"VLLM_PLUGINS": "lora_filesystem_resolver", "PYTHONHASHSEED": "0"}
+# + VLLM_LORA_RESOLVER_CACHE_DIR=<catalog>. Seen on vLLM 0.35.0 (2026-12-23, RTX 5080):
+# - the resolver compares the adapter's base_model_name_or_path with the model the server was started with, and
+#   with HF_HUB_OFFLINE=1 vLLM replaces the model id by its local snapshot path, so every adapter is refused
+#   (HTTP 404, "The model `lora0000` does not exist"). The resolver cells therefore run with HF_HUB_OFFLINE=0
+#   (the model is cached; the server asks the Hub for file metadata at start).
+# - the resolver's abs(hash(name)) id is overwritten by a counter in the API server (serving.py, resolve_lora:
+#   `lora_request.lora_int_id = unique_id`), in the order of the INFO lines "Resolved and loaded LoRA adapter
+#   '<name>' using FilesystemResolver"; bench.p0.load_events counts those lines.
+RESOLVER_ENV = {"VLLM_PLUGINS": "lora_filesystem_resolver", "HF_HUB_OFFLINE": "0"}
 HOST_RAM_SHARE = 0.75        # SGLang: share of physical memory a loaded catalog may take
-SGLANG_PROBE_FIELDS = {"logprobs": K.K_REQUEST}     # token texts come back; canary.text_parser maps them to ids
-
-
-def resolver_ids(python, names: list[str]) -> dict[str, str]:
-    """id -> name, with abs(hash(name)) as the engine's interpreter computes it under PYTHONHASHSEED=0."""
-    code = "import sys,json;print(json.dumps({str(abs(hash(n))):n for n in json.load(sys.stdin)}))"
-    out = subprocess.run([str(python), "-c", code], input=json.dumps(names), text=True, capture_output=True, check=True,
-                         env={**os.environ, "PYTHONHASHSEED": "0"})
-    return json.loads(out.stdout)
+# Token texts come back; canary.text_parser maps them to ids. skip_special_tokens must be off: with the default
+# a special token in the top list (seen: <|im_end|>, id 151645, second of a reference's five) has no text, cannot
+# be mapped, and the own probe fails with a missing reference token (SGLang 0.5.23, 2026-12-23).
+SGLANG_PROBE_FIELDS = {"logprobs": K.K_REQUEST, "skip_special_tokens": False}
 
 
 class EngineDriver(Driver):
@@ -99,10 +96,10 @@ class EngineDriver(Driver):
         self.engine.info["guard_calibration"] = cal
         self.engine.launch()
         self.engine.wait_ready()
+        if cell["engine"] == "vllm":             # its warm-up activates dummy adapters 1..max_loras before it is ready
+            self.events_not_before = float(int(time.time()))
         if self.registration == "load_api":
             self.engine.register_adapters(adapters)
-        elif cell["engine"] == "vllm":
-            self._ids = resolver_ids(self.engine.python, list(adapters))
         self.base_url = self.engine.base_url
         self.engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in G.idle_window(GUARD))
 
@@ -150,7 +147,7 @@ class EngineDriver(Driver):
         return recs, meta, ["foreign-load guard: " + r for r in v["reasons"]] if v["tripped"] else []
 
 
-def smoke_matrix(matrix: dict, seconds: float = 60.0) -> dict:
+def smoke_matrix(matrix: dict, seconds: float = 60.0, catalog: str | None = None, rate: float | None = None) -> dict:
     """The same chain at a fraction of the time: per engine the T-32 reference (the matched rate needs both)
     and one warm and one cold cell of the 128-adapter workload, reference setting, one seed. Its numbers are
     not results."""
@@ -160,13 +157,20 @@ def smoke_matrix(matrix: dict, seconds: float = 60.0) -> dict:
     d["warm"].update(window_s=20.0, max_windows=12)
     d["goodput"].update(duration=30, max_probes=5)
     d["probe_fraction"] = 0.10                           # short runs: enough probes for every probe class
+    if rate:                                             # wiring only: a short search
+        d["goodput"].update(duration=20, max_probes=3)
+    d["allow_underpowered_canary"] = True                # a smoke tests the wiring; its rows are not results
     keep = []
     for c in m["cells"]:
         if c["profile"] != "census" or c["setting"] != m["cells"][0]["setting"]:
             continue
         if (c["workload"] == "t32" and c["state"] == "warm") or (
                 c["workload"] == "n128" and (c["state"] == "warm" or c["id"].endswith("-cold-s0"))):
+            if rate and c["workload"] == "t32":          # an assumed rate: no reference cells
+                continue
             c["seeds"] = c["seeds"][:1]
+            if catalog:
+                c["adapters"] = catalog
             keep.append(c)
     m["cells"], m["name"] = keep, "p0-smoke"
     return m
@@ -185,6 +189,10 @@ def main(argv=None):
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--deadline", help="local HH:MM; no cell starts that the estimate says would end after it")
     ap.add_argument("--smoke", action="store_true", help="six short cells on both engines; exit 1 unless all are valid")
+    ap.add_argument("--smoke-catalog", help="smoke only: a smaller catalog directory (at least 128 adapters) with its table")
+    ap.add_argument("--smoke-rate", type=float, help="smoke only: assume this matched rate (req/s) and skip the T-32 "
+                    "reference cells")
+    ap.add_argument("--smoke-seconds", type=float, default=60.0)
     ap.add_argument("--headline", action="store_true", help="print goodput retained against T-32 from the event log")
     a = ap.parse_args(argv)
     matrix = json.loads(a.matrix.read_text())
@@ -192,7 +200,7 @@ def main(argv=None):
         print(json.dumps(headline(matrix, EventLog(a.matrix.parent / f"{matrix['name']}.events.jsonl")), indent=1))
         return
     if a.smoke:
-        matrix = smoke_matrix(matrix)
+        matrix = smoke_matrix(matrix, a.smoke_seconds, a.smoke_catalog, a.smoke_rate)
     catalogs, manifests = {}, {}
     for profile in {c["profile"] for c in matrix["cells"]}:
         cdir = REPO / next(c["adapters"] for c in matrix["cells"] if c["profile"] == profile)
@@ -204,6 +212,8 @@ def main(argv=None):
     text_ids = K.token_texts(tok, range(len(tok)))       # SGLang's completions endpoint keys logprobs by token text
     stamp = time.strftime("-%Y%m%dT%H%M%SZ", time.gmtime()) if a.smoke else ""
     events = EventLog(a.matrix.parent / f"{matrix['name']}{stamp}.events.jsonl")
+    if a.smoke and a.smoke_rate:
+        events.add(event="matched_rate", matched={"rate": a.smoke_rate, "source": "assumed for the smoke, not searched"})
     ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
     res = run_matrix(matrix, lambda c: EngineDriver(matrix, manifests[c["profile"]], catalogs[c["profile"]][0], REPO / "results",
                                                     text_ids),
