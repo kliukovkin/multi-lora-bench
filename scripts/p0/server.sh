@@ -3,6 +3,7 @@
 # RTX 5080 box works the same way). One command from the repo root:
 #
 #     bash scripts/p0/server.sh            # setup, then the smoke cells (about 1 h after the downloads)
+#     bash scripts/p0/server.sh prepare    # only what needs no GPU (venvs, model, catalogs, tests)
 #     bash scripts/p0/server.sh stage1     # the pilot's first stage, about 20 h; resumable, rerun to continue
 #     bash scripts/p0/server.sh stage2     # the other two settings, about 40 h
 #     bash scripts/p0/server.sh status     # what is done, headline so far
@@ -39,7 +40,10 @@ setup() {
 
   log "3/7 apt prerequisites (sudo: git, compiler for the engines' JIT, curl)"
   need=(); for p in git build-essential curl ca-certificates; do dpkg -s "$p" >/dev/null 2>&1 || need+=("$p"); done
-  if [ ${#need[@]} -gt 0 ]; then sudo apt-get update -y && sudo apt-get install -y "${need[@]}"; fi
+  if [ ${#need[@]} -gt 0 ]; then
+    sudo -n true 2>/dev/null || { echo "missing packages and no sudo for this user: ask an admin to install: ${need[*]}"; exit 4; }
+    sudo apt-get update -y && sudo apt-get install -y "${need[@]}"
+  fi
 
   log "4/7 uv and three venvs (vLLM 0.35, SGLang 0.5.23, client)"
   command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; }
@@ -73,8 +77,13 @@ setup() {
   du -sh $SMALL $CENSUS
   export HF_HUB_OFFLINE=1
 
-  log "7/7 unit tests, then the canary reference tables on the real model (fp32 and bf16; GPU)"
+  log "7/7 unit tests"
   $PYB -m pytest -q
+}
+
+tables() {
+  log "canary reference tables on the real model (fp32 and bf16; GPU, about 10 GiB of it)"
+  source env.sh
   gpu_free
   for c in $SMALL $CENSUS; do
     [ -f $c/canary.json ] || $PYB scripts/p0/canary_reference.py $c --probe-len 1600
@@ -96,11 +105,13 @@ run() { source env.sh; gpu_free; $PYB -m bench.p0engine matrices/p0.json "$@"; }
 DL=(); [ -n "${P0_DEADLINE:-}" ] && DL=(--deadline "$P0_DEADLINE")
 
 case "$STEP" in
-  setup)  setup ;;
+  prepare) setup ;;                # everything that needs no GPU: venvs, model, catalogs, unit tests
+  tables) tables ;;
+  setup)  setup; tables ;;
   smoke)  run --smoke ;;
-  all)    setup; log "smoke: six short cells, both engines"; run --smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
+  all)    setup; tables; log "smoke: six short cells, both engines"; run --smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
   stage1) run --stage 1 "${DL[@]}"; run --headline ;;
   stage2) run --stage 2 "${DL[@]}"; run --headline ;;
   status) source env.sh; $PYB -m bench.p0engine matrices/p0.json --headline ;;
-  *) echo "usage: $0 [all|setup|smoke|stage1|stage2|status]"; exit 2 ;;
+  *) echo "usage: $0 [all|prepare|tables|setup|smoke|stage1|stage2|status]"; exit 2 ;;
 esac
