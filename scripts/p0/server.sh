@@ -71,6 +71,8 @@ setup() {
   .venv-bench/bin/hf download "$MODEL" >/dev/null
   CFG=$($PYB -c "from huggingface_hub import hf_hub_download as d; print(d('$MODEL','config.json'))")
 
+  [ "${P0_ENV_ONLY:-0}" = 1 ] && { log "env only: venvs and model are ready"; return 0; }
+
   log "6/7 adapter catalogs (bf16, generated, no download): small 8,192 x rank 8 and census 1,024"
   [ -f $SMALL/manifest.json ]  || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 8192 --profile small  --out-dir $SMALL --jobs "${P0_JOBS:-8}"
   [ -f $CENSUS/manifest.json ] || $PYB -m bench.catalog --base-model "$MODEL" --model-config "$CFG" -n 1024 --profile census --out-dir $CENSUS --jobs "${P0_JOBS:-8}"
@@ -105,6 +107,7 @@ run() { source env.sh; gpu_free; $PYB -m bench.p0engine matrices/p0.json "$@"; }
 DL=(); [ -n "${P0_DEADLINE:-}" ] && DL=(--deadline "$P0_DEADLINE")
 
 case "$STEP" in
+  env)    P0_ENV_ONLY=1 setup ;;    # venvs and the base model only (before a catalog redesign)
   prepare) setup ;;                # everything that needs no GPU: venvs, model, catalogs, unit tests
   tables) tables ;;
   setup)  setup; tables ;;
@@ -113,5 +116,5 @@ case "$STEP" in
   stage1) run --stage 1 "${DL[@]}"; run --headline ;;
   stage2) run --stage 2 "${DL[@]}"; run --headline ;;
   status) source env.sh; $PYB -m bench.p0engine matrices/p0.json --headline ;;
-  *) echo "usage: $0 [all|prepare|tables|setup|smoke|stage1|stage2|status]"; exit 2 ;;
+  *) echo "usage: $0 [all|env|prepare|tables|setup|smoke|stage1|stage2|status]"; exit 2 ;;
 esac
