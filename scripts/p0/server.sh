@@ -29,7 +29,7 @@ setup() {
 
   log "2/7 disk and memory"
   free_gib=$(df -BG --output=avail . | tail -1 | tr -dc 0-9)
-  have_gib=$(du -sBG adapters .cache .venv-* 2>/dev/null | awk '{s+=$1} END {print s+0}')
+  have_gib=$( { du -sBG adapters .cache .venv-* 2>/dev/null || true; } | awk '{s+=$1} END {print s+0}')   # a fresh clone has none of them
   ram_gib=$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo)
   log "free ${free_gib} GiB, already used by this repo ${have_gib} GiB, host memory ${ram_gib} GiB"
   if [ $((free_gib + have_gib)) -lt $NEED_GIB ]; then echo "need ${NEED_GIB} GiB for the pilot"; exit 1; fi
