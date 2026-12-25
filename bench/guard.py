@@ -83,18 +83,33 @@ def gpu_sample() -> dict:
     return {"t": time.time(), "used_mib": m.used // 2**20, "total_mib": m.total // 2**20, "util_pct": u.gpu}
 
 
-def _proc_cpu_ticks(pid_filter) -> int:
-    tot = 0
-    for p in Path("/proc").iterdir():
-        if not p.name.isdigit():
-            continue
-        try:
-            f = (p / "stat").read_text().rsplit(")", 1)[1].split()
-            if pid_filter(int(p.name), int(f[2])):
-                tot += int(f[11]) + int(f[12])
-        except (OSError, IndexError, ValueError):
-            pass
-    return tot
+def _proc_cpu_ticks(engine_pgid: int | None, me: int) -> tuple[int, int]:
+    """(engine ticks, this process's ticks) in ONE pass over /proc. The pass runs in the Monitor thread once a
+    second while the load generator sends from the main thread: on a host with a thousand processes two Python
+    passes took tens of milliseconds of the interpreter lock per second and made about 6 % of the sends late by
+    5-12 ms (vega, 2026-12-25: every stage-1 cell failed on the send-lag gate). So: one pass, os.scandir, and the
+    engine's group is skipped entirely when there is none."""
+    eng = cli = 0
+    try:
+        with open(f"/proc/{me}/stat") as fh:
+            f = fh.read().rsplit(")", 1)[1].split()
+        cli = int(f[11]) + int(f[12])
+    except (OSError, IndexError, ValueError):
+        pass
+    if engine_pgid is None:
+        return 0, cli
+    with os.scandir("/proc") as it:
+        for e in it:
+            if not e.name.isdigit():
+                continue
+            try:
+                with open(f"/proc/{e.name}/stat") as fh:
+                    f = fh.read().rsplit(")", 1)[1].split()
+                if int(f[2]) == engine_pgid:
+                    eng += int(f[11]) + int(f[12])
+            except (OSError, IndexError, ValueError):
+                pass
+    return eng, cli
 
 
 def cpu_sample(engine_pgid: int | None) -> dict:
@@ -102,8 +117,7 @@ def cpu_sample(engine_pgid: int | None) -> dict:
     v = [int(x) for x in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
     user, nice, system, idle, iowait, irq, softirq, steal = (v + [0] * 8)[:8]
     me = os.getpid()
-    eng = _proc_cpu_ticks(lambda pid, pgid: engine_pgid is not None and pgid == engine_pgid)
-    cli = _proc_cpu_ticks(lambda pid, pgid: pid == me)
+    eng, cli = _proc_cpu_ticks(engine_pgid, me)
     return {"t": time.time(), "mono": time.monotonic(), "busy": user + nice + system + irq + softirq, "steal": steal,
             "all": user + nice + system + idle + iowait + irq + softirq + steal, "engine": eng, "client": cli}
 

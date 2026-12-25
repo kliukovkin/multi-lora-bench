@@ -300,3 +300,23 @@ def test_real_driver_config_and_smoke_matrix(tmp_path):
     assert len(s["cells"]) == 6 and {c["engine"] for c in s["cells"]} == {"vllm", "sglang"}
     assert set(m["defaults"]["matched_rate"]["from"]) <= {c["id"] for c in s["cells"]}
     assert R.RESOLVER_ENV["HF_HUB_OFFLINE"] == "0" and "PYTHONHASHSEED" not in R.RESOLVER_ENV   # seen on vLLM 0.35.0
+
+
+def test_cpu_ticks_one_pass_counts_this_process_and_its_group():
+    import os
+    from bench import guard
+    sum(range(3_000_000))                              # make sure this process has used some ticks
+    eng, cli = guard._proc_cpu_ticks(os.getpgid(0), os.getpid())
+    assert cli > 0 and eng >= cli                      # this process is a member of its own group
+    assert guard._proc_cpu_ticks(None, os.getpid()) == (0, cli) or guard._proc_cpu_ticks(None, os.getpid())[0] == 0
+
+
+def test_run_plan_restores_the_switch_interval():
+    import asyncio
+    import sys
+    from bench.loadgen.runner import LoadSpec, run_plan
+    was = sys.getswitchinterval()
+    spec = LoadSpec.__new__(LoadSpec)
+    spec.output_len, spec.request_timeout_s, spec.drain_timeout_s = 8, 1.0, 1.0
+    asyncio.run(run_plan([], spec, "http://127.0.0.1:9", {}))
+    assert sys.getswitchinterval() == was

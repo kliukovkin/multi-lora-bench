@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import gc
 import json
+import sys
 import time
 from dataclasses import asdict, dataclass
 
@@ -225,6 +226,11 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     gc.freeze()
     gc_was = gc.isenabled()
     gc.enable()
+    # Other threads of this process (the GPU and CPU monitors) take the interpreter lock in slices of the switch
+    # interval, 5 ms by default: exactly the send-lag limit. While they work, the dispatcher's wake-up waits a
+    # slice. 0.5 ms keeps that wait an order below the limit (seen on vega 2026-12-25, see bench/guard.py).
+    switch_was = sys.getswitchinterval()
+    sys.setswitchinterval(0.0005)
     tasks = []
     try:
         async with aiohttp.ClientSession(timeout=timeout, connector=conn) as session:
@@ -248,6 +254,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
                     r.error = DRAIN_TIMEOUT
             run_end = time.perf_counter() - t0
     finally:
+        sys.setswitchinterval(switch_was)
         gc.unfreeze()
         gc.collect()
         if not gc_was:
