@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from pathlib import Path
 
@@ -299,12 +300,12 @@ def only_send_lag(reason: str | None) -> bool:
     Such a run says nothing about the engine, like a run with foreign load, so it does not use up one of the
     cell's two attempts (added after the first stage-1 night, 2026-12-25, when the client's monitor threads made
     every run late; docs/P0.md). A stored reason is cut at 500 characters: a cut last part is not judged."""
-    if not reason:
+    if not reason or "sends late by" not in reason:
         return False
-    parts = [x for x in reason.split("; ") if x]
-    if len(reason) >= 500 and len(parts) > 1:
-        parts = parts[:-1]
-    return all("sends late by" in x for x in parts)
+    if len(reason) >= 500:
+        reason = reason[:reason.rindex(" ms)") + 4] if " ms)" in reason else reason
+    left = re.sub(r"(seed \d+: )?\d+ of \d+ sends late by > \d+ ms \(allowed \d+; p99 send lag [\d.]+ ms\)", "", reason)
+    return not left.strip("; ")
 
 
 def parse_deadline(hhmm: str | None) -> float | None:
