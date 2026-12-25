@@ -46,11 +46,15 @@ setup() {
   fi
 
   log "4/7 uv and three venvs (vLLM 0.35, SGLang 0.5.23, client)"
-  command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; }
-  export PATH="$HOME/.local/bin:$PATH"
+  # Everything stays inside this folder: no shell profile edit, no python on the user's PATH.
+  export UV_PYTHON_INSTALL_DIR="$PWD/.cache/uv-python"
+  if ! command -v uv >/dev/null; then
+    export PATH="$PWD/.cache/uv-bin:$PATH"
+    [ -x .cache/uv-bin/uv ] || { curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$PWD/.cache/uv-bin" UV_NO_MODIFY_PATH=1 sh; }
+  fi
   source env.sh
   export HF_HUB_OFFLINE=0
-  uv python install 3.12
+  uv python install --no-bin 3.12
   PY="$(uv python find --managed-python 3.12)"
   if [ ! -x .venv-vllm-0.35/bin/python ]; then
     uv venv --python "$PY" .venv-vllm-0.35
