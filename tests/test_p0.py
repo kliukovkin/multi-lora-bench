@@ -325,6 +325,9 @@ def test_run_plan_restores_the_switch_interval():
 def test_a_run_that_only_sent_late_does_not_use_up_an_attempt():
     from bench.p0run import only_send_lag
     assert only_send_lag("seed 0: 14 of 238 sends late by > 5 ms (allowed 5; p99 send lag 11.97 ms)")
-    assert only_send_lag("seed 0: 7 of 238 sends late by > 5 ms (allowed 5); seed 1: 9 of 292 sends late by > 5 ms (allowed 5)")
-    assert not only_send_lag("seed 0: 7 of 238 sends late by > 5 ms (allowed 5); seed 0: own probe failed")
+    two = ("seed 0: 7 of 238 sends late by > 5 ms (allowed 5; p99 send lag 7.22 ms); "
+           "seed 1: 9 of 292 sends late by > 5 ms (allowed 5; p99 send lag 8.54 ms)")
+    assert only_send_lag(two)
+    assert only_send_lag("; ".join([two] * 5)[:500])            # a stored reason cut at 500 characters
+    assert not only_send_lag(two + "; seed 0: own probe failed")
     assert not only_send_lag("RuntimeError: engine did not start") and not only_send_lag(None)
