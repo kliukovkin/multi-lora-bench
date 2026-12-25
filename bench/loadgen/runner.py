@@ -204,6 +204,22 @@ def _body(p: Planned, model: str, L: int, extra_fields: dict | None) -> dict:
     return body
 
 
+async def sleep_until(target: float) -> None:
+    """Return at perf_counter() == target, within microseconds. One long sleep is not enough: Linux lets a
+    poll/epoll timeout fire late by 0.1 % of its length (the kernel's timeout slack; select_estimate_accuracy),
+    so a 47 s wait woke 46 ms late and a 6 s one 6 ms late, on an idle host every time. At 0.4 req/s the gaps
+    are seconds long and about 6 % of the sends missed the 5 ms limit (the server, 2026-12-25: every stage-1 cell
+    failed on it). So the wait is cut into pieces of nine tenths of what is left; the last piece is under 20 ms
+    (slack under 20 us), then the spin."""
+    while True:
+        left = target - time.perf_counter()
+        if left <= SPIN_S:
+            break
+        await asyncio.sleep(left - SPIN_S if left < 0.02 else left * 0.9)
+    while time.perf_counter() < target:
+        pass
+
+
 async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_field, extra_fields: dict | None = None,
                    progress=None, t0_abs: float | None = None, parse_probe=None) -> tuple[list[Record], dict]:
     """model_field: callable adapter -> model string, or a dict (picklable, for shards).
@@ -227,8 +243,8 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     gc_was = gc.isenabled()
     gc.enable()
     # Other threads of this process (the GPU and CPU monitors) take the interpreter lock in slices of the switch
-    # interval, 5 ms by default: exactly the send-lag limit. While they work, the dispatcher's wake-up waits a
-    # slice. 0.5 ms keeps that wait an order below the limit (seen on the server 2026-12-25, see bench/guard.py).
+    # interval, 5 ms by default: the send-lag limit itself. 0.5 ms keeps a dispatcher's wait for the lock an order
+    # below the limit. (Not what made the sends late on the server on 2026-12-25: see sleep_until.)
     switch_was = sys.getswitchinterval()
     sys.setswitchinterval(0.0005)
     tasks = []
@@ -239,11 +255,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
             t_start_wall = time.time() + (t0 - now)
             for p, body, rec in zip(plan, bodies, recs):
                 target = t0 + p.scheduled_s
-                delay = target - time.perf_counter()
-                if delay > SPIN_S:
-                    await asyncio.sleep(delay - SPIN_S)
-                while time.perf_counter() < target:
-                    pass
+                await sleep_until(target)
                 tasks.append(asyncio.create_task(_one(session, url, body, rec, t0, L, parse_probe or parse_top_logprobs)))
             dispatch_end = time.perf_counter() - t0
             done, pending = await asyncio.wait(tasks, timeout=spec.drain_timeout_s) if tasks else (set(), set())

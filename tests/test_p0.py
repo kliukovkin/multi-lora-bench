@@ -331,3 +331,17 @@ def test_a_run_that_only_sent_late_does_not_use_up_an_attempt():
     assert only_send_lag("; ".join([two] * 5)[:500])            # a stored reason cut at 500 characters
     assert not only_send_lag(two + "; seed 0: own probe failed")
     assert not only_send_lag("RuntimeError: engine did not start") and not only_send_lag(None)
+
+
+def test_a_long_wait_ends_on_time():
+    # one asyncio.sleep(3) wakes about 3 ms late on Linux (timeout slack, 0.1 % of the wait); sleep_until does not
+    import asyncio
+    import time
+    from bench.loadgen.runner import sleep_until
+
+    async def late():
+        target = time.perf_counter() + 3.0
+        await sleep_until(target)
+        return time.perf_counter() - target
+    lag = asyncio.run(late())
+    assert 0 <= lag < 0.001, lag

@@ -84,11 +84,8 @@ def gpu_sample() -> dict:
 
 
 def _proc_cpu_ticks(engine_pgid: int | None, me: int) -> tuple[int, int]:
-    """(engine ticks, this process's ticks) in ONE pass over /proc. The pass runs in the Monitor thread once a
-    second while the load generator sends from the main thread: on a host with a thousand processes two Python
-    passes took tens of milliseconds of the interpreter lock per second and made about 6 % of the sends late by
-    5-12 ms (the server, 2026-12-25: every stage-1 cell failed on the send-lag gate). So: one pass, os.scandir, and the
-    engine's group is skipped entirely when there is none."""
+    """(engine ticks, this process's ticks) in one pass over /proc (it runs once a second in the Monitor
+    thread, next to the load generator; two Python passes over a thousand processes were not needed)."""
     eng = cli = 0
     try:
         with open(f"/proc/{me}/stat") as fh:
