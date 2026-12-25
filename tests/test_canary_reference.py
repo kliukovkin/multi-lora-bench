@@ -31,8 +31,11 @@ def test_catalog_loads_in_peft_and_hook_scorer_equals_peft(tmp_path, profile):
     for p in base.parameters():                      # a random model with logits far from uniform
         torch.nn.init.normal_(p, std=0.3) if p.dim() > 1 else None
     base.save_pretrained(tmp_path / "base")
+    # the generator reads the unembedding and the final norm from the model's files, without torch
+    w, g = C.model_unembedding(tmp_path / "base")
+    assert np.array_equal(w, base.get_output_embeddings().weight.detach().numpy()) and np.array_equal(g, base.model.norm.weight.detach().numpy())
     m = C.generate(tmp_path / "cat", str(tmp_path / "base"), json.loads((tmp_path / "base" / "config.json").read_text()),
-                   6, profile, seed=3)
+                   6, profile, seed=3, unembed=w, norm_weight=g, canary_min_lead=1.0)
     real = {n: (mod.in_features, mod.out_features) for n, mod in base.named_modules()
             if isinstance(mod, torch.nn.Linear) and n.split(".")[-1] in m["target_modules"]}
     shapes = C.manifest_shapes(m)
@@ -55,7 +58,23 @@ def test_catalog_loads_in_peft_and_hook_scorer_equals_peft(tmp_path, profile):
         again = torch.log_softmax(scorer.models["fp32"](x).logits[0, -1], -1).numpy()
     assert np.array_equal(again, base_lp)
     try:
-        table = K.build_table(m, np.arange(256), 20, scorer)
-        assert len(table["entries"]) == 6 and table["tolerance"]["min_wrong_adapter_distance"] >= 2 * table["tolerance"]["nats"]
+        table = K.build_table(m, np.arange(256), 20, scorer, score_batch=scorer.batch, batch=4)
+        assert len(table["entries"]) == 6 and table["tolerance"]["own_lead_min"] >= table["tolerance"]["reference_lead_required"]
     except K.Underpowered as e:                                   # allowed on a toy model; it must say so, not pass
-        assert "tolerance" in str(e) or "canary" in str(e)
+        assert "tolerance" in str(e) or "canary" in str(e) or "reference" in str(e)
+    cache = ref.Answers(tmp_path / "answers.jsonl", m["catalog_hash"], 20)      # answers survive a stopped build
+    cache[("fp32", 3, 1)] = {5: -0.25, 9: -2.5}
+    cache.close()
+    with open(tmp_path / "answers.jsonl", "a") as fh:
+        fh.write('[["bf16", 3, 1], {"5": -0.')                                   # cut off in the middle of a line
+    again = ref.Answers(tmp_path / "answers.jsonl", m["catalog_hash"], 20)
+    assert dict(again) == {("fp32", 3, 1): {5: -0.25, 9: -2.5}}
+    again.close()
+    other = ref.Answers(tmp_path / "answers.jsonl", "another catalog", 20)       # not this catalog's answers: not read
+    assert len(other) == 0
+    other.close()
+    a = m["entries"][0]                                           # a batch of two adapters of one rank = one by one
+    b = next((e for e in m["entries"][1:] if e["rank"] == a["rank"]), a)
+    two = scorer.batch([a["name"], b["name"]], [ids, ids + 1], "fp32")
+    assert np.abs(two[0] - scorer(a["name"], ids, "fp32")).max() < 1e-4
+    assert np.abs(two[1] - scorer(b["name"], ids + 1, "fp32")).max() < 1e-4

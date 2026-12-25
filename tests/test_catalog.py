@@ -9,12 +9,12 @@ import pytest
 
 from bench import catalog as C
 from bench.loadgen.sampler import AdapterSampler, SamplerSpec
-from bench.loadgen.toyengine import TOY_CONFIG
+from bench.loadgen.toyengine import TOY_CONFIG, ToyModel, toy_canary
 from bench.p0 import QWEN3_1P7B, profile_bytes
 
 
 def make(tmp_path, n=12, profile="census", **kw):
-    return C.generate(tmp_path / "cat", "toy/model", TOY_CONFIG, n, profile, seed=5, **kw)
+    return C.generate(tmp_path / "cat", "toy/model", TOY_CONFIG, n, profile, seed=5, **{**toy_canary(), **kw})
 
 
 # Qwen3-1.7B, all seven linear modules: 1,089,536 parameters per unit of rank; the census mix (mean rank
@@ -57,15 +57,30 @@ def test_bf16_round_trip():
     assert C.from_bf16(C.to_bf16(np.array([1.0, -2.5, 0.0], np.float32))).tolist() == [1.0, -2.5, 0.0]
 
 
-# B is never zero, and the canary column of the canary module is about `gain` times larger than the others.
+# B is never zero, and the canary column of the canary module is the adapter's token direction: rms = gain, and
+# through the unembedding it puts the pair's first token on top and its second at the bottom (reversed: the other way).
 def test_b_nonzero_and_canary_column(tmp_path):
     m = make(tmp_path, canary_gain=16.0)
-    assert m["canary"]["module"] == "model.layers.1.mlp.down_proj"
+    w = ToyModel().unemb
+    assert m["canary"]["module"] == "model.layers.1.mlp.down_proj" and m["canary"]["gain"] == 16.0
+    assert m["format"] == "mlora-catalog/2" and m["canary"]["n_pairs"] == 64
+    pairs = np.load(tmp_path / "cat" / C.CANARY_PAIRS)
+    assert len({int(t) for t in pairs.ravel()}) == 2 * len(pairs)                       # no token is used twice
     for e in m["entries"][:4]:
         t = C.read_safetensors(tmp_path / "cat" / e["name"] / C.WEIGHTS)
         assert all(np.abs(v).min() >= 0 and np.abs(v).mean() > 0 for k, v in t.items() if "lora_B" in k)
-        b = t[f"base_model.model.{m['canary']['module']}.lora_B.weight"]
-        assert 10 < np.abs(b[:, 0]).mean() / np.abs(b[:, 1:]).mean() < 24
+        col = t[f"base_model.model.{m['canary']['module']}.lora_B.weight"][:, 0]
+        assert np.sqrt((col ** 2).mean()) == pytest.approx(16.0, rel=0.01) and e["canary_tokens"] == pairs[e["index"]].tolist()
+        z = w @ (col / 16.0)
+        up, down = e["canary_tokens"]
+        assert z.argmax() == up and z.argmin() == down
+        assert z[up] - np.delete(z, up).max() >= m["canary"]["min_lead"] <= np.delete(z, down).min() - z[down]
+    # a smaller catalog is a prefix of a larger one: the same pair for the same adapter
+    assert C.canary_pairs(w, None, np.arange(len(w)), 5, 8, m["canary"]["min_lead"]).tolist() == pairs[:8].tolist()
+    with pytest.raises(ValueError):
+        C.generate(tmp_path / "x", "toy/model", TOY_CONFIG, 4, seed=5)                  # no unembedding: no canary
+    with pytest.raises(ValueError):
+        make(tmp_path, canary_min_lead=1e6)                                             # no pair leads by that much
     assert C.canary_module(C.shapes_from_config(TOY_CONFIG, C.ATTENTION)) == "model.layers.1.self_attn.o_proj"
     with pytest.raises(ValueError):
         C.canary_module(C.shapes_from_config(TOY_CONFIG, ["q_proj", "v_proj"]))
@@ -73,9 +88,9 @@ def test_b_nonzero_and_canary_column(tmp_path):
 
 # Same seed, same bytes and same hash; another seed, another hash; the rank mix follows the census.
 def test_deterministic_and_hash(tmp_path):
-    a = C.generate(tmp_path / "a", "toy/model", TOY_CONFIG, 50, seed=5)
-    b = C.generate(tmp_path / "b", "toy/model", TOY_CONFIG, 50, seed=5)
-    c = C.generate(tmp_path / "c", "toy/model", TOY_CONFIG, 50, seed=6)
+    a = C.generate(tmp_path / "a", "toy/model", TOY_CONFIG, 50, seed=5, **toy_canary())
+    b = C.generate(tmp_path / "b", "toy/model", TOY_CONFIG, 50, seed=5, jobs=2, **toy_canary())
+    c = C.generate(tmp_path / "c", "toy/model", TOY_CONFIG, 50, seed=6, **toy_canary())
     assert a["catalog_hash"] == b["catalog_hash"] != c["catalog_hash"]
     assert [e["sha256"] for e in a["entries"]] == [e["sha256"] for e in b["entries"]]
     counts = {r: sum(1 for e in a["entries"] if e["rank"] == r) for r in C.CENSUS_MIX}
@@ -102,9 +117,14 @@ def test_rewrite_new_revision(tmp_path):
     m = make(tmp_path)
     name = m["adapters"][3]
     before = (tmp_path / "cat" / name / C.WEIGHTS).read_bytes()
-    e = C.rewrite(tmp_path / "cat", name)
+    w = ToyModel().unemb
+    e = C.rewrite(tmp_path / "cat", name, w)
     m2 = C.load_manifest(tmp_path / "cat")
     assert e["revision"] == 1 and (tmp_path / "cat" / name / C.WEIGHTS).read_bytes() != before
+    used = {t for x in m["entries"] for t in x["canary_tokens"]}
+    assert not set(e["canary_tokens"]) & used and m2["entries"][3]["canary_tokens"] == e["canary_tokens"]
+    with pytest.raises(ValueError):
+        C.rewrite(tmp_path / "cat", name, w + 1.0)                    # another model's unembedding
     assert len(before) == e["bytes"] and m2["catalog_hash"] != m["catalog_hash"]
     C.verify(tmp_path / "cat")
 

@@ -177,20 +177,23 @@ _TS = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:[,.](\d{3}))?") 
 _TS_SHORT = re.compile(r"\b(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2})\b")   # vLLM: "INFO 12-22 10:00:00 [file.py:1] ..."
 
 
-def _line_time(ln: str, year: int | None) -> float | None:
+def _line_time(ln: str, year: int | None) -> tuple[float, float] | None:
+    """(epoch seconds of the stamp, its resolution in seconds: 1 for a whole-second stamp, 0.001 with milliseconds)."""
     import time as _time
     ts = _TS.search(ln)
     if ts:
-        return _time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3) or 0) / 1000
+        return (_time.mktime(_time.strptime(f"{ts.group(1)} {ts.group(2)}", "%Y-%m-%d %H:%M:%S")) + int(ts.group(3) or 0) / 1000,
+                0.001 if ts.group(3) else 1.0)
     ts = _TS_SHORT.search(ln)
     if ts and year:
-        return _time.mktime(_time.strptime(f"{year}-{ts.group(1)}-{ts.group(2)} {ts.group(3)}", "%Y-%m-%d %H:%M:%S"))
+        return _time.mktime(_time.strptime(f"{year}-{ts.group(1)}-{ts.group(2)} {ts.group(3)}", "%Y-%m-%d %H:%M:%S")), 1.0
     return None
 
 
 def load_events(log_lines: list[str], patterns: dict | str | None = None, year: int | None = None,
                 id_names: dict[str, str] | None = None, not_before: float | None = None) -> list[dict]:
-    """[{"t": epoch seconds, "event": "load" | "evict", "adapter": name}] in log order.
+    """[{"t": epoch seconds, "res": resolution of the stamp in seconds, "event": "load" | "evict", "adapter": name}]
+    in log order. Both engines stamp whole seconds (res 1): the event happened somewhere in [t, t + 1).
     not_before: load and evict lines stamped earlier are dropped (vLLM activates and removes 16 dummy adapters
     with ids 1..max_loras while it warms up, before it is ready: seen on 0.35.0).
     patterns: a dict like LOAD_PATTERNS, or an engine name from ENGINE_LOAD_PATTERNS. Lines without a
@@ -223,13 +226,14 @@ def load_events(log_lines: list[str], patterns: dict | str | None = None, year: 
             if not m:
                 continue
             g = m.groupdict()
-            t = _line_time(ln, year)
-            if t is None or (not_before is not None and t < not_before) or g.get("id") in src.get("base_ids", ()):
+            stamp = _line_time(ln, year)
+            if stamp is None or (not_before is not None and stamp[0] < not_before) or g.get("id") in src.get("base_ids", ()):
                 break
+            t, res = stamp
             if g.get("adapter") is not None:
-                out.append({"t": t, "event": kind, "adapter": g["adapter"]})
+                out.append({"t": t, "res": res, "event": kind, "adapter": g["adapter"]})
             else:
-                e = {"t": t, "event": kind, "adapter": names.get(g["id"])}
+                e = {"t": t, "res": res, "event": kind, "adapter": names.get(g["id"])}
                 if e["adapter"] is None:
                     e["id"] = g["id"]
                 out.append(e)
@@ -250,6 +254,11 @@ def residency(requests: list[dict], events: list[dict] | None, resident_at_start
     ENGINE_LOAD_PATTERNS), "unknown" when the engine exposed no events or an event could not be tied to an
     adapter name. Never guessed from the first touch: a repeat can miss after an eviction, and a first
     touch can ride on a load another request started.
+    A stamp of resolution "res" says the event happened in [t, t + res). A load counts from the END of that
+    interval and an eviction from its start, so a request that arrives in the second of its own load is cold
+    (with whole-second stamps it used to count as resident: SGLang's slot-cold smoke of 2026-12-23 showed 3 cold
+    requests for 57 first touches). The price: a request arriving later in the same second as a finished load
+    counts as cold. An adapter loaded and evicted within one stamp interval is never resident in it.
     resident_at_start: adapters known to be loaded before the first event (None = none, a cold start).
     "unknown" for every request also when the events cannot be the whole story: they name no adapter of
     this stream, or they show more adapters loaded at once than `capacity` (the cell's cache size), which
@@ -266,11 +275,16 @@ def residency(requests: list[dict], events: list[dict] | None, resident_at_start
         if peak > capacity:
             return ["unknown"] * len(requests)
     order = sorted(range(len(requests)), key=lambda i: requests[i]["t"])
-    ev = sorted(events, key=lambda e: e["t"])
+    last, timed = {}, []                               # effective times, never earlier than the adapter's previous event
+    for e in events:                                   # log order
+        t = e["t"] + (e.get("res", 0.0) if e["event"] == "load" else 0.0)
+        t = last[e["adapter"]] = max(t, last.get(e["adapter"], t))
+        timed.append((t, e))
+    timed.sort(key=lambda x: x[0])                     # stable: log order within one instant
     res, out, k = set(resident_at_start or ()), [None] * len(requests), 0
     for i in order:
-        while k < len(ev) and ev[k]["t"] <= requests[i]["t"]:
-            (res.add if ev[k]["event"] == "load" else res.discard)(ev[k]["adapter"])
+        while k < len(timed) and timed[k][0] <= requests[i]["t"]:
+            (res.add if timed[k][1]["event"] == "load" else res.discard)(timed[k][1]["adapter"])
             k += 1
         a = requests[i]["adapter"]
         out[i] = "base" if a is None else "resident" if a in res else "cold"

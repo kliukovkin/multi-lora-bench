@@ -116,7 +116,8 @@ def build_plan(spec: LoadSpec, catalog: list[str], vocab: np.ndarray, canary: di
                               spec.probe_cross_fraction)
         for i, (kind, of) in picks.items():
             plan[i].probe, plan[i].probe_of = kind, of
-            plan[i].prompt = probe_ids(canary["seed"], canary["entries"][of]["index"], vocab, spec.input_len)
+            ref = canary["entries"][of]
+            plan[i].prompt = probe_ids(canary["seed"], ref["index"], vocab, spec.input_len, ref.get("variant", 0))
     return plan
 
 

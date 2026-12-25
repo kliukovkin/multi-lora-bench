@@ -18,8 +18,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import copy
+import dataclasses
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -32,6 +34,87 @@ from .loadgen.runner import run_plan
 from .p0run import Driver, EventLog, Unservable, headline, run_matrix
 
 GUARD = G.GuardThresholds()
+
+
+# ---- a card shared with a model that stays loaded (P0_SHARED_GPU=1, scripts/p0/server.sh) -----------------
+# bench/guard.py was made for a desktop next to the engine: at most 3 GiB of foreign memory before launch, and
+# foreign utilization seen only in idle windows before and after a run. Next to a model that stays loaded
+# (tens of GiB, idle) two things change, both here and not in the guard: (1) the pre-launch memory cap is the
+# neighbours' resident memory plus the guard's own cap, everything else as before (60 s with utilization at
+# most 5 %); (2) while a run is in flight NVML's per-process utilization is read every second, and a run in
+# which a process outside our engine's process group used the GPU is invalid. NVML answers "not found" while
+# no process works, and one sample per process otherwise (seen 2026-12-25, driver 595, native Linux).
+def shared_gpu() -> bool:
+    return os.environ.get("P0_SHARED_GPU") == "1"
+
+
+def neighbour_mib() -> tuple[int, int]:
+    """(MiB held by compute processes on the card, how many): called before our engine starts."""
+    nv, h = G._handle()
+    procs = nv.nvmlDeviceGetComputeRunningProcesses(h)
+    return sum((p.usedGpuMemory or 0) // 2**20 for p in procs), len(procs)
+
+
+def new_foreign(seen: dict, samples: list, ours) -> list:
+    """Pure. samples: (pid, time stamp, utilization %) as NVML returns them, the latest per process; seen: pid ->
+    the stamp of the last poll (updated). Returns (pid, utilization) of every process that is not ours and has a
+    sample newer than the last poll with utilization above zero."""
+    out = []
+    for pid, stamp, util in samples:
+        if seen.get(pid) != stamp and util > 0 and not ours(pid):
+            out.append((pid, util))
+        seen[pid] = stamp
+    return out
+
+
+def probe_warm_body(model: str, fields: dict | None) -> dict:
+    """A short base-model request with the fields a canary probe carries (top log-probabilities), sent once
+    after the engine is ready and before any clock starts. The first request with logprobs in the life of a
+    vLLM 0.35.0 server stalls its API process once, for about 0.13 s, and a stream that starts in that moment
+    gets its first 8 to 10 tokens in one chunk (seen 2026-12-25: one such request in two of three scored runs,
+    each right after the run's first probe). It names no adapter, so a cold cell stays cold."""
+    f = dict(fields or {})
+    probe = f.pop("_probe_fields", None) or K.REQUEST_FIELDS
+    return {"model": model, "prompt": list(range(1000, 1016)), "max_tokens": 8, "min_tokens": 8, "ignore_eos": True,
+            "temperature": 0.0, "stream": True, **f, **probe}
+
+
+class NeighbourWatch(threading.Thread):
+    def __init__(self, engine_pgid: int | None, period_s: float = 1.0):
+        super().__init__(daemon=True)
+        self.pgid, self.period_s, self.hits, self.seen, self.polls = engine_pgid, period_s, [], {}, 0
+        self._halt = threading.Event()
+        self._poll(record=False)                 # what is in NVML's buffer from before the run is not counted
+
+    def _ours(self, pid: int) -> bool:
+        try:
+            return pid == os.getpid() or (self.pgid is not None and os.getpgid(pid) == self.pgid)
+        except OSError:
+            return False
+
+    def _poll(self, record: bool = True):
+        nv, h = G._handle()
+        try:
+            samples = [(x.pid, x.timeStamp, x.smUtil) for x in nv.nvmlDeviceGetProcessUtilization(h, 0)]
+        except nv.NVMLError_NotFound:
+            samples = []
+        hits = new_foreign(self.seen, samples, self._ours)
+        if record:
+            self.polls += 1
+            self.hits.extend(hits)
+
+    def run(self):
+        while not self._halt.wait(self.period_s):
+            self._poll()
+
+    def stop(self) -> list[str]:
+        self._halt.set()
+        self.join(timeout=5)
+        self._poll()
+        if not self.hits:
+            return []
+        return [f"{len({p for p, _ in self.hits})} other process(es) used the GPU during the run "
+                f"({len(self.hits)} samples, up to {max(u for _, u in self.hits)} %): the card is shared"]
 # + VLLM_LORA_RESOLVER_CACHE_DIR=<catalog>. Seen on vLLM 0.35.0 (2026-12-23, RTX 5080):
 # - the resolver compares the adapter's base_model_name_or_path with the model the server was started with, and
 #   with HF_HUB_OFFLINE=1 vLLM replaces the model id by its local snapshot path, so every adapter is refused
@@ -90,7 +173,21 @@ class EngineDriver(Driver):
         self.run_dir = self.results_root / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{cell['engine']}_p0-{cell['id']}"
         self.run_dir.mkdir(parents=True, exist_ok=False)
         self.engine = make_engine(cell["engine"], ec, self.run_dir)
-        cal = G.calibrate(GUARD)
+        # A card shared with a model that stays loaded (P0_SHARED_GPU=1 on the server): no engine starts unless
+        # this much memory is free, so the neighbour is never squeezed. scripts/p0/server.sh sets 20 GiB.
+        need_gib = float(os.environ.get("P0_MIN_FREE_GIB") or 0)
+        if need_gib:
+            g = G.gpu_sample()
+            free_gib = (g["total_mib"] - g["used_mib"]) / 1024
+            if free_gib < need_gib:
+                raise SystemExit(f"{free_gib:.1f} GiB of GPU memory free, {need_gib:g} required before an engine starts: stopped")
+        th = GUARD
+        if shared_gpu():                         # the neighbour's resident memory is allowed; its work is not
+            mib, n = neighbour_mib()
+            th = dataclasses.replace(GUARD, foreign_mem_abs_max_mib=GUARD.foreign_mem_abs_max_mib + mib)
+            self.engine.info["shared_gpu"] = {"neighbour_mib": mib, "neighbour_processes": n,
+                                              "prelaunch_cap_mib": th.foreign_mem_abs_max_mib}
+        cal = G.calibrate(th)
         if cal["tripped"]:
             raise G.CellSkip("pre-launch guard: " + "; ".join(cal["reasons"]))
         self.engine.info["guard_calibration"] = cal
@@ -101,7 +198,17 @@ class EngineDriver(Driver):
         if self.registration == "load_api":
             self.engine.register_adapters(adapters)
         self.base_url = self.engine.base_url
+        self.warm_probe_path()
         self.engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in G.idle_window(GUARD))
+
+    def warm_probe_path(self):
+        import urllib.request
+        body = probe_warm_body(self.model_field(None), self.request_fields())
+        req = urllib.request.Request(f"{self.base_url}/v1/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=300) as r:      # an HTTP error raises: the cell fails, it does not run blind
+            n = len(r.read())
+        self.engine.info["probe_path_warmed"] = {"bytes": n, "fields": sorted(k for k in body if k not in ("model", "prompt"))}
 
     def stop(self):
         if self.engine is None:
@@ -133,21 +240,29 @@ class EngineDriver(Driver):
 
     def run(self, plan, spec):
         pre = G.idle_window(GUARD)
-        mon = G.Monitor(engine_pgid=self.engine.proc.pid if self.engine.proc else None)
+        pgid = self.engine.proc.pid if self.engine.proc else None
+        mon = G.Monitor(engine_pgid=pgid)
+        watch = NeighbourWatch(pgid) if shared_gpu() else None
         mon.start()
+        if watch:
+            watch.start()
         try:
             parse = K.text_parser(self.text_ids) if self.engine.name == "sglang" and self.text_ids else None
             recs, meta = asyncio.run(run_plan(plan, spec, self.base_url, self.model_field, self.request_fields(),
                                               parse_probe=parse))
         finally:
             mon.stop()
+            foreign = watch.stop() if watch else []
         post = G.idle_window(GUARD)
         v = G.evaluate(pre + mon.gpu + post, ref_used_mib=self.engine.info.get("guard_ref_used_mib"),
                        swing_mib=self.engine.info["guard_calibration"]["swing_mib"], th=GUARD, idle_windows=[pre, post])
-        return recs, meta, ["foreign-load guard: " + r for r in v["reasons"]] if v["tripped"] else []
+        if watch:
+            meta = {**(meta or {}), "shared_gpu_polls": watch.polls, "shared_gpu_foreign_samples": len(watch.hits)}
+        return recs, meta, ["foreign-load guard: " + r for r in (v["reasons"] if v["tripped"] else []) + foreign]
 
 
-def smoke_matrix(matrix: dict, seconds: float = 60.0, catalog: str | None = None, rate: float | None = None) -> dict:
+def smoke_matrix(matrix: dict, seconds: float = 60.0, catalog: str | None = None, rate: float | None = None,
+                 allow_underpowered: bool = False) -> dict:
     """The same chain at a fraction of the time: per engine the T-32 reference (the matched rate needs both)
     and one warm and one cold cell of the 128-adapter workload, reference setting, one seed. Its numbers are
     not results."""
@@ -159,7 +274,7 @@ def smoke_matrix(matrix: dict, seconds: float = 60.0, catalog: str | None = None
     d["probe_fraction"] = 0.10                           # short runs: enough probes for every probe class
     if rate:                                             # wiring only: a short search
         d["goodput"].update(duration=20, max_probes=3)
-    d["allow_underpowered_canary"] = True                # a smoke tests the wiring; its rows are not results
+    d["allow_underpowered_canary"] = allow_underpowered  # only to test the wiring with a table that was refused
     keep = []
     for c in m["cells"]:
         if c["profile"] != "census" or c["setting"] != m["cells"][0]["setting"]:
@@ -193,6 +308,10 @@ def main(argv=None):
     ap.add_argument("--smoke-rate", type=float, help="smoke only: assume this matched rate (req/s) and skip the T-32 "
                     "reference cells")
     ap.add_argument("--smoke-seconds", type=float, default=60.0)
+    ap.add_argument("--smoke-resume", type=Path, help="smoke only: continue the event log of an earlier smoke (its "
+                    "finished cells are kept, a failed cell is tried once more, as in the full matrix)")
+    ap.add_argument("--allow-underpowered", action="store_true", help="smoke only: accept a canary table marked "
+                    "underpowered (wiring test; the first canary design needed it, the second does not)")
     ap.add_argument("--headline", action="store_true", help="print goodput retained against T-32 from the event log")
     a = ap.parse_args(argv)
     matrix = json.loads(a.matrix.read_text())
@@ -200,7 +319,7 @@ def main(argv=None):
         print(json.dumps(headline(matrix, EventLog(a.matrix.parent / f"{matrix['name']}.events.jsonl")), indent=1))
         return
     if a.smoke:
-        matrix = smoke_matrix(matrix, a.smoke_seconds, a.smoke_catalog, a.smoke_rate)
+        matrix = smoke_matrix(matrix, a.smoke_seconds, a.smoke_catalog, a.smoke_rate, a.allow_underpowered)
     catalogs, manifests = {}, {}
     for profile in {c["profile"] for c in matrix["cells"]}:
         cdir = REPO / next(c["adapters"] for c in matrix["cells"] if c["profile"] == profile)
@@ -210,8 +329,14 @@ def main(argv=None):
     tok = AutoTokenizer.from_pretrained(matrix["defaults"]["base_model"])
     vocab = ordinary_token_ids(tok)
     text_ids = K.token_texts(tok, range(len(tok)))       # SGLang's completions endpoint keys logprobs by token text
+    shared = {i for ids in text_ids.values() if len(ids) > 1 for i in ids}
+    for profile, (cdir, table) in catalogs.items():      # a canary token must be named by its text without doubt
+        bad = [n for n, e in table["entries"].items() if e.get("token") in shared]
+        if bad and any(c["engine"] == "sglang" and c["profile"] == profile for c in matrix["cells"]):
+            raise SystemExit(f"{cdir}: the canary token of {len(bad)} adapters (e.g. {bad[0]}) shares its text with "
+                             f"another token: SGLang's top list cannot name it")
     stamp = time.strftime("-%Y%m%dT%H%M%SZ", time.gmtime()) if a.smoke else ""
-    events = EventLog(a.matrix.parent / f"{matrix['name']}{stamp}.events.jsonl")
+    events = EventLog(a.smoke_resume if a.smoke and a.smoke_resume else a.matrix.parent / f"{matrix['name']}{stamp}.events.jsonl")
     if a.smoke and a.smoke_rate:
         events.add(event="matched_rate", matched={"rate": a.smoke_rate, "source": "assumed for the smoke, not searched"})
     ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
@@ -221,8 +346,12 @@ def main(argv=None):
                      host_ram_bytes=ram, deadline=a.deadline)
     print(json.dumps({k: {"valid": v["valid"], "reasons": v["invalid_reasons"][:3], "deferred": v.get("deferred")}
                       for k, v in res.items()}, indent=1))
-    if a.smoke and not (res and all(v["valid"] for v in res.values())):
-        raise SystemExit(1)
+    if a.smoke:                                          # passed = every cell of the smoke has a valid result in the log
+        left = [c["id"] for c in matrix["cells"] if not events.last("cell_done", c["id"])]
+        failed = sorted({e["cell"] for e in events.events if e.get("event") == "cell_failed"})
+        print(json.dumps({"smoke_cells": len(matrix["cells"]), "not_valid": left, "failed_at_least_once": failed}))
+        if left or not matrix["cells"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -114,6 +114,8 @@ def probe(driver: Driver, names: list[str], spec: LoadSpec, slo: SLO, table: dic
     canary = table if spec.probe_fraction > 0 else None
     plan = build_plan(spec, names, vocab, canary)
     recs, meta, extra = driver.run(plan, spec)
+    if extra:                                   # the foreign-load guard tripped in this run (warm-up and search runs too)
+        driver.foreign_trips = getattr(driver, "foreign_trips", 0) + 1
     s = summarize(recs, spec, slo, meta, catalog=names, canary=canary, lag_gate=driver.send_lag_gate)
     reasons = list(extra)
     if spec.probe_fraction > 0 and not (s.get("canary") or {}).get("ok"):
@@ -286,8 +288,9 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
         events.add(event="cell_deferred", cell=cell["id"], reason=r["deferred"], dir=str(out))
     elif r["valid"]:
         events.add(event="cell_done", cell=cell["id"], dir=str(out))
-    else:
-        events.add(event="cell_failed", cell=cell["id"], dir=str(out), reason="; ".join(r["invalid_reasons"])[:500])
+    else:               # foreign_load: the guard tripped in one of the cell's runs, so the failure may not be the cell's own
+        events.add(event="cell_failed", cell=cell["id"], dir=str(out), reason="; ".join(r["invalid_reasons"])[:500],
+                   foreign_load=bool(getattr(driver, "foreign_trips", 0)))
     return r
 
 
@@ -301,7 +304,9 @@ def parse_deadline(hhmm: str | None) -> float | None:
     return t if t > time.time() else t + 86400
 
 
-MAX_FAILURES = 2      # a cell that failed twice (over all invocations) is left for a person to read
+MAX_FAILURES = 2      # a cell that failed twice (over all invocations) is left for a person to read; a failure of a
+#                       cell in which the foreign-load guard tripped is not counted: that cell is run again
+GUARD_ERRORS = ("CellSkip", "GuardTripped")
 
 
 def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]], vocab, events: EventLog, out_root: Path,
@@ -310,7 +315,9 @@ def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]]
     """make_driver(cell) -> Driver. catalogs: profile -> (catalog directory, canary table).
     Two passes: cells deferred in the first (no matched rate yet) run in the second.
     A cell that fails (invalid run, engine error, guard) is recorded with its reason and not retried in
-    this invocation; a later invocation tries it once more, then leaves it. `deadline` (local HH:MM): no
+    this invocation; a later invocation tries it once more, then leaves it. A failure of a cell in which the
+    foreign-load guard tripped (another process worked on the card, in any of its runs or before its launch)
+    does not count towards that limit. `deadline` (local HH:MM): no
     cell starts whose estimated time would end after it."""
     out_root, until = Path(out_root), parse_deadline(deadline)
     results, failed_now = {}, set()
@@ -319,7 +326,8 @@ def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]]
             cid = cell["id"]
             if (stage is not None and cell.get("stage") != stage) or (only and cid not in only):
                 continue
-            n_failed = sum(1 for e in events.events if e.get("event") == "cell_failed" and e.get("cell") == cid)
+            n_failed = sum(1 for e in events.events if e.get("event") == "cell_failed" and e.get("cell") == cid
+                           and not e.get("foreign_load"))
             if events.last("cell_done", cid) or cid in failed_now or n_failed >= MAX_FAILURES:
                 continue
             if until is not None:
@@ -340,7 +348,8 @@ def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]]
             except ValueError:
                 raise                                   # a wrong setup (catalog, table, matrix): stop, do not burn cells
             except Exception as e:                      # engine did not start, guard, I/O: this cell failed, go on
-                events.add(event="cell_failed", cell=cid, dir=str(out), reason=f"{type(e).__name__}: {e}"[:500])
+                events.add(event="cell_failed", cell=cid, dir=str(out), reason=f"{type(e).__name__}: {e}"[:500],
+                           foreign_load=type(e).__name__ in GUARD_ERRORS)
                 results[cid] = {"cell": cid, "valid": False, "invalid_reasons": [f"{type(e).__name__}: {e}"], "runs": {}}
             if not results[cid]["valid"] and "deferred" not in results[cid]:
                 failed_now.add(cid)

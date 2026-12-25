@@ -28,9 +28,12 @@ from aiohttp import web
 from ..canary import log_softmax, top_k
 from ..catalog import ALL_LINEAR, WEIGHTS, from_bf16, read_safetensors, shapes_from_config, to_bf16
 
-TOY_CONFIG = {"hidden_size": 32, "intermediate_size": 64, "num_hidden_layers": 2, "num_attention_heads": 4,
-              "num_key_value_heads": 2, "head_dim": 8}
-TOY_VOCAB = 256
+TOY_CONFIG = {"hidden_size": 64, "intermediate_size": 128, "num_hidden_layers": 2, "num_attention_heads": 4,
+              "num_key_value_heads": 2, "head_dim": 16}
+TOY_VOCAB = 2048
+TOY_LOGIT_SCALE = 4.0          # logits = unemb @ (hidden / its rms): a token can lead by tens of nats, as on the real model
+TOY_CANARY_GAIN = 16.0         # the toy's hidden state has rms about 1 (Qwen3-1.7B: about 100), so a smaller column
+TOY_MIN_LEAD = 30.0            # the toy's pairs: 2,048 tokens of 64 values do not give thousands of pairs above 40 nats
 
 
 class ToyModel:
@@ -39,10 +42,12 @@ class ToyModel:
         self.d, self.v = config["hidden_size"], vocab_size
         self.shapes = shapes_from_config(config, ALL_LINEAR)
         self.emb = rng.standard_normal((vocab_size, self.d))
-        self.unemb = rng.standard_normal((vocab_size, self.d))
+        self.unemb = TOY_LOGIT_SCALE * rng.standard_normal((vocab_size, self.d))
         self.q = {m: rng.standard_normal((fi, self.d)) / np.sqrt(self.d) for m, (fi, _) in self.shapes.items()}
         self.w = {m: rng.standard_normal((fo, fi)) / np.sqrt(fi) for m, (fi, fo) in self.shapes.items()}
-        self.p = {m: rng.standard_normal((self.d, fo)) / np.sqrt(fo) for m, (_, fo) in self.shapes.items()}
+        # o_proj and down_proj write straight into the hidden state, as in a transformer (the canary relies on it)
+        self.p = {m: np.eye(self.d) if m.endswith(("o_proj", "down_proj")) else rng.standard_normal((self.d, fo)) / np.sqrt(fo)
+                  for m, (_, fo) in self.shapes.items()}
 
     def logprobs(self, ids, adapter: dict | None = None, precision: str = "fp32") -> np.ndarray:
         """adapter: {"tensors": {PEFT name: array}, "scale": alpha / r} or None for the base model.
@@ -61,7 +66,12 @@ class ToyModel:
             h = h + self.p[m] @ y
             if precision == "bf16":
                 h = from_bf16(to_bf16(h.astype(np.float32))).astype(np.float64)
-        return log_softmax(4.0 * (self.unemb @ (h / np.sqrt((h * h).mean()))))
+        return log_softmax(self.unemb @ (h / np.sqrt((h * h).mean())))
+
+
+def toy_canary(model: "ToyModel | None" = None) -> dict:
+    """The keyword arguments bench.catalog.generate needs for a catalog of the toy model."""
+    return {"unembed": (model or ToyModel()).unemb, "canary_gain": TOY_CANARY_GAIN, "canary_min_lead": TOY_MIN_LEAD}
 
 
 def read_adapter(path: Path) -> dict:

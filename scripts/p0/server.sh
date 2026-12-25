@@ -55,11 +55,14 @@ setup() {
   if [ ! -x .venv-vllm-0.35/bin/python ]; then
     uv venv --python "$PY" .venv-vllm-0.35
     uv pip install --python .venv-vllm-0.35/bin/python --torch-backend=auto "vllm==0.35.*" "cuda-toolkit[nvcc]"
-    uv pip freeze --python .venv-vllm-0.35/bin/python > env/vllm-0.35.lock.txt
+    # what this box installed, next to the pinned list (never over it: a changed tracked file blocks the next pull)
+    uv pip freeze --python .venv-vllm-0.35/bin/python > env/vllm-0.35.lock.installed.txt
+    diff <(sort env/vllm-0.35.lock.txt) <(sort env/vllm-0.35.lock.installed.txt) > /dev/null || log "NOTE: installed packages differ from env/vllm-0.35.lock.txt (see env/vllm-0.35.lock.installed.txt)"
   fi
   if [ ! -x .venv-sglang/bin/python ]; then
     uv venv --python "$PY" .venv-sglang
     uv pip install --python .venv-sglang/bin/python --torch-backend=auto "sglang[all]==0.5.23" "cuda-toolkit[nvcc]==13.2.2"
+    uv pip freeze --python .venv-sglang/bin/python > env/sglang.lock.installed.txt
   fi
   if [ ! -x $PYB ]; then
     uv venv --python "$PY" .venv-bench
@@ -84,18 +87,23 @@ setup() {
 }
 
 tables() {
-  log "canary reference tables on the real model (fp32 and bf16; GPU, about 10 GiB of it)"
+  log "canary reference tables on the real model (fp32 and bf16 passes on the GPU; resumable)"
   source env.sh
   gpu_free
   for c in $SMALL $CENSUS; do
-    [ -f $c/canary.json ] || $PYB scripts/p0/canary_reference.py $c --probe-len 1600
+    [ -f $c/canary.json ] || $PYB scripts/p0/canary_reference.py $c --probe-len 1600 --batch 16
   done
 }
 
 gpu_free() {
   # P0_SHARED_GPU=1: another model stays loaded on the card (it must stay idle; the foreign-load guard of
   # bench/guard.py then marks a run invalid when the neighbour works during it).
-  [ "${P0_SHARED_GPU:-0}" = 1 ] && return 0
+  if [ "${P0_SHARED_GPU:-0}" = 1 ]; then
+    export P0_MIN_FREE_GIB="${P0_MIN_FREE_GIB:-20}"      # the driver checks it again before every engine start
+    free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)
+    if [ "$free" -lt $((P0_MIN_FREE_GIB * 1024)) ]; then echo "only ${free} MiB of GPU memory free, ${P0_MIN_FREE_GIB} GiB required next to the other model: stopped"; exit 3; fi
+    return 0
+  fi
   used=$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | wc -l)
   if [ "$used" -gt 0 ]; then
     echo "the GPU is in use by another process; P0 measures latency and must run alone:"; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; exit 3
@@ -111,7 +119,7 @@ case "$STEP" in
   prepare) setup ;;                # everything that needs no GPU: venvs, model, catalogs, unit tests
   tables) tables ;;
   setup)  setup; tables ;;
-  smoke)  run --smoke ;;
+  smoke)  run --smoke "${@:2}" ;;   # e.g. smoke --smoke-resume matrices/p0-smoke-<stamp>.events.jsonl: a failed cell once more
   all)    setup; tables; log "smoke: six short cells, both engines"; run --smoke; log "PASS. Next: bash scripts/p0/server.sh stage1" ;;
   stage1) run --stage 1 "${DL[@]}"; run --headline ;;
   stage2) run --stage 2 "${DL[@]}"; run --headline ;;

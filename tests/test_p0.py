@@ -86,6 +86,68 @@ def test_residency_from_load_events_else_unknown():
     assert P.simulated_hit_rate(["a", "b", "a", "c", "b", None], capacity=2) == pytest.approx(1 / 5)
 
 
+# Both engines stamp whole seconds. A load counts from the end of its second: the request that caused it, and
+# any request in that second, is cold. An eviction counts from the start of its second.
+def test_whole_second_stamps_do_not_make_a_first_touch_resident():
+    import time
+    t0 = time.mktime(time.strptime("2026-12-23 06:00:00", "%Y-%m-%d %H:%M:%S"))
+    sglang = ["[2026-12-23 06:00:00] LoRA adapter loading completes: LoRARef(lora_id=id7, lora_name=lora0007, lora_path=/x, pinned=False).",
+              "[2026-12-23 06:00:00] LoRA adapter loading completes: LoRARef(lora_id=id8, lora_name=lora0008, lora_path=/x, pinned=False).",
+              "[2026-12-23 06:00:10] LoRA adapter 'id7': loaded weights for target modules ['q_proj']",
+              "[2026-12-23 06:00:20] Evicting LoRA id7 from buffer slot 3.",
+              "[2026-12-23 06:00:30] LoRA adapter 'id8': loaded weights for target modules ['q_proj']",
+              "[2026-12-23 06:00:30] Evicting LoRA id8 from buffer slot 2."]
+    ev = P.load_events(sglang, "sglang")
+    assert [(e["event"], e["adapter"], e["t"] - t0, e["res"]) for e in ev] == [
+        ("load", "lora0007", 10.0, 1.0), ("evict", "lora0007", 20.0, 1.0), ("load", "lora0008", 30.0, 1.0), ("evict", "lora0008", 30.0, 1.0)]
+    at = lambda a, s: {"adapter": a, "t": t0 + s}                                    # noqa: E731
+    reqs = [at("lora0007", 10.2),      # the first touch, in the second of its own load: cold (was "resident")
+            at("lora0007", 10.9),      # same second: the stamp does not say which came first: cold
+            at("lora0007", 11.0),      # the second is over: resident
+            at("lora0007", 19.9),      # resident until the second of the eviction starts
+            at("lora0007", 20.1),      # in the second of the eviction: cold
+            at("lora0008", 30.5), at("lora0008", 31.5)]   # loaded and evicted within one second: never resident
+    assert P.residency(reqs, ev) == ["cold", "cold", "resident", "resident", "cold", "cold", "cold"]
+    vllm = ["(APIServer pid=1) INFO 12-23 06:00:00 [serving.py:229] Loaded new LoRA adapter: name 'lora0001', path 'x'",
+            "(EngineCore pid=2) DEBUG 12-23 06:00:05 [lora_model_runner_mixin.py:1] Activating LoRA. int id: 1, slot index: 0"]
+    ev = P.load_events(vllm, "vllm", year=2026)
+    assert P.residency([at("lora0001", 5.4), at("lora0001", 6.0)], ev) == ["cold", "resident"]
+    # a stamp with milliseconds keeps its place: 1 ms after the load the adapter is resident
+    exact = [{"t": t0 + 10.200, "res": 0.001, "event": "load", "adapter": "a"}]
+    assert P.residency([at("a", 10.2), at("a", 10.201)], exact) == ["cold", "resident"]
+
+
+# A card shared with a model that stays loaded: its resident memory is allowed, its work during a run is not.
+def test_shared_card_another_process_at_work_is_seen():
+    from bench import p0engine as R
+    ours = lambda pid: pid in (10, 11)                                                # noqa: E731
+    seen = {}
+    assert R.new_foreign(seen, [(77, 1000, 35)], ours) == [(77, 35)] and seen == {77: 1000}     # the neighbour works
+    assert R.new_foreign(seen, [(77, 1000, 35)], ours) == []                          # the same sample again: nothing new
+    assert R.new_foreign(seen, [(77, 2000, 12), (10, 2000, 90)], ours) == [(77, 12)]  # a new one; our engine is not foreign
+    assert R.new_foreign(seen, [(77, 3000, 0), (11, 3000, 80)], ours) == []           # a sample with no utilization
+    assert R.new_foreign(seen, [], ours) == []                                        # NVML: "not found" while nobody works
+    w = R.NeighbourWatch.__new__(R.NeighbourWatch)                                    # the sentence a run gets
+    w.hits, w.polls = [(77, 35), (77, 12)], 3
+    w._halt, w.join, w._poll = type("E", (), {"set": lambda s: None})(), lambda timeout=0: None, lambda record=True: None
+    assert "1 other process(es) used the GPU during the run (2 samples, up to 35 %)" in w.stop()[0]
+    w.hits = []
+    assert w.stop() == []
+
+
+# Before any clock starts the driver sends one base-model request with a probe's fields (vLLM stalls once on the
+# first request with logprobs); it names no adapter.
+def test_probe_path_is_warmed_with_the_probe_fields():
+    from bench import canary as K
+    from bench import p0engine as R
+    b = R.probe_warm_body("Qwen/Qwen3-1.7B", None)
+    assert b["model"] == "Qwen/Qwen3-1.7B" and b["stream"] is True and b["max_tokens"] == b["min_tokens"] == 8
+    assert all(b[k] == v for k, v in K.REQUEST_FIELDS.items()) and b["logprobs"] == K.K_REQUEST
+    s = R.probe_warm_body("base", {"_probe_fields": R.SGLANG_PROBE_FIELDS, "x": 1})
+    assert s["skip_special_tokens"] is False and s["logprobs"] == K.K_REQUEST and s["x"] == 1
+    assert "_probe_fields" not in s and "return_tokens_as_token_ids" not in s
+
+
 # A cold run lasts at least 600 s and long enough to touch 20 % of the catalog.
 def test_cold_duration_touches_a_fifth_of_the_catalog():
     assert P.coverage_duration(32, "uniform", 5.0) == 600.0
@@ -221,11 +283,11 @@ def test_real_driver_config_and_smoke_matrix(tmp_path):
 
     from bench import p0engine as R
     from bench.catalog import generate
-    from bench.loadgen.toyengine import TOY_CONFIG
+    from bench.loadgen.toyengine import TOY_CONFIG, toy_canary
     from bench.repo_env import REPO
     m = json.loads((REPO / "matrices" / "p0.json").read_text())
     d = tmp_path / "cat"
-    man = generate(d, "Qwen/Qwen3-1.7B", TOY_CONFIG, 200, profile="census")
+    man = generate(d, "Qwen/Qwen3-1.7B", TOY_CONFIG, 200, profile="census", **toy_canary())
     ads = {n: d / n for n in man["adapters"]}
     cell = next(c for c in m["cells"] if c["engine"] == "vllm" and c["state"] == "warm")
     cfg = R.EngineDriver(m, man, d, tmp_path).config(cell, ads)

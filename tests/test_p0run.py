@@ -9,7 +9,7 @@ import pytest
 
 from bench import canary as K
 from bench import catalog as C
-from bench.loadgen.toyengine import TOY_CONFIG, TOY_VOCAB, ToyDriver, ToyModel, reference_scorer
+from bench.loadgen.toyengine import TOY_CONFIG, TOY_VOCAB, ToyDriver, ToyModel, reference_scorer, toy_canary
 from bench.p0run import EventLog, headline, run_matrix
 
 VOCAB = np.arange(TOY_VOCAB)
@@ -35,7 +35,7 @@ def toy_matrix(cells):
 @pytest.fixture(scope="module")
 def cat(tmp_path_factory):
     d = tmp_path_factory.mktemp("cat")
-    m = C.generate(d, "toy/model", TOY_CONFIG, 48, "census", seed=31)
+    m = C.generate(d, "toy/model", TOY_CONFIG, 48, "census", seed=31, **toy_canary())
     model = ToyModel()
     return d, model, K.build_table(m, VOCAB, 20, reference_scorer(model, d))
 
@@ -144,6 +144,42 @@ def test_engine_error_and_deadline(cat, tmp_path):
     soon = __import__("time").strftime("%H:%M", __import__("time").localtime(__import__("time").time() + 120))
     assert run_matrix(m, lambda c: ToyDriver(model), {"census": (d, table)}, VOCAB, ev2, tmp_path / "r2", deadline=soon) == {}
     assert [e["event"] for e in ev2.events] == ["stopped_at_deadline"]
+
+
+# A cell in which another process worked on the GPU (before its launch or in any of its runs) is run again,
+# however often that happened; a failure on a quiet card still counts towards the limit of two (the test above).
+def test_foreign_load_failures_do_not_use_up_a_cell(cat, tmp_path):
+    d, model, table = cat
+    cells = [cell("a-t32-warm", "a", "t32", 32, "uniform", "warm", [0], reference=True)]
+    m, ev = toy_matrix(cells), EventLog(tmp_path / "e.jsonl")
+
+    class CellSkip(RuntimeError):
+        pass
+
+    class Busy:
+        def __getattr__(self, name):
+            raise CellSkip("pre-launch guard: GPU utilization 40% before launch > 5.0%")
+    for expected in (1, 2, 3):
+        run_matrix(m, lambda c: Busy(), {"census": (d, table)}, VOCAB, ev, tmp_path / "r")
+        assert [e.get("foreign_load") for e in ev.events if e["event"] == "cell_failed"] == [True] * expected
+
+    def disturbed(c):                                    # the neighbour works during every run of this engine
+        drv = ToyDriver(model)
+        real = drv.run
+
+        def run(plan, spec):
+            recs, meta, _ = real(plan, spec)
+            return recs, meta, ["foreign-load guard: 1 other process(es) used the GPU during the run"]
+        drv.run = run
+        return drv
+    ev2 = EventLog(tmp_path / "e2.jsonl")
+    for _ in range(3):
+        res = run_matrix(m, disturbed, {"census": (d, table)}, VOCAB, ev2, tmp_path / "r2")
+        assert res and not res["a-t32-warm"]["valid"]
+    failed = [e for e in ev2.events if e["event"] == "cell_failed"]
+    assert len(failed) == 3 and all(e["foreign_load"] for e in failed)       # whatever reason the cell itself gave
+    res = run_matrix(m, lambda c: ToyDriver(model), {"census": (d, table)}, VOCAB, ev2, tmp_path / "r2")
+    assert res["a-t32-warm"]["valid"]                    # the card is quiet: the cell runs and is valid
 
 
 # A reference search that gives no rate fails its cell and writes no goodput: nothing is held, the other
