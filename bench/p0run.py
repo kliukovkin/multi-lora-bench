@@ -294,6 +294,19 @@ def run_cell(cell: dict, matrix: dict, driver: Driver, catalog_dir: Path, table:
     return r
 
 
+def only_send_lag(reason: str | None) -> bool:
+    """True when every reason of a failed cell is the client's own send lag ("N of M sends late by > 5 ms").
+    Such a run says nothing about the engine, like a run with foreign load, so it does not use up one of the
+    cell's two attempts (added after the first stage-1 night, 2026-12-25, when the client's monitor threads made
+    every run late; docs/P0.md). A stored reason is cut at 500 characters: a cut last part is not judged."""
+    if not reason:
+        return False
+    parts = [x for x in reason.split("; ") if x]
+    if len(reason) >= 500 and len(parts) > 1:
+        parts = parts[:-1]
+    return all("sends late by" in x for x in parts)
+
+
 def parse_deadline(hhmm: str | None) -> float | None:
     """Local HH:MM -> epoch seconds of its next occurrence."""
     if not hhmm:
@@ -327,7 +340,7 @@ def run_matrix(matrix: dict, make_driver, catalogs: dict[str, tuple[Path, dict]]
             if (stage is not None and cell.get("stage") != stage) or (only and cid not in only):
                 continue
             n_failed = sum(1 for e in events.events if e.get("event") == "cell_failed" and e.get("cell") == cid
-                           and not e.get("foreign_load"))
+                           and not e.get("foreign_load") and not only_send_lag(e.get("reason")))
             if events.last("cell_done", cid) or cid in failed_now or n_failed >= MAX_FAILURES:
                 continue
             if until is not None:

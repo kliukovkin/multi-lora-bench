@@ -228,7 +228,7 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     gc.enable()
     # Other threads of this process (the GPU and CPU monitors) take the interpreter lock in slices of the switch
     # interval, 5 ms by default: exactly the send-lag limit. While they work, the dispatcher's wake-up waits a
-    # slice. 0.5 ms keeps that wait an order below the limit (seen on vega 2026-12-25, see bench/guard.py).
+    # slice. 0.5 ms keeps that wait an order below the limit (seen on the server 2026-12-25, see bench/guard.py).
     switch_was = sys.getswitchinterval()
     sys.setswitchinterval(0.0005)
     tasks = []
