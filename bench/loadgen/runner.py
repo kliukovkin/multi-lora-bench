@@ -233,7 +233,12 @@ async def run_plan(plan: list[Planned], spec: LoadSpec, base_url: str, model_fie
     bodies = [_LazyBody(p, mf(p.adapter), L, extra_fields) for p in plan]
     recs = [Record(p.id, p.adapter, p.scheduled_s, probe=p.probe, probe_of=p.probe_of) for p in plan]
     timeout = aiohttp.ClientTimeout(total=spec.request_timeout_s)
-    conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None)
+    # keepalive_timeout: an idle connection is dropped by the client after 1 s. The engines' HTTP servers close
+    # idle connections themselves after a few seconds (uvicorn's default is 5 s); at 0.4 req/s a pooled
+    # connection is often older than that, and a request sent on it just as the server closes it fails with
+    # "Server disconnected" (the server, 2026-12-25/26: one request in each of two SGLang cells). A new local
+    # connection costs well under a millisecond.
+    conn = aiohttp.TCPConnector(limit=0, ttl_dns_cache=None, keepalive_timeout=1.0)
     # GC stays ENABLED (DECISIONS.md C25): disabling it for 300 s probes grew the client's heap until
     # allocations stalled on page-cache reclaim (send-lag spikes rising through and across probes).
     # gc.freeze() moves everything alive now into the permanent generation, so collections during the
