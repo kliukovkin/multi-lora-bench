@@ -80,3 +80,25 @@ model without a word. For `s3` the words are read against the version on disk at
 Probes are single requests with no load; nothing is timed, so the pilot's guard and validity rules do not
 apply. Before every engine start the runner checks that no pilot run is going and that 20 GiB of GPU memory
 are free.
+
+## The prefix cache (a row of its own, not the pilot's setting)
+
+Added after the first pass of the table on vLLM (one repeat, load way) and before any run of this row.
+Read in vLLM 0.35.0's source: the blocks of its prefix cache are keyed by the adapter's name and path
+(`v1/core/kv_cache_utils.py`), not by the content of its files, and a reload from the same path only logs a
+warning that the blocks "are not invalidated". The pilot runs both engines with the prefix cache off, so
+the table above cannot show it. `run_table.py cache` asks it directly, with the cache on (each engine's
+default) and off (the control):
+
+- two versions P and Q of an adapter without a canary whose every tensor differs (`integrity.plain_version`),
+  so the keys and values cached for one are not those of the other;
+- under the name `v` the engine answers a 1,600-token prompt with P; the files become Q, same path; the
+  engine's unload and load; the same prompt again;
+- the answer is compared with Q's and P's answers to that prompt under names of their own (the same files
+  in other folders, which share no cached prefix with `v`): `right` is Q's answer, `stale` is P's, `garbage`
+  is neither (same rule as for the base model: same top token, half the list shared, within 1 nat);
+- the same on a prompt the name never saw, where no cached prefix exists; on vLLM also the way back with
+  `load_inplace`.
+
+The row counts only if its first step says the two versions can be told apart on that prompt and that the
+same files under two names answer alike.

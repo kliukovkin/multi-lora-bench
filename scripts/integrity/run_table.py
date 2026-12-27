@@ -320,8 +320,66 @@ class Run:
                 shutil.rmtree(self.root, ignore_errors=True)
             part += 1
 
+    # ---- the prefix cache (not the pilot's setting) ----------------------------------------------------------
+    def way_cache(self, name: str, k: int, on: bool):
+        """A renewed adapter and the engine's prefix cache. Versions P and Q differ in every layer (no canary).
+        Under the name v the engine answers prompt X with P; the files become Q; the engine's own call; X again.
+        The answer is compared with Q's and P's answers to X under names of their own (same files, other folder),
+        which share no cached prefix with v. Then the same on a prompt the name never saw."""
+        self.ctx = {"engine": name, "way": "cache-on" if on else "cache-off", "repeat": k}
+        tag = f"{name}-cache-{'on' if on else 'off'}-r{k}"
+        self.root = self.work / tag
+        if self.root.exists():
+            shutil.rmtree(self.root)
+        src = self.catalog / self.sources["control"]
+        for folder, rev in (("v", 0), ("refP", 0), ("refQ", 1), ("_staged/v", 1)):
+            I.plain_version(src, self.root / folder, self.manifest, rev, b_std=self.a.b_std)
+        self.plan = {"format": "mlora-integrity-cache/1", "b_std": self.a.b_std, "listed": {f: I.listed(self.root / f) for f in ("refP", "refQ")}}
+        err = self.start(name, tag, prefix_cache=on)
+        if err is not None:
+            raise SystemExit(f"{name} did not start: {err}")
+        try:
+            v = self.root / "v"
+            loads = {n: self.load(n, self.root / n)[0] for n in ("v", "refP", "refQ")}
+            X, Y = (K.probe_ids(self.table["seed"], 1 << 19, self.vocab, self.table["probe_len"], i) for i in (0, 1))
+            ask = lambda n, p: self.ask(n, None, prompt=p)[1]                      # noqa: E731
+            old_x, old_x2 = ask("v", X), ask("v", X)                               # the second is answered from v's own cache
+            p_x, q_x, base_x = ask("refP", X), ask("refQ", X), ask(None, X)
+            if not all((old_x, old_x2, p_x, q_x, base_x)):
+                self.rec("v", "cache: setup", "refused", text=f"loads {loads}; an answer is missing")
+                return
+            power = {"P_vs_Q": I.same_answer(p_x, q_x)[1], "v_vs_refP": I.same_answer(old_x, p_x)[1],
+                     "v_twice": I.same_answer(old_x, old_x2)[1], "Q_vs_base": I.same_answer(q_x, base_x)[1]}
+            ok = not I.same_answer(p_x, q_x)[0] and I.same_answer(old_x, p_x)[0] and I.same_answer(old_x, old_x2)[0]
+            self.rec("v", "cache: versions tell apart", "right" if ok else "garbage", why=power)
+            # renew to Q, the engine's unload and load, the same prompt again
+            os.replace(self.root / "_staged/v" / I.WEIGHTS, v / I.WEIGHTS)
+            u, l = self.unload("v"), self.load("v", v)
+            got = ask("v", X)
+            w, why = I.which_version(got, q_x, p_x)
+            self.rec("v", "cache: unload + load, same prompt", w, why=why, call={"unload": [u[0], u[1][:200]], "load": [l[0], l[1][:200]]},
+                     hash_check=I.check(v, self.plan["listed"]["refQ"]))
+            w, why = I.which_version(ask("v", Y), ask("refQ", Y), ask("refP", Y))
+            self.rec("v", "cache: unload + load, new prompt", w, why=why)
+            if name == "vllm":                           # Y is now cached under v with Q; back to P with load_inplace
+                I._write(v, I.WEIGHTS, (self.root / "refP" / I.WEIGHTS).read_bytes())
+                st, tx = self.load("v", v, load_inplace=True)
+                w, why = I.which_version(ask("v", Y), ask("refP", Y), ask("refQ", Y))
+                self.rec("v", "cache: load_inplace, same prompt", w, why=why, call={"load": [st, tx[:200]]},
+                         hash_check=I.check(v, self.plan["listed"]["refP"]))
+        finally:
+            self.stop()
+            shutil.rmtree(self.root, ignore_errors=True)
+
     def run(self):
         a = self.a
+        if a.cmd == "cache":
+            for name in a.engines:
+                for k in range(a.first_repeat, a.first_repeat + a.repeats):
+                    for on in (True, False):
+                        print(f"== {name} prefix cache {'on' if on else 'off'} repeat {k}", flush=True)
+                        self.way_cache(name, k, on)
+            return
         (self.out / "sources.json").write_text(json.dumps({"catalog": a.catalog, "catalog_hash": self.manifest["catalog_hash"],
                                                            "sources": self.sources, "margin_nats": self.margin}, indent=1))
         cases = [c for c in ORDER if not a.cases or c in a.cases]
@@ -346,11 +404,12 @@ def table(out: Path) -> str:
         if r["step"] in ("control", "engine", "request after a refused load") and r["case"] != "control":
             continue
         cells.setdefault((r["engine"], r["way"], r["case"], r["step"]), []).append((r["repeat"], r["word"]))
-    cols = sorted({(e, w) for e, w, _, _ in cells}, key=lambda x: (x[0] != "vllm", ["start", "resolver", "load"].index(x[1])))
+    ways = ["start", "resolver", "load", "cache-on", "cache-off"]
+    cols = sorted({(e, w) for e, w, _, _ in cells}, key=lambda x: (x[0] != "vllm", ways.index(x[1])))
     rows = []
-    for cid in ORDER:
+    for cid in [*ORDER, "v"]:
         for step in sorted({s for (_, _, c, s) in cells if c == cid}, key=lambda s: (s != "answer", s)):
-            line = [cid, I.CASES[cid][0] or "", step]
+            line = [cid, I.CASES[cid][0] or "" if cid in I.CASES else 3, step]
             for e, w in cols:
                 got = cells.get((e, w, cid, step))
                 if got and cid == "control" and len({x for _, x in got}) == 1:      # many per repeat, all the same
@@ -377,6 +436,16 @@ def main(argv=None):
     r.add_argument("--cases", nargs="*")
     r.add_argument("--min-free-gib", type=float, default=20.0)
     r.add_argument("--no-evict", dest="evict", action="store_false", help="skip the host-cache eviction step of swap 3 (vLLM)")
+    c = sub.add_parser("cache", help="swap 3 with versions that differ everywhere, prefix cache on and off")
+    for x in (c,):
+        x.add_argument("--catalog", default="adapters/p0-smoke-census-128")
+        x.add_argument("--out", required=True)
+        x.add_argument("--work", default="adapters/integrity-work")
+        x.add_argument("--engines", nargs="+", default=["vllm", "sglang"])
+        x.add_argument("--repeats", type=int, default=3)
+        x.add_argument("--first-repeat", type=int, default=1)
+        x.add_argument("--min-free-gib", type=float, default=20.0)
+        x.add_argument("--b-std", type=float, default=0.05, help="size of the plain versions' B (the catalog's is 0.02)")
     t = sub.add_parser("table")
     t.add_argument("out", type=Path)
     a = ap.parse_args(argv)

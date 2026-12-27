@@ -228,6 +228,28 @@ def unknown_names(src: Path, dst: Path, how: str) -> Path:
     return Path(dst)
 
 
+def plain_version(src: Path, dst: Path, manifest: dict, revision: int, b_std: float = 0.05, index: int = 1 << 19) -> Path:
+    """An adapter without a canary whose every tensor is drawn anew for each revision (the source gives the
+    config: rank, alpha, targets). Two revisions differ in every layer, so the keys and values a prefix cache
+    holds for one are not those of the other: the pair for the question whether a renewed adapter is answered
+    from the old version's cached activations (docs/INTEGRITY.md, "The prefix cache")."""
+    cfg = _config(src)
+    shapes = C.shapes_from_config(manifest["model_dims"], cfg["target_modules"])
+    _write(Path(dst), WEIGHTS, C.safetensors_bytes(C.make_tensors(shapes, cfg["r"], manifest["seed"], index, revision, b_std)))
+    _put_config(dst, cfg)
+    return Path(dst)
+
+
+def which_version(top, new, old, tol: float = BASE_TOL) -> tuple[str, dict]:
+    """right: the answer is the new version's (as the same files answer under a name the engine never saw
+    before); stale: the old version's; garbage: neither. With the numbers of both comparisons."""
+    if not top or not new or not old:
+        return "garbage", {"why": "an answer is missing"}
+    (is_new, to_new), (is_old, to_old) = same_answer(top, new, tol), same_answer(top, old, tol)
+    d = {"to_new": to_new, "to_old": to_old}
+    return ("right" if is_new and not is_old else "stale" if is_old and not is_new else "garbage"), d
+
+
 # ---- references of the made adapters --------------------------------------------------------------------
 
 def spare_pair(catalog_dir: Path, manifest: dict, index: int, revision: int = 1) -> tuple[list[int], list[float]]:

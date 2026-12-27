@@ -241,3 +241,21 @@ def test_read_bits_round_trip(cat):
     d, m, _, _ = cat
     f = d / m["adapters"][0] / I.WEIGHTS
     assert C.safetensors_bytes(I.read_bits(f)) == f.read_bytes()
+
+
+# The pair for the prefix-cache question: no canary, every tensor differs between two revisions, both answer
+# unlike the base model and unlike each other; and the reader names the version an answer belongs to.
+def test_plain_versions_differ_everywhere(cat, tmp_path):
+    d, m, model, table = cat
+    src = d / m["adapters"][0]
+    p, q = I.plain_version(src, tmp_path / "p", m, 0, b_std=0.5), I.plain_version(src, tmp_path / "q", m, 1, b_std=0.5)
+    a, b = I.read_bits(p / I.WEIGHTS), I.read_bits(q / I.WEIGHTS)
+    assert set(a) == set(b) == set(I.read_bits(src / I.WEIGHTS)) and not any(np.array_equal(a[k], b[k]) for k in a)
+    assert (p / I.CONFIG).read_bytes() == (q / I.CONFIG).read_bytes()
+    assert I.plain_version(src, tmp_path / "p2", m, 0, b_std=0.5) and I.listed(tmp_path / "p2") == I.listed(p)
+    case = {"probe": {"index": 3, "variant": 0}}
+    old, new, base = (answer(model, table, f, case) for f in (p, q, None))
+    assert not I.same_answer(old, new)[0] and not I.same_answer(new, base)[0] and I.same_answer(new, dict(new))[0]
+    assert I.which_version(new, new, old)[0] == "right" and I.which_version(old, new, old)[0] == "stale"
+    assert I.which_version(base, new, old)[0] == "garbage" and I.which_version(None, new, old)[0] == "garbage"
+    assert I.which_version(old, old, old)[0] == "garbage"                  # versions that answer alike prove nothing
