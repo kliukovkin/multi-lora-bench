@@ -250,6 +250,16 @@ def moved_reference(ref: dict, entry: dict, pair: list[int], leads: list[float])
 
 # ---- whose answer --------------------------------------------------------------------------------------
 
+def same_answer(a: dict[int, float], b: dict[int, float], tol: float = BASE_TOL) -> tuple[bool, dict]:
+    """Are two top lists the same answer: the same token on top, at least half of b's tokens also in a, and no
+    shared log-probability more than tol apart. Also the numbers: the largest difference over the shared tokens,
+    how many are shared, b's top token."""
+    shared = set(a) & set(b)
+    diff = max((abs(a[t] - b[t]) for t in shared), default=math.inf)
+    how = {"diff": None if math.isinf(diff) else round(diff, 3), "shared": len(shared), "top_token": int(max(b, key=b.get))}
+    return max(a, key=a.get) == max(b, key=b.get) and 2 * len(shared) >= len(b) and diff <= tol, how
+
+
 def whose(top: dict[int, float] | None, expected: int | None, margin: float, stale=(), others: dict | None = None,
           base: dict[int, float] | None = None, base_tol: float = BASE_TOL) -> tuple[str, dict]:
     """One of right / stale / other / base / garbage for an answer, and why.
@@ -273,10 +283,9 @@ def whose(top: dict[int, float] | None, expected: int | None, margin: float, sta
         if first in set(tokens) and strong:
             return "other", {**d, "whose": label}
     if base:
-        shared = set(top) & set(base)
-        diff = max((abs(top[t] - base[t]) for t in shared), default=math.inf)
-        d["base_diff"] = None if math.isinf(diff) else round(diff, 3)
-        if first == max(base, key=base.get) and 2 * len(shared) >= len(base) and diff <= base_tol:
+        same, how = same_answer(top, base, base_tol)
+        d.update(base_diff=how["diff"], base_shared=how["shared"], base_top_token=how["top_token"])
+        if same:
             return "base", d
     return "garbage", {**d, "why": "no known canary token leads by the margin and the answer is not the base model's"}
 
