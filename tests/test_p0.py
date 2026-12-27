@@ -345,3 +345,53 @@ def test_a_long_wait_ends_on_time():
         return time.perf_counter() - target
     lag = asyncio.run(late())
     assert 0 <= lag < 0.001, lag
+
+
+def test_slots_busy_reads_only_the_flag():
+    from bench.p0engine import slots_busy
+    assert not slots_busy([{"id": 0, "is_processing": False, "prompt": "secret"}, {"id": 1, "is_processing": False}])
+    assert slots_busy([{"id": 0, "is_processing": False}, {"id": 1, "is_processing": True}])
+    assert slots_busy([{"id": 0, "state": 1}]) and not slots_busy([{"id": 0, "state": 0}]) and not slots_busy([])
+
+
+def test_slots_watch_trips_on_work_and_when_blind():
+    import time
+    from bench.p0engine import SlotsWatch
+    answers = iter([False, False, True])
+    w = SlotsWatch("unused", period_s=0.01, read=lambda: next(answers))
+    w.start()
+    assert w.tripped.wait(2)
+    w.stop()
+
+    def unseen():
+        raise OSError("no answer")
+    w = SlotsWatch("unused", period_s=0.01, read=unseen)
+    w.period_s = 0.01
+    t = time.monotonic()
+    w.start()
+    assert w.tripped.wait(10) and time.monotonic() - t >= 4      # blind for 5 s, then it trips
+    w.stop()
+
+
+def test_wait_quiet_needs_a_quiet_stretch():
+    from bench.p0engine import SlotsWatch
+    busy_then_idle = iter([True] + [False] * 100)
+    assert SlotsWatch("unused", period_s=0.01, read=lambda: next(busy_then_idle)).wait_quiet(1.0, limit_s=10)
+    assert not SlotsWatch("unused", period_s=0.01, read=lambda: True).wait_quiet(1.0, limit_s=2)
+
+
+def test_run_unless_abandons_a_run_when_tripped():
+    import asyncio
+    import threading
+    from bench.p0engine import run_unless
+
+    async def long_run():
+        await asyncio.sleep(30)
+        return "finished"
+
+    async def short_run():
+        return ("recs", "meta")
+    ev = threading.Event()
+    threading.Timer(0.2, ev.set).start()
+    assert asyncio.run(run_unless(long_run(), ev)) is None
+    assert asyncio.run(run_unless(short_run(), threading.Event())) == ("recs", "meta")

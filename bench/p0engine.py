@@ -115,6 +115,88 @@ class NeighbourWatch(threading.Thread):
             return []
         return [f"{len({p for p, _ in self.hits})} other process(es) used the GPU during the run "
                 f"({len(self.hits)} samples, up to {max(u for _, u in self.hits)} %): the card is shared"]
+
+
+# ---- a neighbour that must not wait for us (P0_NEIGHBOUR_SLOTS_URL) -------------------------------------
+# The model that shares the card answers people. NVML shows its work only after the fact (one sample a second),
+# and a cell that goes on next to it both slows its answers and is thrown away afterwards. Its server
+# (llama.cpp) says in /slots whether a slot is at work; with P0_NEIGHBOUR_SLOTS_URL set this is read every
+# 0.1 s: no engine of ours starts until the slots were idle for P0_NEIGHBOUR_QUIET_S (default 120 s), and the
+# moment one is at work during a run the run is abandoned and our engine is shut down (the cell fails as
+# foreign load and is run again later; nothing is paused or resumed, so no stall can hide in a latency).
+# Only the busy flag is read: /slots can carry prompts, nothing of it is kept or logged.
+def slots_busy(payload) -> bool:
+    """Pure. True when any slot of a llama.cpp /slots answer is at work."""
+    return any(bool(x.get("is_processing")) or x.get("state") not in (None, 0, "idle") for x in payload if isinstance(x, dict))
+
+
+class SlotsWatch(threading.Thread):
+    def __init__(self, url: str, period_s: float = 0.1, read=None):
+        super().__init__(daemon=True)
+        self.url, self.period_s, self.read = url, period_s, read or self._read
+        self.tripped, self._halt = threading.Event(), threading.Event()
+        self.polls = self.unread = 0
+
+    def _read(self) -> bool:
+        import urllib.request
+        op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with op.open(self.url, timeout=2) as r:
+            return slots_busy(json.loads(r.read(20_000_000)))
+
+    def look(self) -> bool | None:
+        """True busy, False idle, None when the neighbour cannot be seen."""
+        try:
+            busy = bool(self.read())
+        except Exception:
+            self.unread += 1
+            return None
+        self.polls += 1
+        return busy
+
+    def run(self):
+        blind = 0
+        while not self._halt.wait(self.period_s):
+            b = self.look()
+            blind = blind + 1 if b is None else 0
+            if b or blind * self.period_s > 5:           # at work, or unseen for 5 s: we do not run blind
+                self.tripped.set()
+                return
+
+    def stop(self):
+        self._halt.set()
+        self.join(timeout=5)
+
+    def wait_quiet(self, quiet_s: float, limit_s: float) -> bool:
+        """True once the slots were idle for quiet_s in a row; False after limit_s without that."""
+        t0 = idle_since = time.monotonic()
+        while time.monotonic() - t0 < limit_s:
+            if self.look() is not False:
+                idle_since = time.monotonic()
+            elif time.monotonic() - idle_since >= quiet_s:
+                return True
+            time.sleep(max(self.period_s, 0.5))
+        return False
+
+
+def slots_url() -> str | None:
+    return os.environ.get("P0_NEIGHBOUR_SLOTS_URL") or None
+
+
+async def run_unless(coro, tripped: threading.Event, period_s: float = 0.05):
+    """Await coro; if `tripped` is set first, cancel it and return None."""
+    task = asyncio.ensure_future(coro)
+    while not task.done():
+        if tripped.is_set():
+            task.cancel()
+            try:
+                await task
+            except BaseException:                        # noqa: BLE001  (the cancelled run's own errors do not matter)
+                pass
+            return None
+        await asyncio.wait({task}, timeout=period_s)
+    return task.result()
+
+
 # + VLLM_LORA_RESOLVER_CACHE_DIR=<catalog>. Seen on vLLM 0.35.0 (2026-12-23, RTX 5080):
 # - the resolver compares the adapter's base_model_name_or_path with the model the server was started with, and
 #   with HF_HUB_OFFLINE=1 vLLM replaces the model id by its local snapshot path, so every adapter is refused
@@ -187,12 +269,17 @@ class EngineDriver(Driver):
             th = dataclasses.replace(GUARD, foreign_mem_abs_max_mib=GUARD.foreign_mem_abs_max_mib + mib)
             self.engine.info["shared_gpu"] = {"neighbour_mib": mib, "neighbour_processes": n,
                                               "prelaunch_cap_mib": th.foreign_mem_abs_max_mib}
+        if slots_url():                          # the neighbour answers people: start only after it was idle a while
+            quiet = float(os.environ.get("P0_NEIGHBOUR_QUIET_S") or 120)
+            if not SlotsWatch(slots_url()).wait_quiet(quiet, limit_s=float(os.environ.get("P0_NEIGHBOUR_WAIT_S") or 1800)):
+                raise G.CellSkip(f"pre-launch guard: the neighbour's slots were not idle for {quiet:g} s in a row")
         cal = G.calibrate(th)
         if cal["tripped"]:
             raise G.CellSkip("pre-launch guard: " + "; ".join(cal["reasons"]))
         self.engine.info["guard_calibration"] = cal
         self.engine.launch()
         self.engine.wait_ready()
+        self.leave_if_neighbour_works("while our engine was starting")
         if cell["engine"] == "vllm":             # its warm-up activates dummy adapters 1..max_loras before it is ready
             self.events_not_before = float(int(time.time()))
         if self.registration == "load_api":
@@ -200,6 +287,22 @@ class EngineDriver(Driver):
         self.base_url = self.engine.base_url
         self.warm_probe_path()
         self.engine.info["guard_ref_used_mib"] = max(x["used_mib"] for x in G.idle_window(GUARD))
+
+    def kill_engine(self):
+        """At once, not politely: the neighbour is answering a person. SIGKILL to the engine's process group
+        (the driver frees the card's memory), then the usual shutdown for the bookkeeping."""
+        import signal
+        try:
+            if self.engine.proc is not None and self.engine.proc.poll() is None:
+                os.killpg(self.engine.proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        self.engine.shutdown()
+
+    def leave_if_neighbour_works(self, when: str):
+        if slots_url() and SlotsWatch(slots_url()).look() is not False:
+            self.kill_engine()
+            raise G.CellSkip(f"foreign-load guard: the neighbour's slot was at work (or unseen) {when}: engine shut down")
 
     def warm_probe_path(self):
         import urllib.request
@@ -243,16 +346,26 @@ class EngineDriver(Driver):
         pgid = self.engine.proc.pid if self.engine.proc else None
         mon = G.Monitor(engine_pgid=pgid)
         watch = NeighbourWatch(pgid) if shared_gpu() else None
+        slots = SlotsWatch(slots_url()) if slots_url() else None
         mon.start()
         if watch:
             watch.start()
+        if slots:
+            slots.start()
         try:
             parse = K.text_parser(self.text_ids) if self.engine.name == "sglang" and self.text_ids else None
-            recs, meta = asyncio.run(run_plan(plan, spec, self.base_url, self.model_field, self.request_fields(),
-                                              parse_probe=parse))
+            job = run_plan(plan, spec, self.base_url, self.model_field, self.request_fields(), parse_probe=parse)
+            out = asyncio.run(run_unless(job, slots.tripped) if slots else job)
         finally:
             mon.stop()
             foreign = watch.stop() if watch else []
+            if slots:
+                slots.stop()
+        if out is None:                          # the neighbour started to work: leave the card to it at once
+            self.kill_engine()
+            raise G.CellSkip("foreign-load guard: the neighbour's slot went to work during the run: "
+                             "run abandoned, engine shut down")
+        recs, meta = out
         post = G.idle_window(GUARD)
         v = G.evaluate(pre + mon.gpu + post, ref_used_mib=self.engine.info.get("guard_ref_used_mib"),
                        swing_mib=self.engine.info["guard_calibration"]["swing_mib"], th=GUARD, idle_windows=[pre, post])
