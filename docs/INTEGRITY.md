@@ -1,6 +1,8 @@
 # Six swaps: does a serving engine notice a wrong adapter?
 
 Written before any run of it. Branch `integrity-swaps`, off `p0-personal`. Nothing here is a result.
+Status: run on 2026-12-27 on one machine (vLLM 0.35.0, SGLang 0.5.23, three repeats, every cell agreed);
+the table is not in this repository yet.
 
 A serving engine is told "serve the adapter in this folder under this name". This step asks, for six ways
 the folder can be wrong, whether the engine refuses, or answers without a word, and if it answers, whose
