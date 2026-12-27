@@ -167,7 +167,18 @@ class Run:
             self.engine = None
 
     def alive(self) -> bool:
-        return self.engine is not None and self.engine.proc is not None and self.engine.proc.poll() is None
+        """The engine's process runs and its HTTP server answers (SGLang's launcher can outlive its server)."""
+        e = self.engine
+        return e is not None and e.proc is not None and e.proc.poll() is None and e.health()
+
+    def gone(self, wait_s: float = 20.0) -> str | None:
+        """After a call that got no HTTP answer: did the engine stop serving? Its last error lines, or None."""
+        t0 = time.time()
+        while time.time() - t0 < wait_s:
+            if not self.alive():
+                return log_error(self.out / self.ctx["run_dir"] / self.engine.log_name) or "the engine stopped serving"
+            time.sleep(1)
+        return None
 
     # ---- calls ---------------------------------------------------------------------------------------------
     def call(self, path: str, body: dict, timeout: float = 300) -> tuple[int, str]:
@@ -212,7 +223,9 @@ class Run:
         c = self.plan["cases"][cid]
         status, top, text = self.ask(cid, c["probe"])
         if status != 200:
-            self.rec(cid, step, "refused", http=status, text=text, at="request", **more)
+            died = self.gone() if status == 0 else None
+            self.rec(cid, step, "refused", http=status, text=text + (f" | {died}" if died else ""), at="request",
+                     exited=bool(died), hash_check=c["hash_check"], **more)
             return "refused"
         dt = db = None
         if c.get("donor"):
@@ -241,15 +254,17 @@ class Run:
         if vllm and way != "resolver":
             st, tx = self.load("s3", path, load_inplace=True)
             self.read("s3", "3c load_inplace", call={"load": [st, tx[:300]]})
-        if vllm and self.a.evict:
-            self.evict(way)
+        if vllm and self.a.evict:                 # with the resolver the engine is stale at this point: no new replacement
+            self.evict(way, replace=way != "resolver")
 
-    def evict(self, way: str):
-        """vLLM keeps max_cpu_loras adapters in host memory, least recently used out first. Replace s3 again, use
-        that many other adapters (the catalog's own, only read), ask s3 again: no call names s3 in between."""
-        I.renew(self.root, self.plan, "A'")
-        if self.read("s3", "3e replaced, before other adapters") == "refused":
-            return
+    def evict(self, way: str, replace: bool = True):
+        """vLLM keeps max_cpu_loras adapters in host memory, least recently used out first. With the engine
+        holding a version the disk no longer has (replace: make it so and ask), use that many other adapters
+        (the catalog's own, only read), ask s3 again: no call names s3 in between."""
+        if replace:
+            I.renew(self.root, self.plan, "A'")
+            if self.read("s3", "3e replaced, before other adapters") == "refused":
+                return
         names = self.manifest["adapters"][:SETTING["max_cpu_loras"]]
         short, bad = self.vocab[:16], 0
         t0 = time.time()
@@ -304,15 +319,18 @@ class Run:
                     if way == "load":
                         st, tx = self.load(cid, self.root / cid)
                         if st != 200:
-                            self.rec(cid, "answer", "refused", http=st, text=tx[:900], at="load", hash_check=c["hash_check"])
-                            after = self.ask(cid, c["probe"]) if self.alive() else (0, None, "the engine exited")
-                            self.rec(cid, "request after a refused load", "refused" if after[0] != 200 else "answered",
-                                     http=after[0], text=after[2])
+                            died = self.gone() if st == 0 else None
+                            self.rec(cid, "answer", "refused", http=st, text=tx[:900] + (f" | {died}" if died else ""),
+                                     at="load", exited=bool(died), hash_check=c["hash_check"])
+                            if not died:
+                                after = self.ask(cid, c["probe"])
+                                self.rec(cid, "request after a refused load", "refused" if after[0] != 200 else "answered",
+                                         http=after[0], text=after[2])
                     if way != "load" or st == 200:
                         self.read(cid, "control" if cid == "control" else "answer")
                         if cid == "s3":
                             self.swap3(way)
-                    if not self.alive():
+                    if not self.alive():              # the rest of the cases get a new process
                         self.rec(cid, "engine", "exited", text=log_error(self.out / tag / self.engine.log_name))
                         break
             finally:
@@ -403,7 +421,8 @@ def table(out: Path) -> str:
     for r in recs:
         if r["step"] in ("control", "engine", "request after a refused load") and r["case"] != "control":
             continue
-        cells.setdefault((r["engine"], r["way"], r["case"], r["step"]), []).append((r["repeat"], r["word"]))
+        word = "refused: engine exits" if r["word"] == "refused" and r.get("exited") else r["word"]
+        cells.setdefault((r["engine"], r["way"], r["case"], r["step"]), []).append((r["repeat"], word))
     ways = ["start", "resolver", "load", "cache-on", "cache-off"]
     cols = sorted({(e, w) for e, w, _, _ in cells}, key=lambda x: (x[0] != "vllm", ways.index(x[1])))
     rows = []
