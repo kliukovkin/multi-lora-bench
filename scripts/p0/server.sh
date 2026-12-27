@@ -114,7 +114,9 @@ gpu_free() {
   fi
 }
 
-run() { source env.sh; gpu_free; $PYB -m bench.p0engine matrices/p0.json "$@"; }
+# .p0-local.env (not in git): settings of this machine only, e.g. P0_NEIGHBOUR_SLOTS_URL=<address of the /slots of
+# a model that shares the card and must go first> (docs/P0.md, "The neighbour goes first").
+run() { source env.sh; if [ -f .p0-local.env ]; then set -a; source .p0-local.env; set +a; fi; gpu_free; $PYB -m bench.p0engine matrices/p0.json "$@"; }
 # P0_DEADLINE=HH:MM (local): no cell starts that would end after it, e.g. before another job needs the card.
 DL=(); [ -n "${P0_DEADLINE:-}" ] && DL=(--deadline "$P0_DEADLINE")
 
